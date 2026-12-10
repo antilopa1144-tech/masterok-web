@@ -1,0 +1,24 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectBomWorkspace from "../components/studio/ProjectBomWorkspace.svelte";
+---
+
+<BaseLayout
+  title={`Project Bill of Materials — ${SITE_CONFIG.name}`}
+  description="Manage saved remodel projects, adjust material prices, track store purchases, and export Letter/A4 PDFs or CSV schedules."
+  canonicalPath="/projects"
+>
+  <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-1.5">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Project Bill of Materials
+      </h1>
+      <p class="text-sm text-[var(--text-secondary)]">
+        Stored locally in your browser (IndexedDB). Combine material lists from multiple tools and export a clean store checklist.
+      </p>
+    </header>
+
+    <ProjectBomWorkspace client:load />
+  </div>
+</BaseLayout>

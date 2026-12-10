@@ -1,0 +1,140 @@
+export interface ContainerOption {
+  size: number;
+  label: string;
+}
+
+export interface ContainerBreakdownItem {
+  size: number;
+  label: string;
+  count: number;
+}
+
+export interface ContainerPackagingResult {
+  totalContainers: number;
+  breakdown: ContainerBreakdownItem[];
+  totalVolume: number;
+  leftover: number;
+  displayName: string;
+}
+
+/**
+ * Pick the simplest real-world container combination (max 2 sizes).
+ * Mirrors how pros and homeowners buy paint/primer at a store:
+ * 1. Smallest single container >= needed volume if one fits.
+ * 2. Otherwise N of the largest container, or (N-1) largest + 1 smaller if less waste.
+ */
+export function pickOptimalContainers(
+  neededVolume: number,
+  containers: ContainerOption[],
+): ContainerPackagingResult {
+  if (neededVolume <= 0 || containers.length === 0) {
+    return {
+      totalContainers: 0,
+      breakdown: [],
+      totalVolume: 0,
+      leftover: 0,
+      displayName: "",
+    };
+  }
+
+  const sorted = [...containers]
+    .filter((c) => c.size > 0)
+    .sort((a, b) => a.size - b.size);
+
+  if (sorted.length === 0) {
+    return { totalContainers: 0, breakdown: [], totalVolume: 0, leftover: 0, displayName: "" };
+  }
+
+  const singleFit = sorted.find((c) => c.size >= neededVolume);
+  if (singleFit) {
+    return buildContainerResult([{ ...singleFit, count: 1 }], neededVolume);
+  }
+
+  const largest = sorted[sorted.length - 1]!;
+  const nLargest = Math.ceil(neededVolume / largest.size);
+  let best = buildContainerResult([{ ...largest, count: nLargest }], neededVolume);
+
+  if (nLargest >= 2) {
+    const remaining = neededVolume - (nLargest - 1) * largest.size;
+    if (remaining > 0) {
+      const filler = sorted.find((c) => c.size >= remaining && c.size < largest.size);
+      if (filler) {
+        const combo = buildContainerResult(
+          [{ ...largest, count: nLargest - 1 }, { ...filler, count: 1 }],
+          neededVolume,
+        );
+        if (combo.totalVolume <= best.totalVolume) {
+          best = combo;
+        }
+      }
+    }
+  }
+
+  return best;
+}
+
+function buildContainerResult(
+  breakdown: ContainerBreakdownItem[],
+  needed: number,
+): ContainerPackagingResult {
+  const active = breakdown
+    .filter((b) => b.count > 0)
+    .sort((a, b) => b.size - a.size);
+  const totalVolume = active.reduce((sum, b) => sum + b.size * b.count, 0);
+  const leftover = Math.max(0, Math.round((totalVolume - needed) * 1000) / 1000);
+  const totalContainers = active.reduce((sum, b) => sum + b.count, 0);
+  const displayName = active
+    .map((b) => (b.count === 1 ? b.label : `${b.count} × ${b.label}`))
+    .join(" + ");
+
+  return {
+    totalContainers,
+    breakdown: active,
+    totalVolume: Math.round(totalVolume * 1000) / 1000,
+    leftover,
+    displayName,
+  };
+}
+
+export interface PackOption {
+  size: number;
+  label: string;
+  unitPrice?: number;
+}
+
+export interface SinglePackPlan {
+  option: PackOption;
+  count: number;
+  totalCovered: number;
+  leftover: number;
+}
+
+export function pickOptimalSinglePack(needed: number, options: PackOption[]): SinglePackPlan {
+  const safeNeed = Math.max(0, needed);
+  const valid = options.filter((o) => o.size > 0);
+  if (valid.length === 0) {
+    const count = Math.ceil(safeNeed);
+    return {
+      option: { size: 1, label: "unit" },
+      count,
+      totalCovered: count,
+      leftover: Math.max(0, count - safeNeed),
+    };
+  }
+
+  let best: SinglePackPlan | undefined;
+  for (const option of valid) {
+    const count = safeNeed === 0 ? 0 : Math.ceil(safeNeed / option.size);
+    const totalCovered = count * option.size;
+    const leftover = Math.max(0, totalCovered - safeNeed);
+    const candidate: SinglePackPlan = { option, count, totalCovered, leftover };
+    if (
+      !best ||
+      candidate.leftover < best.leftover - 1e-6 ||
+      (Math.abs(candidate.leftover - best.leftover) <= 1e-6 && candidate.totalCovered < best.totalCovered)
+    ) {
+      best = candidate;
+    }
+  }
+  return best!;
+}

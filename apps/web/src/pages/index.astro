@@ -1,0 +1,188 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_CONFIG.name,
+  url: SITE_CONFIG.url,
+  description: SITE_CONFIG.tagline,
+};
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.name} — Visual Cut Lists & Construction Material Calculators`}
+  description='From tape measure to cut diagram and store-ready shopping list in 30 seconds. Fractional US inches (1/16") and UK/EU metric standards.'
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6 lg:pt-14">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+      <div class="space-y-5 lg:col-span-7">
+        <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl sm:leading-[1.1]">
+          Visual takeoff, cut diagrams, and store-ready shopping lists
+        </h1>
+        <p class="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+          Most construction calculators give you a single blind number. {SITE_CONFIG.name} maps every cut to scale, packs real-world board lengths and container sizes, and switches seamlessly between US fractional inches and UK/EU metric standards.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a
+            href="/tools/cut-list-optimizer"
+            class="inline-flex items-center rounded-lg bg-[var(--accent-blueprint)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            Open Cut List Optimizer
+          </a>
+          <a
+            href="/calculators/drywall-calculator"
+            class="inline-flex items-center rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            Open Drywall Studio
+          </a>
+        </div>
+
+        <dl class="grid grid-cols-3 gap-4 border-t border-[var(--border-structural)] pt-5 text-xs">
+          <div>
+            <dt class="text-[var(--text-secondary)]">Input Precision</dt>
+            <dd class="font-mono-num mt-0.5 text-sm font-semibold text-[var(--text-primary)]">1/16" &amp; 1 mm</dd>
+          </div>
+          <div>
+            <dt class="text-[var(--text-secondary)]">Regional Standards</dt>
+            <dd class="font-mono-num mt-0.5 text-sm font-semibold text-[var(--text-primary)]">US · UK · EU</dd>
+          </div>
+          <div>
+            <dt class="text-[var(--text-secondary)]">Print &amp; Export</dt>
+            <dd class="font-mono-num mt-0.5 text-sm font-semibold text-[var(--text-primary)]">Letter · A4 · CSV</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Static 0-JS Architectural Preview Card -->
+      <div class="surface-card blueprint-grid p-5 lg:col-span-5">
+        <div class="flex items-center justify-between border-b border-[var(--border-structural)] pb-3 text-xs">
+          <span class="font-semibold text-[var(--text-primary)]">Sample 8' Stud Cut Map</span>
+          <span class="font-mono-num text-[var(--status-reusable)] font-semibold">6.4% waste</span>
+        </div>
+        <div class="mt-4 space-y-3">
+          <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-3">
+            <div class="mb-1.5 flex justify-between text-[11px] font-mono-num text-[var(--text-secondary)]">
+              <span>2x4 — 8' (96") #1</span>
+              <span>Offcut: 3-1/4"</span>
+            </div>
+            <div class="flex h-8 w-full gap-0.5 rounded bg-[var(--status-waste-soft)] p-0.5">
+              <div class="flex items-center justify-center rounded-xs bg-[var(--accent-blueprint-soft)] border border-[var(--accent-blueprint)] text-[10px] font-mono-num font-semibold text-[var(--text-primary)]" style="width:96%">
+                Stud 92-5/8"
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-3">
+            <div class="mb-1.5 flex justify-between text-[11px] font-mono-num text-[var(--text-secondary)]">
+              <span>2x4 — 8' (96") #2</span>
+              <span class="text-[var(--status-reusable)] font-semibold">Reusable: 17-3/4"</span>
+            </div>
+            <div class="flex h-8 w-full gap-0.5 rounded bg-[var(--status-reusable-soft)] p-0.5">
+              <div class="flex items-center justify-center rounded-xs bg-[var(--accent-blueprint-soft)] border border-[var(--accent-blueprint)] text-[10px] font-mono-num font-semibold text-[var(--text-primary)]" style="width:41%">
+                Header 39"
+              </div>
+              <div class="flex items-center justify-center rounded-xs bg-[var(--accent-brass-soft)] border border-[var(--accent-brass)] text-[10px] font-mono-num font-semibold text-[var(--text-primary)]" style="width:40%">
+                Header 39"
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mt-4 text-xs text-[var(--text-secondary)]">
+          Zero signup required. Share exact calculations via compressed URL or save multi-room material lists in your browser.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Tools -->
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <h2 class="text-xl font-bold text-[var(--text-primary)]">Available Studios (Wave 1)</h2>
+    <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <a
+        href="/tools/cut-list-optimizer"
+        class="surface-card group flex flex-col justify-between p-6 transition-colors hover:border-[var(--accent-blueprint)]"
+      >
+        <div>
+          <span class="font-mono-num inline-block rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-blueprint)]">
+            1D Bin-Packing Engine
+          </span>
+          <h3 class="mt-3 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
+            Linear Cut List Optimizer
+          </h3>
+          <p class="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Optimize framing lumber, trim, baseboards, decking, and metal profiles with saw-kerf deduction, reusable offcut tracking, and tap-to-check jobsite cut lists.
+          </p>
+        </div>
+        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch optimizer</span>
+      </a>
+
+      <a
+        href="/calculators/drywall-calculator"
+        class="surface-card group flex flex-col justify-between p-6 transition-colors hover:border-[var(--accent-blueprint)]"
+      >
+        <div>
+          <span class="font-mono-num inline-block rounded bg-[var(--accent-brass-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-brass)]">
+            2D Sheet Layout + Companion BOM
+          </span>
+          <h3 class="mt-3 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
+            Drywall &amp; Plasterboard Studio
+          </h3>
+          <p class="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Compare horizontal vs. vertical hanging, deduct doors and windows, choose Tight / Recommended / Safe waste scenarios, and price studs, screws, tape, mud, and primer.
+          </p>
+        </div>
+        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch drywall studio</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Regional Standards & Upcoming Pipeline -->
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div class="surface-card p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">Built Separately for US, UK, and European Standards</h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 p-4">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">United States</h3>
+          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+            Fractional feet and inches to 1/16", actual lumber sizing (2x4 = 1-1/2" × 3-1/2"), 4×8/4×12 sheets, 16"/24" OC studs, US gallons, and US Letter PDF export.
+          </p>
+        </div>
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 p-4">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">United Kingdom</h3>
+          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+            Plasterboard 1200×2400 mm &amp; 900×1800 mm, 400/600 mm centres, CLS timber, scrim tape, litre primer tins, and A4 shop sheets.
+          </p>
+        </div>
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 p-4">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">Continental Europe</h3>
+          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+            1250×2000 / 1200×2500 mm gypsum board, 600/625 mm CW/UW metal stud spacing, 25 kg compound bags, and metric A4 exports.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 border-t border-[var(--border-structural)] pt-5">
+        <h3 class="text-xs font-semibold text-[var(--text-secondary)]">Next in the Release Pipeline</h3>
+        <div class="mt-2.5 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+          <div class="rounded-md border border-[var(--border-structural)] px-3 py-2 text-[var(--text-secondary)]">
+            Concrete Slab &amp; 80 lb Bags
+          </div>
+          <div class="rounded-md border border-[var(--border-structural)] px-3 py-2 text-[var(--text-secondary)]">
+            Deck Joist &amp; Board Layout
+          </div>
+          <div class="rounded-md border border-[var(--border-structural)] px-3 py-2 text-[var(--text-secondary)]">
+            Tile &amp; LVP 2D/3D Studio
+          </div>
+          <div class="rounded-md border border-[var(--border-structural)] px-3 py-2 text-[var(--text-secondary)]">
+            IRC Stair Stringer Blueprint
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

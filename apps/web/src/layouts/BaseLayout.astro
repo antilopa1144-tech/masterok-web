@@ -1,0 +1,105 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import RegionalBar from "../components/studio/RegionalBar.svelte";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = "/",
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE_CONFIG.url).toString();
+const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {jsonLdList.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("kerfkit_theme_v1");
+        const dark =
+          saved === "dark" ||
+          (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch {}
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="sticky top-0 z-40 border-b border-[var(--border-structural)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-6">
+          <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-blueprint)] text-xs font-bold text-white font-mono-num">
+              KK
+            </span>
+            <span class="text-base">{SITE_CONFIG.name}</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden items-center gap-5 text-sm font-medium text-[var(--text-secondary)] md:flex">
+            <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List Optimizer</a>
+            <a href="/calculators/drywall-calculator" class="hover:text-[var(--text-primary)]">Drywall Studio</a>
+            <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
+          </nav>
+        </div>
+
+        <RegionalBar client:load />
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-[var(--border-structural)] bg-[var(--bg-surface)]">
+      <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6">
+        <div class="space-y-1">
+          <p class="font-semibold text-[var(--text-primary)]">{SITE_CONFIG.name}</p>
+          <p>{SITE_CONFIG.tagline} — US Imperial & European Metric standards.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List Optimizer</a>
+          <a href="/calculators/drywall-calculator" class="hover:text-[var(--text-primary)]">Drywall Calculator</a>
+          <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
+          <a href="/llms.txt" class="hover:text-[var(--text-primary)]">llms.txt</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

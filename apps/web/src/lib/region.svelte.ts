@@ -1,0 +1,101 @@
+import {
+  detectDefaultRegionFromEnv,
+  REGION_PRESETS,
+  type MarketStandard,
+  type RegionConfig,
+  type UnitSystem,
+} from "@kerfkit/core";
+
+export type ThemeMode = "light" | "dark";
+
+const STORAGE_KEY_MARKET = "kerfkit_market_v1";
+const STORAGE_KEY_UNITS = "kerfkit_units_v1";
+const STORAGE_KEY_THEME = "kerfkit_theme_v1";
+
+class RegionStore {
+  marketStandard = $state<MarketStandard>("us");
+  unitSystem = $state<UnitSystem>("imperial_frac");
+  theme = $state<ThemeMode>("light");
+  bomCount = $state<number>(0);
+  initialized = $state<boolean>(false);
+
+  get config(): RegionConfig {
+    return REGION_PRESETS[this.marketStandard];
+  }
+
+  initFromEnvironment(overrideMarket?: MarketStandard | null) {
+    if (typeof window === "undefined") return;
+
+    const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+    const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const nextTheme: ThemeMode =
+      savedTheme === "dark" || savedTheme === "light"
+        ? savedTheme
+        : prefersDark
+          ? "dark"
+          : "light";
+    this.setTheme(nextTheme, false);
+
+    if (overrideMarket && REGION_PRESETS[overrideMarket]) {
+      this.applyRegionPreset(overrideMarket, false);
+      this.initialized = true;
+      return;
+    }
+
+    const savedMarket = localStorage.getItem(STORAGE_KEY_MARKET) as MarketStandard | null;
+    const savedUnits = localStorage.getItem(STORAGE_KEY_UNITS) as UnitSystem | null;
+
+    if (savedMarket && REGION_PRESETS[savedMarket]) {
+      this.marketStandard = savedMarket;
+      this.unitSystem =
+        savedUnits === "imperial_frac" || savedUnits === "imperial_dec" || savedUnits === "metric"
+          ? savedUnits
+          : REGION_PRESETS[savedMarket].unitSystem;
+    } else {
+      const detected = detectDefaultRegionFromEnv(
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        navigator.languages,
+      );
+      this.marketStandard = detected;
+      this.unitSystem = REGION_PRESETS[detected].unitSystem;
+    }
+
+    this.initialized = true;
+  }
+
+  applyRegionPreset(market: MarketStandard, persist = true) {
+    this.marketStandard = market;
+    this.unitSystem = REGION_PRESETS[market].unitSystem;
+    if (persist && typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY_MARKET, market);
+      localStorage.setItem(STORAGE_KEY_UNITS, this.unitSystem);
+    }
+  }
+
+  setUnitSystem(unitSystem: UnitSystem, persist = true) {
+    this.unitSystem = unitSystem;
+    if (persist && typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY_UNITS, unitSystem);
+    }
+  }
+
+  setTheme(theme: ThemeMode, persist = true) {
+    this.theme = theme;
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
+    if (persist && typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY_THEME, theme);
+    }
+  }
+
+  toggleTheme() {
+    this.setTheme(this.theme === "dark" ? "light" : "dark");
+  }
+
+  setBomCount(count: number) {
+    this.bomCount = Math.max(0, count);
+  }
+}
+
+export const regionStore = new RegionStore();

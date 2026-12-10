@@ -1,0 +1,717 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    AlertTriangle,
+    Check,
+    ChevronDown,
+    Code2,
+    ExternalLink,
+    FileDown,
+    FolderPlus,
+    Plus,
+    Share2,
+    Trash2,
+  } from "@lucide/svelte";
+  import {
+    computeDrywall,
+    createDefaultDrywallInput,
+    decodeShareState,
+    DRYWALL_ROOM_PRESETS,
+    DRYWALL_STANDARDS,
+    encodeShareState,
+    formatArea,
+    formatMm,
+    getTerminology,
+    SCENARIO_LIST,
+    type DrywallCalculatorInput,
+    type DrywallOpeningInput,
+    type DrywallScope,
+    type MarketStandard,
+    type ScenarioId,
+    type SheetOrientation,
+  } from "@kerfkit/core";
+  import { regionStore } from "../../lib/region.svelte";
+  import { addItemsToActiveProject } from "../../lib/db";
+  import { downloadDrywallPdf } from "../../lib/pdf-export";
+  import { getRetailerLinks } from "../../lib/retailers";
+  import SmartDimensionInput from "./SmartDimensionInput.svelte";
+  import EmbedModal from "./EmbedModal.svelte";
+
+  let { embed = false }: { embed?: boolean } = $props();
+
+  let input = $state<DrywallCalculatorInput>(createDefaultDrywallInput("us"));
+  let customPrices = $state<Record<string, number>>({});
+  let diagramTab = $state<"elevation" | "cut-plan">("elevation");
+  let showMathProof = $state(false);
+  let embedModalOpen = $state(false);
+  let shareCopied = $state(false);
+  let addedMessage = $state<string | null>(null);
+  let lastMarketSynced = $state<MarketStandard | null>(null);
+  let hydratedFromShare = $state(false);
+
+  const market = $derived(regionStore.marketStandard);
+  const unitSystem = $derived(regionStore.unitSystem);
+  const std = $derived(DRYWALL_STANDARDS[market]);
+  const terms = $derived(getTerminology(market));
+  const roomPresets = $derived(DRYWALL_ROOM_PRESETS[market]);
+  const currencySymbol = $derived(regionStore.config.currencySymbol);
+
+  const effectiveInput = $derived<DrywallCalculatorInput>({
+    ...input,
+    marketStandard: market,
+    unitSystem,
+  });
+
+  const result = $derived(computeDrywall(effectiveInput));
+
+  const estimatedTotalCost = $derived(
+    result.materials.reduce((sum, item) => {
+      const unitPrice = customPrices[item.id] ?? item.defaultUnitPrice;
+      return sum + item.purchaseCount * unitPrice;
+    }, 0),
+  );
+
+  function applyRoomPreset(presetId: string) {
+    const preset = roomPresets.find((p) => p.id === presetId);
+    if (!preset) return;
+    input = {
+      ...input,
+      scope: preset.scope,
+      wallLengthMm: preset.wallLengthMm,
+      roomWidthMm: preset.roomWidthMm,
+      wallHeightMm: preset.wallHeightMm,
+      openings: preset.openings.map((o) => ({ ...o })),
+    };
+  }
+
+  function addOpening(kind: "door" | "window") {
+    const isUs = market === "us";
+    const newOpening: DrywallOpeningInput =
+      kind === "door"
+        ? {
+            id: `door-${Date.now()}`,
+            label: isUs ? "Interior Door (36\"×80\")" : "Interior Door (830×2000)",
+            widthMm: isUs ? 914.4 : 830,
+            heightMm: isUs ? 2032 : 2000,
+            count: 1,
+          }
+        : {
+            id: `win-${Date.now()}`,
+            label: isUs ? "Window (36\"×48\")" : "Window (1200×1200)",
+            widthMm: isUs ? 914.4 : 1200,
+            heightMm: isUs ? 1219.2 : 1200,
+            count: 1,
+          };
+    input = { ...input, openings: [...input.openings, newOpening] };
+  }
+
+  function removeOpening(id: string) {
+    input = { ...input, openings: input.openings.filter((o) => o.id !== id) };
+  }
+
+  async function copyShareUrl() {
+    const token = encodeShareState({ v: 1, input: effectiveInput });
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", token);
+    await navigator.clipboard.writeText(url.toString());
+    window.history.replaceState({}, "", url.toString());
+    shareCopied = true;
+    setTimeout(() => (shareCopied = false), 2200);
+  }
+
+  async function handleExportPdf() {
+    await downloadDrywallPdf({
+      result,
+      paperFormat: regionStore.config.paperFormat,
+      currencySymbol,
+    });
+  }
+
+  async function handleAddToProject() {
+    const { totalCount } = await addItemsToActiveProject(
+      market,
+      "drywall",
+      result.materials.map((item) => ({
+        name: item.name,
+        category: item.category,
+        purchaseCount: item.purchaseCount,
+        purchaseUnitLabel: item.purchaseUnitLabel,
+        packSizeLabel: item.packSizeLabel,
+        exactLabel: item.exactQtyLabel,
+        unitPrice: customPrices[item.id] ?? item.defaultUnitPrice,
+      })),
+    );
+    regionStore.setBomCount(totalCount);
+    addedMessage = `Added ${result.materials.length} items`;
+    setTimeout(() => (addedMessage = null), 2400);
+  }
+
+  onMount(() => {
+    const params = new URLSearchParams(window.location.search);
+    const regionParam = params.get("region") as MarketStandard | null;
+    if (!regionStore.initialized || regionParam) {
+      regionStore.initFromEnvironment(regionParam);
+    }
+
+    const shareParam = params.get("s");
+    if (shareParam) {
+      const decoded = decodeShareState<{ v: 1; input: DrywallCalculatorInput }>(shareParam);
+      if (decoded?.v === 1 && decoded.input) {
+        hydratedFromShare = true;
+        regionStore.applyRegionPreset(decoded.input.marketStandard, false);
+        regionStore.setUnitSystem(decoded.input.unitSystem, false);
+        input = decoded.input;
+        lastMarketSynced = decoded.input.marketStandard;
+      }
+    }
+
+    if (!hydratedFromShare) {
+      lastMarketSynced = regionStore.marketStandard;
+      input = createDefaultDrywallInput(regionStore.marketStandard, regionStore.unitSystem);
+    }
+  });
+
+  $effect(() => {
+    const currentMarket = regionStore.marketStandard;
+    if (lastMarketSynced !== null && currentMarket !== lastMarketSynced) {
+      lastMarketSynced = currentMarket;
+      input = createDefaultDrywallInput(currentMarket, regionStore.unitSystem);
+      customPrices = {};
+    }
+  });
+
+  const wallW = $derived(result.primarySheetLayout.input.surfaceWidthMm);
+  const wallH = $derived(result.primarySheetLayout.input.surfaceHeightMm);
+  const primaryPlacements = $derived(result.primarySheetLayout.layers[0]?.placements ?? []);
+</script>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+  <!-- LEFT WORKBENCH: Geometry & Specs (40%) -->
+  <section class="surface-card space-y-5 p-4 sm:p-5 lg:col-span-5" aria-label="Drywall parameters">
+    <div class="border-b border-[var(--border-structural)] pb-3">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">
+        Room & {terms.drywall} Specs
+      </h2>
+      <p class="text-xs text-[var(--text-secondary)]">
+        Auto-switches sheet sizes, framing spacing, and compound containers by region.
+      </p>
+    </div>
+
+    <!-- Room Starters -->
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Room Presets</span>
+      <div class="flex flex-wrap gap-1.5">
+        {#each roomPresets as preset (preset.id)}
+          <button
+            type="button"
+            onclick={() => applyRoomPreset(preset.id)}
+            class="rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            {preset.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Scope -->
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Project Scope</span>
+      <div class="grid grid-cols-2 gap-1.5">
+        {#each [
+          { id: "room-walls", label: "4 Room Walls" },
+          { id: "room-and-ceiling", label: "Walls + Ceiling" },
+          { id: "single-wall", label: "Single Wall" },
+          { id: "partition", label: "2-Sided Partition" },
+        ] as opt (opt.id)}
+          <button
+            type="button"
+            onclick={() => (input.scope = opt.id as DrywallScope)}
+            class="rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors {input.scope === opt.id
+              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] text-[var(--accent-blueprint)] font-semibold'
+              : 'border-[var(--border-structural)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+          >
+            {opt.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Dimensions -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <SmartDimensionInput
+        label={input.scope === "room-walls" || input.scope === "room-and-ceiling" ? "Room Length" : "Wall Length"}
+        bind:valueMm={input.wallLengthMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+        minMm={500}
+        maxMm={30000}
+      />
+
+      {#if input.scope === "room-walls" || input.scope === "room-and-ceiling"}
+        <SmartDimensionInput
+          label="Room Width"
+          bind:valueMm={input.roomWidthMm}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+          minMm={500}
+          maxMm={30000}
+        />
+      {/if}
+
+      <SmartDimensionInput
+        label="Ceiling / Wall Height"
+        bind:valueMm={input.wallHeightMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+        minMm={1000}
+        maxMm={6000}
+      />
+    </div>
+
+    <!-- Openings -->
+    <div class="space-y-2 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-[var(--text-secondary)]">
+          Doors & Windows ({input.openings.reduce((s, o) => s + o.count, 0)})
+        </span>
+        <div class="flex gap-1.5">
+          <button
+            type="button"
+            onclick={() => addOpening("door")}
+            class="inline-flex items-center gap-1 rounded border border-[var(--border-structural)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            <Plus class="h-3 w-3" /> Door
+          </button>
+          <button
+            type="button"
+            onclick={() => addOpening("window")}
+            class="inline-flex items-center gap-1 rounded border border-[var(--border-structural)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            <Plus class="h-3 w-3" /> Window
+          </button>
+        </div>
+      </div>
+
+      {#if input.openings.length === 0}
+        <p class="text-xs text-[var(--text-secondary)]">No openings deducted.</p>
+      {:else}
+        <div class="space-y-2">
+          {#each input.openings as opening (opening.id)}
+            <div class="grid grid-cols-12 items-center gap-1.5 rounded-md border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2">
+              <input
+                type="text"
+                bind:value={opening.label}
+                aria-label="Opening label"
+                class="field-input col-span-12 px-2 py-1 text-xs sm:col-span-4"
+              />
+              <div class="col-span-4 sm:col-span-3">
+                <SmartDimensionInput
+                  bind:valueMm={opening.widthMm}
+                  {unitSystem}
+                  defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+                  style="inches-only"
+                  metricUnit="mm"
+                  compact
+                />
+              </div>
+              <div class="col-span-4 sm:col-span-3">
+                <SmartDimensionInput
+                  bind:valueMm={opening.heightMm}
+                  {unitSystem}
+                  defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+                  style="inches-only"
+                  metricUnit="mm"
+                  compact
+                />
+              </div>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                bind:value={opening.count}
+                aria-label="Opening count"
+                class="field-input font-mono-num col-span-2 px-1 py-1 text-center text-xs sm:col-span-1"
+              />
+              <button
+                type="button"
+                onclick={() => removeOpening(opening.id)}
+                aria-label="Delete opening"
+                class="col-span-2 flex h-7 items-center justify-center rounded text-[var(--text-secondary)] hover:text-[var(--status-waste)] sm:col-span-1"
+              >
+                <Trash2 class="h-3.5 w-3.5" />
+              </button>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Sheet & Framing Specs -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        {terms.drywall} {terms.sheetUnit} size
+        <select bind:value={input.sheetPresetId} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+          {#each std.sheets as s (s.id)}
+            <option value={s.id}>{s.label}</option>
+          {/each}
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        Stud Spacing
+        <select bind:value={input.studSpacingMm} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+          {#each std.studSpacings as sp (sp.valueMm)}
+            <option value={sp.valueMm}>{sp.label}</option>
+          {/each}
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        Hanging Orientation
+        <select bind:value={input.orientation} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+          <option value="auto">Auto (Optimal)</option>
+          <option value="horizontal">Horizontal (Railroad)</option>
+          <option value="vertical">Vertical (Stand-up)</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        Layers
+        <select bind:value={input.layers} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+          <option value={1}>Single Layer (Standard)</option>
+          <option value={2}>Double Layer (Acoustic / Fire)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-4 pt-1 text-xs font-medium text-[var(--text-primary)]">
+      <label class="inline-flex items-center gap-2">
+        <input type="checkbox" bind:checked={input.includeFraming} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
+        Include {terms.framingSystem}
+      </label>
+      <label class="inline-flex items-center gap-2">
+        <input type="checkbox" bind:checked={input.includeFinishing} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
+        Include Mud, Tape & Primer
+      </label>
+    </div>
+  </section>
+
+  <!-- RIGHT STUDIO: 2D Blueprint, Scenarios & Shopping List (60%) -->
+  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Drywall results">
+    {#if result.warnings.length > 0}
+      <div class="flex items-start gap-2 rounded-xl border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] p-3 text-xs text-[var(--text-primary)]">
+        <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
+        <div class="space-y-0.5">
+          {#each result.warnings as w}
+            <p>{w}</p>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    <!-- Scenario Switcher + Hero Buy Card -->
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Waste allowance scenario">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          {@const sData = result.scenarios[sc.id]}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg border p-2.5 text-left transition-colors {input.scenario === sc.id
+              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]'
+              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-strong)]'}"
+          >
+            <div class="text-[11px] font-medium text-[var(--text-secondary)]">{sc.shortLabel}</div>
+            <div class="font-mono-num mt-0.5 text-lg font-bold text-[var(--text-primary)]">
+              {sData.purchaseSheets} {sData.purchaseSheets === 1 ? terms.sheetUnit : terms.sheetUnitPlural}
+            </div>
+          </button>
+        {/each}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            Purchase Total ({result.activeScenario.label})
+          </div>
+          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
+            {result.activeScenario.purchaseSheets} {result.activeScenario.purchaseSheets === 1 ? terms.sheetUnit : terms.sheetUnitPlural}
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Net coverage: {formatArea(result.geometry.totalCoverageAreaM2, unitSystem)} · Exact: {result.activeScenario.exactSheets.toFixed(1)} · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)} all-in
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button
+            type="button"
+            onclick={handleExportPdf}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onclick={copyShareUrl}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button
+              type="button"
+              onclick={() => (embedModalOpen = true)}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive 2D Blueprint Viewer -->
+    <div class="surface-card blueprint-grid space-y-3 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+            2D Sheet Elevation & Cut Map
+          </h3>
+          <p class="text-xs text-[var(--text-secondary)]">
+            Primary wall ({formatMm(wallW, unitSystem)} × {formatMm(wallH, unitSystem)}) ·
+            Orientation: <strong class="capitalize">{result.primarySheetLayout.orientation}</strong>
+          </p>
+        </div>
+
+        <div class="inline-flex rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-0.5 text-xs font-medium">
+          <button
+            type="button"
+            onclick={() => (diagramTab = "elevation")}
+            class="rounded-md px-2.5 py-1 {diagramTab === 'elevation'
+              ? 'bg-[var(--accent-blueprint)] text-white'
+              : 'text-[var(--text-secondary)]'}"
+          >
+            Wall Elevation
+          </button>
+          <button
+            type="button"
+            onclick={() => (diagramTab = "cut-plan")}
+            class="rounded-md px-2.5 py-1 {diagramTab === 'cut-plan'
+              ? 'bg-[var(--accent-blueprint)] text-white'
+              : 'text-[var(--text-secondary)]'}"
+          >
+            Sheet Cuts ({result.primarySheetLayout.stock.length})
+          </button>
+        </div>
+      </div>
+
+      {#if diagramTab === "elevation"}
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-3">
+          <svg
+            viewBox={`0 0 ${wallW} ${wallH}`}
+            class="max-h-72 w-full"
+            role="img"
+            aria-label="2D wall drywall sheet elevation"
+          >
+            {#each primaryPlacements as piece (piece.id)}
+              <g>
+                <title>
+                  {piece.whole ? "Full Sheet" : "Cut Piece"}: {formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+                </title>
+                <rect
+                  x={piece.xMm}
+                  y={piece.yMm}
+                  width={piece.widthMm}
+                  height={piece.heightMm}
+                  stroke-width={Math.max(wallW, wallH) * 0.004}
+                  class={piece.whole
+                    ? "fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
+                    : "fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]"}
+                />
+                {#if piece.widthMm > wallW * 0.14 && piece.heightMm > wallH * 0.14}
+                  <text
+                    x={piece.xMm + piece.widthMm / 2}
+                    y={piece.yMm + piece.heightMm / 2}
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    font-size={Math.max(100, Math.min(wallW, wallH) * 0.052)}
+                    class="fill-[var(--text-primary)] font-mono-num font-semibold"
+                  >
+                    {piece.whole ? "FULL" : `${formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`}
+                  </text>
+                {/if}
+              </g>
+            {/each}
+          </svg>
+
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[#164e9b] bg-[#dbeafe]"></span>
+                Full {terms.sheetUnit} ({result.primarySheetLayout.wholePlacements})
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[#b8730b] bg-[#fef3c7]"></span>
+                Cut piece ({result.primarySheetLayout.cutPieces})
+              </span>
+            </div>
+            <div class="font-mono-num flex gap-3">
+              {#each result.primarySheetLayout.comparisons as cmp (cmp.orientation)}
+                <span>
+                  {cmp.orientation === "horizontal" ? "Horiz" : "Vert"}: {cmp.baseSheets} ({cmp.wastePercent}% waste)
+                </span>
+              {/each}
+            </div>
+          </div>
+        </div>
+      {:else}
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {#each result.primarySheetLayout.stock as st (st.index)}
+            <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2.5">
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <strong class="font-mono-num text-[var(--text-primary)]">Sheet #{st.index}</strong>
+                <span class="font-mono-num text-[var(--text-secondary)]">
+                  {st.cuts.length} cut{st.cuts.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <svg
+                viewBox={`0 0 ${result.primarySheetLayout.orientedSheetWidthMm} ${result.primarySheetLayout.orientedSheetHeightMm}`}
+                class="max-h-36 w-full rounded border border-[var(--border-structural)] bg-[var(--bg-subtle)]"
+              >
+                {#each st.cuts as cut, i (cut.pieceId + i)}
+                  <rect
+                    x={cut.xMm}
+                    y={cut.yMm}
+                    width={cut.widthMm}
+                    height={cut.heightMm}
+                    stroke-width="10"
+                    class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
+                  />
+                {/each}
+              </svg>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Companion Shopping List -->
+    <div class="surface-card space-y-3 p-4 sm:p-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+          Store Shopping List (with Companion Materials)
+        </h3>
+        <span class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+          Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
+        </span>
+      </div>
+
+      <div class="divide-y divide-[var(--border-structural)]">
+        {#each result.materials as item (item.id)}
+          {@const unitPrice = customPrices[item.id] ?? item.defaultUnitPrice}
+          {@const links = getRetailerLinks(market, item.affiliateQuery)}
+          <div class="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="font-mono-num rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-xs font-bold text-[var(--accent-blueprint)]">
+                  {item.purchaseCount} {item.purchaseUnitLabel}
+                </span>
+                <span class="text-sm font-semibold text-[var(--text-primary)]">{item.name}</span>
+              </div>
+              <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {item.subtitle} · Exact: <span class="font-mono-num">{item.exactQtyLabel}</span>
+              </p>
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                {#each links as link (link.name)}
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener sponsored"
+                    class="inline-flex items-center gap-0.5 text-[var(--accent-blueprint)] hover:underline"
+                  >
+                    {link.name}
+                    <ExternalLink class="h-2.5 w-2.5" />
+                  </a>
+                {/each}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <label class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                <span>{currencySymbol}</span>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  aria-label={`Unit price for ${item.name}`}
+                  value={unitPrice}
+                  oninput={(e) => {
+                    const val = Number((e.currentTarget as HTMLInputElement).value);
+                    customPrices = { ...customPrices, [item.id]: Number.isFinite(val) ? val : 0 };
+                  }}
+                  class="field-input font-mono-num w-16 px-2 py-1 text-right text-xs"
+                />
+              </label>
+              <span class="font-mono-num w-16 text-right text-xs font-semibold text-[var(--text-primary)]">
+                {currencySymbol}{(item.purchaseCount * unitPrice).toFixed(0)}
+              </span>
+            </div>
+          </div>
+        {/each}
+      </div>
+
+      <!-- Transparent Math Proof -->
+      <div class="border-t border-[var(--border-structural)] pt-3">
+        <button
+          type="button"
+          onclick={() => (showMathProof = !showMathProof)}
+          class="flex w-full items-center justify-between text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <span>How we calculated this (Math Proof)</span>
+          <ChevronDown class="h-4 w-4 transition-transform {showMathProof ? 'rotate-180' : ''}" />
+        </button>
+        {#if showMathProof}
+          <div class="mt-2.5 space-y-2 rounded-lg bg-[var(--bg-subtle)] p-3 text-xs">
+            {#each result.mathProof as step (step.step)}
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="font-medium text-[var(--text-primary)]">{step.step}</span>
+                <span class="font-mono-num text-[var(--text-secondary)]">
+                  {step.formula} = <strong class="text-[var(--text-primary)]">{step.result}</strong>
+                </span>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+  </section>
+</div>
+
+<EmbedModal
+  bind:open={embedModalOpen}
+  embedPath="/embed/drywall-calculator"
+  title={`${terms.drywall} Studio`}
+  marketStandard={market}
+  theme={regionStore.theme}
+/>

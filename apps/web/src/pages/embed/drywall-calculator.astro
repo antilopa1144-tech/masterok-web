@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import DrywallStudio from "../../components/studio/DrywallStudio.svelte";
+---
+
+<EmbedLayout title="Drywall & Plasterboard Studio" sourcePath="/calculators/drywall-calculator">
+  <DrywallStudio embed={true} client:load />
+</EmbedLayout>

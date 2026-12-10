@@ -1,0 +1,16 @@
+{
+  "name": "kerfkit-monorepo",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @kerfkit/web dev",
+    "build": "pnpm --filter @kerfkit/core build && pnpm --filter @kerfkit/web build",
+    "test": "pnpm --filter @kerfkit/core test",
+    "typecheck": "pnpm --filter @kerfkit/core typecheck && pnpm --filter @kerfkit/web typecheck",
+    "preview": "pnpm --filter @kerfkit/web preview",
+    "deploy:cf": "pnpm build && pnpm --filter @kerfkit/web deploy"
+  }
+}
