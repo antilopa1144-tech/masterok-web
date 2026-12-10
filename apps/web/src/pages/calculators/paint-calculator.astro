@@ -1,0 +1,71 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PaintStudio from "../../components/studio/PaintStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/paint-calculator`;
+
+const faqs = [
+  {
+    q: "How many square feet does 1 US gallon of paint cover?",
+    a: "One US gallon covers roughly 350 to 400 sq ft (32–37 m²) per coat on smooth primed drywall. Textured or porous walls absorb 15%–30% more paint.",
+  },
+  {
+    q: "How does smart paint container packaging save money?",
+    a: "Instead of telling you \"Buy 1.21 gallons\" (which forces buying 2 full gallons), our packaging engine picks the cheapest low-waste combination like 1 × 1 gal + 1 × 1 qt (or 2.5 L + 1 L in UK/EU).",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Paint & Primer Studio",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Paint & Primer Calculator (Gallons, Quarts & Litres) — ${SITE_CONFIG.name}`}
+  description='Calculate exact paint cans (quarts, 1 gal, 5 gal or 1L/2.5L/5L/10L) for walls, ceilings, accent walls, and textured surfaces with smart container sizing.'
+  canonicalPath="/calculators/paint-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Paint &amp; Primer Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Calculate wall, ceiling, and accent wall paint with door/window deductions, texture porosity multipliers, and real-store can combinations.
+      </p>
+    </header>
+
+    <PaintStudio client:load />
+
+    <section class="mt-12 surface-card p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+      <dl class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {faqs.map((faq) => (
+          <div>
+            <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+            <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

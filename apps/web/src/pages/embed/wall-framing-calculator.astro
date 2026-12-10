@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import FramingStudio from "../../components/studio/FramingStudio.svelte";
+---
+
+<EmbedLayout title="Wall Framing & Board Feet Studio" sourcePath="/calculators/wall-framing-calculator">
+  <FramingStudio embed={true} client:load />
+</EmbedLayout>

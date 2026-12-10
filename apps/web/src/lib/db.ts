@@ -18,7 +18,11 @@ export type BomSourceTool =
   | "stairs"
   | "roofing"
   | "landscape"
-  | "room-3d";
+  | "room-3d"
+  | "framing"
+  | "paint"
+  | "fence"
+  | "lighting";
 
 export interface StoredBomItem {
   id: string;

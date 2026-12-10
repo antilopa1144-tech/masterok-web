@@ -1,29 +1,30 @@
 import type { APIRoute } from "astro";
-import { SITE_CONFIG } from "@kerfkit/core";
+import { getCollection } from "astro:content";
+import { SITE_CONFIG, TOOL_CATALOG } from "@kerfkit/core";
 
 export const prerender = true;
 
-const ROUTES = [
-  "/",
-  "/planners/room-3d",
-  "/tools/cut-list-optimizer",
-  "/calculators/drywall-calculator",
-  "/calculators/concrete-calculator",
-  "/calculators/deck-calculator",
-  "/calculators/tile-calculator",
-  "/calculators/stair-stringer-calculator",
-  "/calculators/roofing-calculator",
-  "/calculators/mulch-gravel-calculator",
-  "/projects",
-];
+export const GET: APIRoute = async () => {
+  const guides = await getCollection("guides");
+  const staticRoutes = [
+    "/",
+    ...TOOL_CATALOG.map((t) => t.href),
+    "/guides",
+    ...guides.map((g) => `/guides/${g.id}`),
+    "/de",
+    "/es",
+    "/pl",
+    "/projects",
+  ];
 
-export const GET: APIRoute = () => {
-  const urls = ROUTES.map(
-    (path) => `  <url>
+  const urls = staticRoutes
+    .map(
+      (path) => `  <url>
     <loc>${SITE_CONFIG.url}${path}</loc>
     <lastmod>${SITE_CONFIG.lastReviewed}</lastmod>
   </url>`,
-  ).join("\n");
+    )
+    .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

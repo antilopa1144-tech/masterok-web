@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import LightingStudio from "../../components/studio/LightingStudio.svelte";
+---
+
+<EmbedLayout title="Recessed Lighting Layout Studio" sourcePath="/tools/lighting-layout-calculator">
+  <LightingStudio embed={true} client:load />
+</EmbedLayout>

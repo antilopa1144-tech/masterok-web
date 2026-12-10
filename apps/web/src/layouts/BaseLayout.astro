@@ -1,12 +1,20 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
 import RegionalBar from "../components/studio/RegionalBar.svelte";
+import ToolSearchModal from "../components/studio/ToolSearchModal.svelte";
 import "../styles/global.css";
+
+interface HreflangAlternate {
+  lang: string;
+  path: string;
+}
 
 interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  lang?: string;
+  hreflangs?: HreflangAlternate[];
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -14,6 +22,8 @@ const {
   title,
   description,
   canonicalPath = "/",
+  lang = "en",
+  hreflangs = [],
   jsonLd,
 } = Astro.props;
 
@@ -22,13 +32,16 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {hreflangs.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, SITE_CONFIG.url).toString()} />
+    ))}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_CONFIG.name} />
@@ -85,34 +98,47 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
               <summary class="list-none cursor-pointer select-none hover:text-[var(--text-primary)]">
                 Calculators ▾
               </summary>
-              <div class="surface-card absolute left-0 top-full z-50 mt-2 grid w-72 grid-cols-1 gap-1 p-2 shadow-lg">
+              <div class="surface-card absolute left-0 top-full z-50 mt-2 grid w-[34rem] grid-cols-2 gap-1 p-2.5 shadow-lg">
                 <a href="/calculators/drywall-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Drywall &amp; Plasterboard</a>
+                <a href="/calculators/wall-framing-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Wall Framing &amp; Board Feet</a>
                 <a href="/calculators/concrete-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Concrete Slab &amp; Bags</a>
                 <a href="/calculators/deck-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Deck Board &amp; Joist Studio</a>
                 <a href="/calculators/tile-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Tile &amp; Flooring Layout</a>
                 <a href="/calculators/stair-stringer-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Stair Stringer Blueprint</a>
                 <a href="/calculators/roofing-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Roofing Pitch &amp; Squares</a>
                 <a href="/calculators/mulch-gravel-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Mulch, Gravel &amp; Topsoil</a>
+                <a href="/calculators/paint-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Paint &amp; Primer Studio</a>
+                <a href="/calculators/fence-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Fence Post &amp; Pickets</a>
+                <a href="/tools/lighting-layout-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Recessed Lighting Layout</a>
               </div>
             </details>
 
+            <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
             <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
           </nav>
         </div>
 
-        <RegionalBar client:load />
+        <div class="flex flex-wrap items-center gap-2">
+          <ToolSearchModal client:load />
+          <RegionalBar client:load />
+        </div>
       </div>
       <!-- Compact mobile/tablet tool strip -->
       <nav aria-label="Mobile quick links" class="flex gap-3 overflow-x-auto border-t border-[var(--border-structural)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] lg:hidden">
         <a href="/planners/room-3d" class="shrink-0 font-semibold text-[var(--accent-blueprint)]">3D Room</a>
         <a href="/tools/cut-list-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">Cut List</a>
         <a href="/calculators/drywall-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Drywall</a>
+        <a href="/calculators/wall-framing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Framing</a>
         <a href="/calculators/concrete-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Concrete</a>
         <a href="/calculators/deck-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Deck</a>
         <a href="/calculators/tile-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Tile</a>
         <a href="/calculators/stair-stringer-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Stairs</a>
         <a href="/calculators/roofing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Roofing</a>
-        <a href="/calculators/mulch-gravel-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Mulch &amp; Gravel</a>
+        <a href="/calculators/mulch-gravel-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Mulch</a>
+        <a href="/calculators/paint-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Paint</a>
+        <a href="/calculators/fence-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Fence</a>
+        <a href="/tools/lighting-layout-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Lighting</a>
+        <a href="/guides" class="shrink-0 hover:text-[var(--text-primary)]">Guides</a>
         <a href="/projects" class="shrink-0 hover:text-[var(--text-primary)]">Project BOM</a>
       </nav>
     </header>
@@ -128,16 +154,14 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
           <p>{SITE_CONFIG.tagline} — US Imperial & European Metric standards.</p>
         </div>
         <div class="flex flex-wrap items-center gap-4">
-          <a href="/planners/room-3d" class="hover:text-[var(--text-primary)]">3D Room Planner</a>
-          <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List</a>
-          <a href="/calculators/drywall-calculator" class="hover:text-[var(--text-primary)]">Drywall</a>
-          <a href="/calculators/concrete-calculator" class="hover:text-[var(--text-primary)]">Concrete</a>
-          <a href="/calculators/deck-calculator" class="hover:text-[var(--text-primary)]">Deck</a>
-          <a href="/calculators/tile-calculator" class="hover:text-[var(--text-primary)]">Tile</a>
-          <a href="/calculators/stair-stringer-calculator" class="hover:text-[var(--text-primary)]">Stairs</a>
-          <a href="/calculators/roofing-calculator" class="hover:text-[var(--text-primary)]">Roofing</a>
-          <a href="/calculators/mulch-gravel-calculator" class="hover:text-[var(--text-primary)]">Mulch &amp; Gravel</a>
+          <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
           <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
+          <span class="text-[var(--border-strong)]">|</span>
+          <a href="/" class="hover:text-[var(--text-primary)]">EN</a>
+          <a href="/de" class="hover:text-[var(--text-primary)]">DE</a>
+          <a href="/es" class="hover:text-[var(--text-primary)]">ES</a>
+          <a href="/pl" class="hover:text-[var(--text-primary)]">PL</a>
+          <span class="text-[var(--border-strong)]">|</span>
           <a href="/llms.txt" class="hover:text-[var(--text-primary)]">llms.txt</a>
         </div>
       </div>

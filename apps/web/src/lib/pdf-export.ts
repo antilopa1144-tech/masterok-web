@@ -1,5 +1,7 @@
 import {
   formatArea,
+  formatLinear,
+  formatLiquid,
   formatMm,
   formatVolume,
   formatWeight,
@@ -7,9 +9,13 @@ import {
   type ConcreteCalculatorResult,
   type DeckCalculatorResult,
   type DrywallCalculatorResult,
+  type FenceCalculatorResult,
+  type FramingCalculatorResult,
   type LandscapeCalculatorResult,
+  type LightingCalculatorResult,
   type LinearCutLayoutResult,
   type MaterialLineItem,
+  type PaintCalculatorResult,
   type PaperFormat,
   type RoofingCalculatorResult,
   type Room3DResult,
@@ -816,4 +822,121 @@ export async function downloadRoom3dPdf(options: {
   );
   const bytes = await doc.save();
   triggerPdfDownload(bytes, "kerfkit-room-3d-schedule.pdf");
+}
+
+async function downloadSimpleChecklistPdf(options: {
+  title: string;
+  subtitle: string;
+  filename: string;
+  materials: MaterialLineItem[];
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(options.paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - ${options.title}`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(toPdfSafeText(options.subtitle), {
+    x: margin,
+    y,
+    size: 9.5,
+    font,
+    color: rgb(0.25, 0.3, 0.36),
+  });
+  y -= 28;
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    options.materials,
+    options.currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, options.filename);
+}
+
+export async function downloadFramingPdf(options: {
+  result: FramingCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Wall Framing & Board Feet Sheet",
+    subtitle: `Wall: ${formatMm(result.input.wallLengthMm, result.input.unitSystem)} x ${formatMm(result.input.wallHeightMm, result.input.unitSystem)} | Studs: ${result.totalStudSticks} | Volume: ${result.totalBoardFeet} BF`,
+    filename: "kerfkit-wall-framing.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadPaintPdf(options: {
+  result: PaintCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Paint & Primer Shopping Sheet",
+    subtitle: `Net Walls: ${formatArea(result.netWallAreaM2, result.input.unitSystem)} | Paint: ${formatLiquid(result.wallPaintLiters, result.input.marketStandard)} (${result.wallPaintPlan.displayName})`,
+    filename: "kerfkit-paint-takeoff.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadFencePdf(options: {
+  result: FenceCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Fence Post, Picket & Concrete Sheet",
+    subtitle: `Run: ${formatLinear(result.totalRunMm / 1000, result.input.unitSystem)} | Posts: ${result.postCount} | Pickets: ${result.picketCount} | Concrete: ${result.concreteBags} bags`,
+    filename: "kerfkit-fence-takeoff.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadLightingPdf(options: {
+  result: LightingCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Recessed Lighting Ceiling Plan",
+    subtitle: `Room: ${formatArea(result.roomAreaM2, result.input.unitSystem)} | Fixtures: ${result.actualCount} (${result.columns}x${result.rows}) | Output: ${result.achievedLux} lx (${result.achievedFootCandles} fc)`,
+    filename: "kerfkit-lighting-plan.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
 }

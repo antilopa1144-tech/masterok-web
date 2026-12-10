@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import FenceStudio from "../../components/studio/FenceStudio.svelte";
+---
+
+<EmbedLayout title="Fence Builder Studio" sourcePath="/calculators/fence-calculator">
+  <FenceStudio embed={true} client:load />
+</EmbedLayout>

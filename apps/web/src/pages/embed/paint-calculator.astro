@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import PaintStudio from "../../components/studio/PaintStudio.svelte";
+---
+
+<EmbedLayout title="Paint & Primer Studio" sourcePath="/calculators/paint-calculator">
+  <PaintStudio embed={true} client:load />
+</EmbedLayout>

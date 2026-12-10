@@ -1,0 +1,259 @@
+import { REGION_PRESETS, type MarketStandard, type UnitSystem } from "../types/region";
+import { SCENARIOS, type ScenarioId } from "../engine/scenarios";
+import { pickOptimalContainers, type ContainerOption } from "../engine/packaging";
+import type { MaterialLineItem, MathProofStep } from "./drywall";
+import { formatArea, formatLiquid, GAL_US_IN_LITERS, MM_PER_FOOT, QT_US_IN_LITERS } from "../units/dimension";
+
+export type SurfaceTexture = "smooth" | "textured" | "porous";
+
+export interface PaintCalculatorInput {
+  marketStandard: MarketStandard;
+  unitSystem: UnitSystem;
+  roomLengthMm: number;
+  roomWidthMm: number;
+  wallHeightMm: number;
+  includeCeiling: boolean;
+  accentWall: boolean;
+  doorCount: number;
+  windowCount: number;
+  surfaceTexture: SurfaceTexture;
+  coats: 1 | 2 | 3;
+  includePrimer: boolean;
+  includeSupplies: boolean;
+  scenario: ScenarioId;
+}
+
+export interface PaintCalculatorResult {
+  input: PaintCalculatorInput;
+  netWallAreaM2: number;
+  accentWallAreaM2: number;
+  ceilingAreaM2: number;
+  wallPaintLiters: number;
+  wallPaintPlan: ReturnType<typeof pickOptimalContainers>;
+  ceilingPaintLiters: number;
+  primerLiters: number;
+  materials: MaterialLineItem[];
+  mathProof: MathProofStep[];
+}
+
+export interface PaintPreset {
+  id: string;
+  label: string;
+  roomLengthMm: number;
+  roomWidthMm: number;
+  wallHeightMm: number;
+  doorCount: number;
+  windowCount: number;
+}
+
+export const PAINT_PRESETS: Record<MarketStandard, PaintPreset[]> = {
+  us: [
+    { id: "us-bed-10x12", label: "10×12 Bedroom", roomLengthMm: 12 * MM_PER_FOOT, roomWidthMm: 10 * MM_PER_FOOT, wallHeightMm: 8 * MM_PER_FOOT, doorCount: 1, windowCount: 1 },
+    { id: "us-liv-14x18", label: "14×18 Living Room", roomLengthMm: 18 * MM_PER_FOOT, roomWidthMm: 14 * MM_PER_FOOT, wallHeightMm: 9 * MM_PER_FOOT, doorCount: 2, windowCount: 2 },
+    { id: "us-bath-5x8", label: "5×8 Bathroom", roomLengthMm: 8 * MM_PER_FOOT, roomWidthMm: 5 * MM_PER_FOOT, wallHeightMm: 8 * MM_PER_FOOT, doorCount: 1, windowCount: 1 },
+  ],
+  uk: [
+    { id: "uk-bed-4x3", label: "4.0×3.2 m Bedroom", roomLengthMm: 4000, roomWidthMm: 3200, wallHeightMm: 2400, doorCount: 1, windowCount: 1 },
+    { id: "uk-lounge-5x4", label: "5.0×4.0 m Lounge", roomLengthMm: 5000, roomWidthMm: 4000, wallHeightMm: 2400, doorCount: 2, windowCount: 2 },
+  ],
+  eu: [
+    { id: "eu-room-4x35", label: "4.0×3.5 m Room", roomLengthMm: 4000, roomWidthMm: 3500, wallHeightMm: 2600, doorCount: 1, windowCount: 1 },
+    { id: "eu-living-6x4", label: "6.0×4.0 m Living Room", roomLengthMm: 6000, roomWidthMm: 4000, wallHeightMm: 2600, doorCount: 2, windowCount: 2 },
+  ],
+};
+
+function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
+  return Math.max(min, Math.min(max, v));
+}
+
+function getContainers(market: MarketStandard): ContainerOption[] {
+  if (market === "us") {
+    return [
+      { size: QT_US_IN_LITERS, label: "1 qt" },
+      { size: GAL_US_IN_LITERS, label: "1 gal" },
+      { size: 5 * GAL_US_IN_LITERS, label: "5 gal" },
+    ];
+  }
+  return [
+    { size: 1, label: "1 L" },
+    { size: 2.5, label: "2.5 L" },
+    { size: 5, label: "5 L" },
+    { size: 10, label: "10 L" },
+  ];
+}
+
+export function createDefaultPaintInput(
+  marketStandard: MarketStandard,
+  unitSystem: UnitSystem = REGION_PRESETS[marketStandard].unitSystem,
+): PaintCalculatorInput {
+  const preset = PAINT_PRESETS[marketStandard][0]!;
+  return {
+    marketStandard,
+    unitSystem,
+    roomLengthMm: preset.roomLengthMm,
+    roomWidthMm: preset.roomWidthMm,
+    wallHeightMm: preset.wallHeightMm,
+    includeCeiling: true,
+    accentWall: false,
+    doorCount: preset.doorCount,
+    windowCount: preset.windowCount,
+    surfaceTexture: "smooth",
+    coats: 2,
+    includePrimer: false,
+    includeSupplies: true,
+    scenario: "recommended",
+  };
+}
+
+export function computePaint(raw: PaintCalculatorInput): PaintCalculatorResult {
+  const isUs = raw.marketStandard === "us";
+  const roomLengthMm = clamp(raw.roomLengthMm, 800, 30_000);
+  const roomWidthMm = clamp(raw.roomWidthMm, 800, 30_000);
+  const wallHeightMm = clamp(raw.wallHeightMm, 1500, 6_000);
+  const doorCount = Math.round(clamp(raw.doorCount, 0, 10));
+  const windowCount = Math.round(clamp(raw.windowCount, 0, 15));
+
+  const perimeterMm = 2 * (roomLengthMm + roomWidthMm);
+  const grossWallM2 = (perimeterMm * wallHeightMm) / 1_000_000;
+  const openingsM2 = doorCount * 1.9 + windowCount * 1.4;
+  const totalNetWallsM2 = Math.max(2, grossWallM2 - openingsM2);
+
+  const accentWallAreaM2 = raw.accentWall ? (roomLengthMm * wallHeightMm) / 1_000_000 : 0;
+  const mainWallAreaM2 = Math.max(1, totalNetWallsM2 - accentWallAreaM2);
+  const ceilingAreaM2 = raw.includeCeiling ? (roomLengthMm * roomWidthMm) / 1_000_000 : 0;
+
+  const textureMultiplier =
+    raw.surfaceTexture === "porous" ? 1.3 : raw.surfaceTexture === "textured" ? 1.15 : 1.0;
+  const wasteMult = 1 + SCENARIOS[raw.scenario].wastePercent / 100;
+  const coverageM2PerL = 9.3; // ~380 sq ft / US gal
+  const containers = getContainers(raw.marketStandard);
+
+  const wallPaintLiters = ((mainWallAreaM2 * raw.coats) / coverageM2PerL) * textureMultiplier * wasteMult;
+  const wallPaintPlan = pickOptimalContainers(wallPaintLiters, containers);
+
+  const materials: MaterialLineItem[] = [
+    {
+      id: "paint-walls",
+      category: "finishing",
+      name: `Interior Wall Paint (${raw.coats} coat${raw.coats > 1 ? "s" : ""})`,
+      subtitle: `Smart packaging: ${wallPaintPlan.displayName} (${SCENARIOS[raw.scenario].label})`,
+      exactQtyLabel: formatLiquid(wallPaintLiters, raw.marketStandard),
+      purchaseCount: wallPaintPlan.totalContainers,
+      purchaseUnitLabel: wallPaintPlan.totalContainers === 1 ? "can" : "cans",
+      packSizeLabel: wallPaintPlan.displayName,
+      defaultUnitPrice: isUs ? 44 : 36,
+      affiliateQuery: "interior wall paint eggshell",
+    },
+  ];
+
+  if (raw.accentWall && accentWallAreaM2 > 0) {
+    const accentL = ((accentWallAreaM2 * raw.coats) / coverageM2PerL) * textureMultiplier * wasteMult;
+    const accentPlan = pickOptimalContainers(accentL, containers);
+    materials.push({
+      id: "paint-accent",
+      category: "finishing",
+      name: `Accent Wall Paint (${raw.coats} coats)`,
+      subtitle: `Smart packaging: ${accentPlan.displayName}`,
+      exactQtyLabel: formatLiquid(accentL, raw.marketStandard),
+      purchaseCount: accentPlan.totalContainers,
+      purchaseUnitLabel: accentPlan.totalContainers === 1 ? "can" : "cans",
+      packSizeLabel: accentPlan.displayName,
+      defaultUnitPrice: isUs ? 46 : 38,
+      affiliateQuery: "accent wall interior paint",
+    });
+  }
+
+  let ceilingPaintLiters = 0;
+  if (raw.includeCeiling && ceilingAreaM2 > 0) {
+    ceilingPaintLiters = ((ceilingAreaM2 * 2) / coverageM2PerL) * wasteMult;
+    const ceilPlan = pickOptimalContainers(ceilingPaintLiters, containers);
+    materials.push({
+      id: "paint-ceiling",
+      category: "finishing",
+      name: "Flat Ceiling Paint (2 coats)",
+      subtitle: `Smart packaging: ${ceilPlan.displayName}`,
+      exactQtyLabel: formatLiquid(ceilingPaintLiters, raw.marketStandard),
+      purchaseCount: ceilPlan.totalContainers,
+      purchaseUnitLabel: ceilPlan.totalContainers === 1 ? "can" : "cans",
+      packSizeLabel: ceilPlan.displayName,
+      defaultUnitPrice: isUs ? 36 : 30,
+      affiliateQuery: "flat white ceiling paint",
+    });
+  }
+
+  let primerLiters = 0;
+  if (raw.includePrimer) {
+    const primeArea = totalNetWallsM2 + ceilingAreaM2;
+    primerLiters = (primeArea / 8.6) * textureMultiplier * wasteMult;
+    const primePlan = pickOptimalContainers(primerLiters, containers);
+    materials.push({
+      id: "paint-primer",
+      category: "finishing",
+      name: "High-Build Primer / Sealer (1 coat)",
+      subtitle: `Smart packaging: ${primePlan.displayName}`,
+      exactQtyLabel: formatLiquid(primerLiters, raw.marketStandard),
+      purchaseCount: primePlan.totalContainers,
+      purchaseUnitLabel: primePlan.totalContainers === 1 ? "can" : "cans",
+      packSizeLabel: primePlan.displayName,
+      defaultUnitPrice: isUs ? 32 : 26,
+      affiliateQuery: "drywall primer sealer",
+    });
+  }
+
+  if (raw.includeSupplies) {
+    const tapeRolls = Math.max(1, Math.ceil(perimeterMm / 1000 / 25));
+    materials.push(
+      {
+        id: "paint-tape",
+        category: "fasteners",
+        name: isUs ? "Painter's Masking Tape (60 yd Roll)" : "Masking Tape (50 m Roll)",
+        subtitle: "Covers baseboards, ceiling line & casings",
+        exactQtyLabel: `${tapeRolls} roll${tapeRolls > 1 ? "s" : ""}`,
+        purchaseCount: tapeRolls,
+        purchaseUnitLabel: tapeRolls === 1 ? "roll" : "rolls",
+        packSizeLabel: isUs ? "60 yd" : "50 m",
+        defaultUnitPrice: 7.5,
+        affiliateQuery: "painters masking tape",
+      },
+      {
+        id: "paint-kit",
+        category: "fasteners",
+        name: '9" Roller Frame, Sleeves & Angled Cut Brush',
+        subtitle: "3/8\" nap microfiber sleeves for interior walls",
+        exactQtyLabel: "1 kit",
+        purchaseCount: 1,
+        purchaseUnitLabel: "kit",
+        packSizeLabel: "Complete set",
+        defaultUnitPrice: 22,
+        affiliateQuery: "paint roller tray kit",
+      },
+    );
+  }
+
+  const mathProof: MathProofStep[] = [
+    {
+      step: "1. Net wall area (minus doors & windows)",
+      formula: `${formatArea(grossWallM2, raw.unitSystem)} - ${formatArea(openingsM2, raw.unitSystem)}`,
+      result: formatArea(totalNetWallsM2, raw.unitSystem),
+    },
+    {
+      step: "2. Apply coats, surface porosity & buffer",
+      formula: `${formatArea(mainWallAreaM2, raw.unitSystem)} × ${raw.coats} coats × ${textureMultiplier.toFixed(2)} texture`,
+      result: `${formatLiquid(wallPaintLiters, raw.marketStandard)} (${wallPaintPlan.displayName})`,
+    },
+  ];
+
+  return {
+    input: { ...raw, roomLengthMm, roomWidthMm, wallHeightMm, doorCount, windowCount },
+    netWallAreaM2: Math.round(totalNetWallsM2 * 100) / 100,
+    accentWallAreaM2: Math.round(accentWallAreaM2 * 100) / 100,
+    ceilingAreaM2: Math.round(ceilingAreaM2 * 100) / 100,
+    wallPaintLiters: Math.round(wallPaintLiters * 100) / 100,
+    wallPaintPlan,
+    ceilingPaintLiters: Math.round(ceilingPaintLiters * 100) / 100,
+    primerLiters: Math.round(primerLiters * 100) / 100,
+    materials,
+    mathProof,
+  };
+}

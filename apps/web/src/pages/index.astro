@@ -1,6 +1,17 @@
 ---
-import { SITE_CONFIG } from "@kerfkit/core";
+import { getCollection } from "astro:content";
+import { SITE_CONFIG, TOOL_CATALOG } from "@kerfkit/core";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const guides = await getCollection("guides");
+
+const hreflangs = [
+  { lang: "en", path: "/" },
+  { lang: "de", path: "/de" },
+  { lang: "es", path: "/es" },
+  { lang: "pl", path: "/pl" },
+  { lang: "x-default", path: "/" },
+];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -15,6 +26,7 @@ const jsonLd = {
   title={`${SITE_CONFIG.name} — 3D Room Planner, Cut Lists & Construction Calculators`}
   description='From tape measure to 3D room plan, cut diagram, and store-ready shopping list in 30 seconds. Fractional US inches (1/16") and UK/EU metric standards.'
   canonicalPath="/"
+  hreflangs={hreflangs}
   jsonLd={jsonLd}
 >
   <section class="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6 lg:pt-14">
@@ -93,163 +105,88 @@ const jsonLd = {
           </div>
         </div>
         <p class="mt-4 text-xs text-[var(--text-secondary)]">
-          Zero signup required. Share exact calculations via compressed URL or save multi-room material lists in your browser.
+          Press <kbd class="font-mono-num rounded border border-[var(--border-structural)] px-1">Ctrl K</kbd> anytime to search across all 13 visual tools.
         </p>
       </div>
     </div>
   </section>
 
-  <!-- Active Studios -->
+  <!-- All 13 Live Studios -->
   <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 class="text-xl font-bold text-[var(--text-primary)]">Interactive Takeoff Studios (9 Live Tools)</h2>
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">
+        Interactive Takeoff Studios ({TOOL_CATALOG.length} Live Tools)
+      </h2>
       <a href="/projects" class="text-xs font-semibold text-[var(--accent-blueprint)] hover:underline">
         Open Project BOM Workspace
       </a>
     </div>
 
     <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-      <a href="/planners/room-3d" class="surface-card group flex flex-col justify-between border-[var(--accent-blueprint)]/60 p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--accent-blueprint)] px-2 py-0.5 text-[11px] font-semibold text-white">
-            Three.js 3D Dollhouse
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            3D Room &amp; Bathroom Planner
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Orbit your room in 3D, cut doors and windows into any wall, switch tile/LVP/paint/slats, and price the entire finish list.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch 3D planner</span>
-      </a>
-
-      <a href="/tools/cut-list-optimizer" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-blueprint)]">
-            1D Bin-Packing
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Linear Cut List Optimizer
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Optimize framing lumber, baseboards, trim, and metal profiles with saw kerf deduction, reusable offcuts, and jobsite checklists.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch optimizer</span>
-      </a>
-
-      <a href="/calculators/drywall-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--accent-brass-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-brass)]">
-            2D Sheet Layout + BOM
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Drywall &amp; Plasterboard Studio
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Compare horizontal vs. vertical sheets, deduct doors/windows, and price studs, screws, joint compound buckets, tape, and primer.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch drywall studio</span>
-      </a>
-
-      <a href="/calculators/concrete-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-blueprint)]">
-            Volume &amp; Cross-Section
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Concrete Slab, Piers &amp; Bags
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Switch between ready-mix yd³/m³ and 40/60/80 lb or 25 kg bags for slabs, footings, Sonotubes, and steps, plus gravel and rebar.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch concrete calculator</span>
-      </a>
-
-      <a href="/calculators/deck-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--status-reusable-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-reusable)]">
-            Offcut Reuse + Joist Grid
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Deck Board &amp; Framing Studio
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Interactive 2D decking plan with joist overlay, automatic offcut reuse across staggered courses, hangers, pier blocks, and fasteners.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch deck studio</span>
-      </a>
-
-      <a href="/calculators/tile-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--accent-brass-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-brass)]">
-            2D + 3D Tilt Preview
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Tile &amp; Flooring Layout Studio
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Straight, 1/2 brick, 1/3 plank, and 45° diagonal patterns with sliver detection, edge cut widths, boxes, thinset, grout, and spacers.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch tile studio</span>
-      </a>
-
-      <a href="/calculators/stair-stringer-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--status-reusable-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-reusable)]">
-            IRC / Part K / DIN Compliance
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Stair Stringer Blueprint Studio
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Live notched stringer diagram, framing square numbers, bottom-riser tread deduction, throat check, and structural hardware list.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch stair studio</span>
-      </a>
-
-      <a href="/calculators/roofing-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-blueprint)]">
-            Pitch Multiplier &amp; Squares
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Roofing Pitch &amp; Squares Calculator
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Live roof slope profile, shingle bundles, standing seam metal, roof tiles, underlayment, ice &amp; water shield, drip edge, and ridge cap.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch roofing calculator</span>
-      </a>
-
-      <a href="/calculators/mulch-gravel-calculator" class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]">
-        <div>
-          <span class="font-mono-num inline-block rounded bg-[var(--status-reusable-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-reusable)]">
-            Multi-Zone Bulk &amp; Bags
-          </span>
-          <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
-            Mulch, Gravel &amp; Topsoil Calculator
-          </h3>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Combine rectangular beds and circular tree rings into cubic yards/m³, truck tons, store bag counts, and weed fabric rolls.
-          </p>
-        </div>
-        <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch landscape calculator</span>
-      </a>
+      {TOOL_CATALOG.map((tool) => (
+        <a
+          href={tool.href}
+          class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]"
+        >
+          <div>
+            <span class="font-mono-num inline-block rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-blueprint)]">
+              {tool.badge}
+            </span>
+            <h3 class="mt-2.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
+              {tool.title}
+            </h3>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {tool.shortDesc}
+            </p>
+          </div>
+          <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Launch studio</span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <!-- Regional Standards -->
+  <!-- Technical Field Guides -->
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="text-xl font-bold text-[var(--text-primary)]">Technical Field Guides</h2>
+      <a href="/guides" class="text-xs font-semibold text-[var(--accent-blueprint)] hover:underline">
+        View all guides
+      </a>
+    </div>
+    <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
+      {guides.map((guide) => (
+        <a
+          href={`/guides/${guide.id}`}
+          class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]"
+        >
+          <div>
+            <span class="font-mono-num text-[11px] font-semibold text-[var(--text-secondary)]">
+              {guide.data.category} · {guide.data.readingMinutes} min
+            </span>
+            <h3 class="mt-1.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-blueprint)]">
+              {guide.data.title}
+            </h3>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {guide.data.description}
+            </p>
+          </div>
+          <span class="mt-4 text-xs font-semibold text-[var(--accent-blueprint)]">Read guide</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Regional Standards & Language Hubs -->
   <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
     <div class="surface-card p-6">
-      <h2 class="text-lg font-bold text-[var(--text-primary)]">Built Separately for US, UK, and European Standards</h2>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Built Separately for US, UK, and European Standards</h2>
+        <div class="flex gap-2 text-xs font-semibold">
+          <a href="/de" class="rounded border border-[var(--border-structural)] px-2.5 py-1 hover:border-[var(--accent-blueprint)]">Deutsch (/de)</a>
+          <a href="/es" class="rounded border border-[var(--border-structural)] px-2.5 py-1 hover:border-[var(--accent-blueprint)]">Español (/es)</a>
+          <a href="/pl" class="rounded border border-[var(--border-structural)] px-2.5 py-1 hover:border-[var(--accent-blueprint)]">Polski (/pl)</a>
+        </div>
+      </div>
       <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 p-4">
           <h3 class="text-sm font-semibold text-[var(--text-primary)]">United States</h3>
