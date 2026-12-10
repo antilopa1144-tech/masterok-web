@@ -1,0 +1,71 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HvacStudio from "../../components/studio/HvacStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/hvac-btu-calculator`;
+
+const faqs = [
+  {
+    q: "How many BTU per square foot or watts per m² does a mini-split need?",
+    a: "Average residential rooms start around 20–25 BTU/sq ft (~70 W/m²) at an 8' (2.4 m) ceiling, increasing for tall ceilings, poor insulation, west-facing windows, hot climates, or kitchens (+4,000 BTU).",
+  },
+  {
+    q: "Why should you avoid oversizing a fixed-speed AC unit?",
+    a: "Oversized units cool air temperature too fast without running long enough to dehumidify, causing clammy indoor humidity and excessive compressor start-stop cycling. Variable-speed inverters handle wider load swings far better.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "HVAC BTU & Mini-Split Sizing Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`HVAC BTU, Tonnage & Mini-Split Sizing Calculator (BTU/h & kW) — ${SITE_CONFIG.name}`}
+  description='Calculate room cooling load in BTU/h, US Tons, and kW with climate zone, ceiling height, solar window gain, kitchen offset, and electrical breaker sizing.'
+  canonicalPath="/calculators/hvac-btu-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        HVAC BTU &amp; Mini-Split Sizing Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Size mini-splits, heat pumps, and AC condensers using floor volume, climate zone, envelope insulation, solar window gain, and estimated breaker load.
+      </p>
+    </header>
+
+    <HvacStudio client:load />
+
+    <section class="mt-12 surface-card p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+      <dl class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {faqs.map((faq) => (
+          <div>
+            <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+            <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

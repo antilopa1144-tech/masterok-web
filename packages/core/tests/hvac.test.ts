@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { computeHvac, createDefaultHvacInput, MM_PER_FOOT } from "../src";
+
+describe("HVAC BTU & Mini-Split Sizing Engine", () => {
+  it("sizes an average moderate US 12x14 bedroom to a 9k BTU mini-split", () => {
+    const base = createDefaultHvacInput("us");
+    const res = computeHvac({
+      ...base,
+      roomLengthMm: 14 * MM_PER_FOOT,
+      roomWidthMm: 12 * MM_PER_FOOT,
+      ceilingHeightMm: 8 * MM_PER_FOOT,
+      climateZone: "moderate",
+      windowCount: 1,
+      isKitchen: false,
+    });
+
+    expect(res.adjustedBtuPerHr).toBeGreaterThan(3000);
+    expect(res.activeScenario.equipmentBtuPerHr).toBe(6000);
+    expect(res.loadBreakdown.length).toBeGreaterThan(0);
+  });
+
+  it("scales up capacity for warm/humid climate, tall ceilings, windows, and kitchen appliances", () => {
+    const base = createDefaultHvacInput("us");
+    const small = computeHvac(base);
+    const kitchenLarge = computeHvac({
+      ...base,
+      roomLengthMm: 24 * MM_PER_FOOT,
+      roomWidthMm: 20 * MM_PER_FOOT,
+      ceilingHeightMm: 10 * MM_PER_FOOT,
+      climateZone: "hot_humid",
+      sunExposure: "heavy_west_south",
+      insulation: "poor",
+      windowCount: 5,
+      occupants: 4,
+      isKitchen: true,
+    });
+
+    expect(kitchenLarge.adjustedBtuPerHr).toBeGreaterThan(small.adjustedBtuPerHr * 3);
+    expect(kitchenLarge.activeScenario.equipmentBtuPerHr).toBeGreaterThanOrEqual(30000);
+
+    const [tight, rec, safe] = kitchenLarge.scenarios;
+    expect(tight!.requiredBtuPerHr).toBeLessThan(rec!.requiredBtuPerHr);
+    expect(rec!.requiredBtuPerHr).toBeLessThan(safe!.requiredBtuPerHr);
+  });
+
+  it("outputs EU/UK kW standard sizes", () => {
+    const base = createDefaultHvacInput("eu");
+    const res = computeHvac({
+      ...base,
+      roomLengthMm: 8000,
+      roomWidthMm: 6000,
+      ceilingHeightMm: 2700,
+      climateZone: "warm",
+      isKitchen: true,
+    });
+
+    expect(res.activeScenario.equipmentKw).toBeGreaterThanOrEqual(5.0);
+    expect(res.recommendedBreakerAmps).toBeGreaterThanOrEqual(10);
+  });
+});

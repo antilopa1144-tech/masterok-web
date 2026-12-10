@@ -20,5 +20,8 @@ export * from "./calculators/paint";
 export * from "./calculators/fence";
 export * from "./calculators/wire-gauge";
 export * from "./calculators/insulation";
+export * from "./calculators/paver-patio";
+export * from "./calculators/hvac";
+export * from "./calculators/ai-takeoff";
 export * from "./i18n/catalog";
 export * from "./share/codec";

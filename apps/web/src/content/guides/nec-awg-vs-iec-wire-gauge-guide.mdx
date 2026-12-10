@@ -1,0 +1,37 @@
+---
+title: "NEC AWG vs. IEC mm² Wire Sizing & Voltage Drop Rules"
+description: "Why long cable runs require stepping up beyond breaker ampacity, how 125% continuous load applies to EV chargers, and AWG-to-mm² cross-section equivalents."
+publishedDate: "2026-12-10"
+readingMinutes: 5
+category: "Electrical & Power"
+relatedToolHref: "/calculators/wire-gauge-calculator"
+relatedToolLabel: "Open Wire Gauge & Voltage Drop Studio"
+---
+
+## 1. Ampacity Is Only Half the Calculation
+
+Picking wire purely from breaker rating (for instance, **12 AWG** on a **20A** circuit) works fine for short interior runs under `40 ft (12 m)`. On detached garages, workshops, or outdoor sheds, resistance over distance lowers voltage delivered at the tool or appliance, causing overheating motors and tripped electronics.
+
+- **NEC Chapter 2 Recommendation:** Keep branch-circuit voltage drop at **3% or less**, and combined feeder + branch drop at **5% or less**.
+- **Single-Phase Formula:** `ΔV = (2 × I × L × ρ) / A`
+- **Three-Phase Formula:** `ΔV = (√3 × I × L × ρ) / A`
+
+Where resistivity `ρ` at 75°C is approximately **0.0214 Ω·mm²/m** for copper and **0.0352 Ω·mm²/m** for aluminum.
+
+## 2. The 125% Continuous Load Rule (EV Chargers & Heaters)
+
+Any electrical load expected to run at full output for **3 hours or longer** (Level 2 EV chargers, electric water heaters, workshop space heaters) is classified as a continuous load under NEC Article 210:
+
+1. Multiply actual load amps by **1.25** (for a **48A** EVSE: `48 × 1.25 = 60A`).
+2. Select a breaker and conductor ampacity rating of at least **60A** (**6 AWG THHN** or **4 AWG NM-B**).
+
+## 3. Common US AWG vs. UK/EU IEC Cable Equivalents
+
+| US Size (NEC) | Cross-Section | Typical Use | Nearest UK/EU Size (IEC 60228) |
+| --- | --- | --- | --- |
+| **14 AWG** | `2.08 mm²` | 15A lighting circuit | `1.5 mm²` |
+| **12 AWG** | `3.31 mm²` | 20A receptacle circuit | `2.5 mm²` |
+| **10 AWG** | `5.26 mm²` | 30A dryer / water heater | `4 mm²` / `6 mm²` |
+| **8 AWG** | `8.37 mm²` | 40A–50A range / circuit | `10 mm²` |
+| **6 AWG** | `13.3 mm²` | 50A–65A EVSE / subpanel | `16 mm²` |
+| **2 AWG** | `33.6 mm²` | 100A–115A copper feeder | `35 mm²` |

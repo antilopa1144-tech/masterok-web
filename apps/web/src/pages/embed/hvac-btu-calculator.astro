@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import HvacStudio from "../../components/studio/HvacStudio.svelte";
+---
+
+<EmbedLayout title="HVAC BTU & Mini-Split Sizing" sourcePath="/calculators/hvac-btu-calculator">
+  <HvacStudio embed={true} client:load />
+</EmbedLayout>

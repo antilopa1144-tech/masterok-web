@@ -10,6 +10,15 @@ export interface ToolCatalogEntry {
 
 export const TOOL_CATALOG: ToolCatalogEntry[] = [
   {
+    id: "ai-takeoff",
+    href: "/tools/ai-takeoff",
+    category: "planners",
+    title: "AI Project Takeoff Brief",
+    shortDesc: "Describe your remodel in plain English to generate a multi-trade BOM and pre-filled tool links.",
+    badge: "AI + Instant",
+    keywords: ["ai", "takeoff", "assistant", "estimator", "brief", "multi-trade", "project", "bom", "remodel"],
+  },
+  {
     id: "room-3d",
     href: "/planners/room-3d",
     category: "planners",
@@ -144,6 +153,24 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     badge: "R-Value / U",
     keywords: ["insulation", "r-value", "u-value", "batts", "blown", "cellulose", "fiberglass", "mineral wool", "attic", "vapor barrier"],
   },
+  {
+    id: "paver-patio",
+    href: "/calculators/paver-patio-calculator",
+    category: "exterior",
+    title: "Paver Patio, Base & Edging",
+    shortDesc: "Running-bond & 45° herringbone brick counts, compacted gravel base, bedding & polymeric sand.",
+    badge: "2D Paver Bond",
+    keywords: ["paver", "patio", "herringbone", "brick", "hardscape", "polymeric sand", "gravel base", "block paving"],
+  },
+  {
+    id: "hvac",
+    href: "/calculators/hvac-btu-calculator",
+    category: "interior",
+    title: "HVAC BTU & Mini-Split Sizing",
+    shortDesc: "Room thermal cooling load (BTU/h, Tons & kW) with climate, ceiling, solar, and breaker sizing.",
+    badge: "BTU / kW",
+    keywords: ["hvac", "btu", "mini-split", "air conditioner", "heat pump", "tonnage", "kw", "cooling load"],
+  },
 ];
 
 export type HubLocale = "de" | "es" | "pl";
@@ -177,8 +204,9 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Berechne exakte Mengen, optimiere Verschnitt mit Sägeblattbreite (mm) und erstelle komplette Einkaufslisten für OBI, Hornbach oder Bauhaus — ohne Anmeldung, inkl. A4-PDF-Export.",
     metricBadge: "EU-Metrik Standard · DIN & mm · A4 PDF",
     openToolCta: "Studio öffnen",
-    toolsHeading: "Alle 15 interaktiven Bau-Studios (EU-Metrik voreingestellt)",
+    toolsHeading: "Alle 18 interaktiven Bau-Studios (EU-Metrik voreingestellt)",
     toolSummaries: {
+      "ai-takeoff": { title: "KI-Projektkalkulator (AI Takeoff)", desc: "Projektbeschreibung eingeben und sofort komplette Stücklisten über mehrere Gewerke erhalten." },
       "room-3d": { title: "3D-Raum- & Badplaner", desc: "Raum in 3D drehen, Türen/Fenster setzen und Fliesen, Vinyl, Farbe sowie Sockelleisten berechnen." },
       "cut-list": { title: "1D-Zuschnittoptimierer", desc: "Latten, KVH-Balken, Profile und Sockelleisten verlustarm auf Standardlängen aufteilen." },
       drywall: { title: "Trockenbau & Gipskarton", desc: "1250×2000 / 1200×2500 mm Platten, CW/UW-Profile (625/600 mm), Spachtelmasse und Schrauben." },
@@ -194,6 +222,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       lighting: { title: "Einbaustrahler-Lichtplanung", desc: "Lux-Berechnung, Abstrahlkegel und exakte X/Y-Deckenkoordinaten." },
       "wire-gauge": { title: "Kabelquerschnitt & Spannungsfall", desc: "IEC-Leitungsquerschnitt (mm²), Sicherungswert und Spannungsabfall für 230V/400V." },
       insulation: { title: "Dämmung, WLG & U-Wert", desc: "Mineralwolle, Einblasdämmung, Dampfbremse und präzise U-Wert/R-Wert-Umrechnung." },
+      "paver-patio": { title: "Pflasterfläche & Unterbau", desc: "Pflastersteine im Fischgrät- oder Läuferverband inkl. Schottertragschicht, Splitt und Quarzsand." },
+      hvac: { title: "Klimaanlage & Wärmepumpe (kW / BTU)", desc: "Kühllastberechnung nach Raumgröße, Klima, Fenstern und Ausrichtung inkl. Absicherung." },
     },
     faqHeading: "Häufige Fragen (Deutschland & EU)",
     faqs: [
@@ -219,8 +249,9 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Calcula materiales exactos con margen de desperdicio, optimiza cortes en milímetros y exporta tu lista de compra para Leroy Merlin, Bricomart u Obramat en PDF A4.",
     metricBadge: "Estándar Métrico EU · mm / m² / m³ · PDF A4",
     openToolCta: "Abrir estudio",
-    toolsHeading: "Los 15 estudios interactivos (preconfigurados en métrico)",
+    toolsHeading: "Los 18 estudios interactivos (preconfigurados en métrico)",
     toolSummaries: {
+      "ai-takeoff": { title: "Presupuesto IA por Descripción", desc: "Describe tu reforma y obtén al instante mediciones combinadas y enlaces preconfigurados." },
       "room-3d": { title: "Planificador 3D de Habitaciones y Baños", desc: "Visualiza en 3D, añade puertas/ventanas y calcula suelo, pintura o alicatado." },
       "cut-list": { title: "Optimizador de Corte Lineal", desc: "Optimiza listones, perfiles y rodapiés descontando el grosor de disco." },
       drywall: { title: "Calculadora de Pladur / Tabiquería", desc: "Placas estándar, perfiles cada 600 mm, tornillos, pasta de juntas y cinta." },
@@ -236,6 +267,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       lighting: { title: "Distribución de Focos Empotrados", desc: "Cálculo por lux recomendados y coordenadas exactas X/Y en el techo." },
       "wire-gauge": { title: "Sección de Cable y Caída de Tensión", desc: "Cálculo de cable IEC (mm²), magnetotérmico y caída de tensión en 230V/400V." },
       insulation: { title: "Aislamiento Térmico y Valor U", desc: "Lana mineral, celulosa insuflada, barrera de vapor y cálculo de placas/rollos." },
+      "paver-patio": { title: "Adoquines, Base de Grava y Arena", desc: "Cálculo de adoquín en espiga 45° o soga, sub-base compactada y arena polimérica." },
+      hvac: { title: "Climatización y Split (kW / Frigorías)", desc: "Carga térmica por clima, altura, ventanas y orientación con equipo recomendado." },
     },
     faqHeading: "Preguntas frecuentes",
     faqs: [
@@ -257,8 +290,9 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Policz dokładne ilości materiałów z zapasem, zoptymalizuj cięcie w milimetrach i wygeneruj listę zakupów do Castorama, Leroy Merlin lub Obi w PDF A4.",
     metricBadge: "Standard Metryczny EU · mm / m² / m³ · PDF A4",
     openToolCta: "Otwórz narzędzie",
-    toolsHeading: "Wszystkie 15 interaktywnych kalkulatorów (tryb metryczny)",
+    toolsHeading: "Wszystkie 18 interaktywnych kalkulatorów (tryb metryczny)",
     toolSummaries: {
+      "ai-takeoff": { title: "Asystent Kosztorysu AI", desc: "Opisz remont własnymi słowami i wygeneruj zbiorczą listę materiałów jednym kliknięciem." },
       "room-3d": { title: "Planer Pokoju i Łazienki 3D", desc: "Model 3D z drzwiami i oknami oraz wyceną podłóg, płytek, farby i listew." },
       "cut-list": { title: "Optymalizator Rozkroju Liniowego", desc: "Rozkład cięć desek, profili i listew z uwzględnieniem rzazu piły i odpadów." },
       drywall: { title: "Kalkulator Płyt G-K i Stelaży", desc: "Płyty 1200×2500 / 1250×2000, profile CW/UW, wkręty, gładź i taśma." },
@@ -274,6 +308,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       lighting: { title: "Rozmieszczenie Oświetlenia Sufitowego", desc: "Dobór liczby opraw pod natężenie (lx) oraz dokładne współrzędne X/Y." },
       "wire-gauge": { title: "Przekrój Przewodu i Spadek Napięcia", desc: "Dobór przekroju żył (mm²), zabezpieczenia i spadku napięcia 230V/400V." },
       insulation: { title: "Izolacja Termiczna i Współczynnik U", desc: "Wełna mineralna, celuloza wdmuchiwana, folia paroizolacyjna i zapotrzebowanie." },
+      "paver-patio": { title: "Kostka Brukowa i Podbudowa", desc: "Jodełka 45° i cegiełka z podbudową z tłucznia, podsypką i piaskiem polimerowym." },
+      hvac: { title: "Klimatyzacja i Pompa Ciepła (kW / BTU)", desc: "Dobór mocy chłodniczej względem metrażu, nasłonecznienia, klimatu i okien." },
     },
     faqHeading: "Często zadawane pytania",
     faqs: [

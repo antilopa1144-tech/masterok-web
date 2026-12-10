@@ -1,0 +1,71 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PaverPatioStudio from "../../components/studio/PaverPatioStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/paver-patio-calculator`;
+
+const faqs = [
+  {
+    q: "How deep should the crushed gravel base be under a paver patio?",
+    a: "Most pedestrian patios require at least 4 inches (100 mm) of compacted crushed limestone or MOT Type 1 road base plus 1 inch (25–30 mm) of coarse bedding sand. Driveways require 6 to 8 inches (150–200 mm) of compacted base.",
+  },
+  {
+    q: "How much extra waste should I add for herringbone vs. running-bond pavers?",
+    a: "Running-bond and basketweave layouts need about 8%–10% extra cuts, whereas 45-degree herringbone requires around 14%–18% allowance for angled edge cuts.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Paver Patio, Base & Edging Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Paver Patio, Gravel Base & Polymeric Sand Calculator — ${SITE_CONFIG.name}`}
+  description='Calculate paving bricks, compacted gravel road base, bedding sand, polymeric joint sand, geotextile fabric, and edge restraint strips for US and UK/EU patios.'
+  canonicalPath="/calculators/paver-patio-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Paver Patio, Base &amp; Edging Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Calculate exact paver quantities by bond pattern alongside compacted crushed stone base, bedding sand, polymeric joint sand, and perimeter edging.
+      </p>
+    </header>
+
+    <PaverPatioStudio client:load />
+
+    <section class="mt-12 surface-card p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+      <dl class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {faqs.map((faq) => (
+          <div>
+            <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+            <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

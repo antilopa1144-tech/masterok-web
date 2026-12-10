@@ -27,4 +27,4 @@ pnpm deploy:cf  # Build and deploy to Cloudflare Workers
 3. **Round only at purchase packaging**: Keep internal math exact; round discrete purchase units (sheets, boards, boxes, buckets, bags) upward (`Math.ceil`).
 4. **Three scenarios**: Provide `tight`, `recommended`, and `safe` estimates with transparent waste assumptions and a human-readable math proof.
 5. **Centralized brand config**: Brand name, domain, and support links live in `packages/core/src/site-config.ts`.
-6. **Zero legacy RU dependencies**: Keep the repo free of `.ru` domains, Russian copy, Timeweb scripts, Ghost CMS, or Node-only DB drivers incompatible with Cloudflare Workers.
+6. **International & Edge-native**: Keep all code, copy, and tooling strictly English (plus EU hubs `/de`, `/es`, `/pl`) and compatible with Cloudflare Workers Static Assets and `workerd`.

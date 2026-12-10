@@ -6,11 +6,13 @@ import {
   formatVolume,
   formatWeight,
   SITE_CONFIG,
+  type AiTakeoffResult,
   type ConcreteCalculatorResult,
   type DeckCalculatorResult,
   type DrywallCalculatorResult,
   type FenceCalculatorResult,
   type FramingCalculatorResult,
+  type HvacCalculatorResult,
   type InsulationCalculatorResult,
   type LandscapeCalculatorResult,
   type LightingCalculatorResult,
@@ -18,6 +20,7 @@ import {
   type MaterialLineItem,
   type PaintCalculatorResult,
   type PaperFormat,
+  type PaverPatioResult,
   type RoofingCalculatorResult,
   type Room3DResult,
   type StairCalculatorResult,
@@ -970,6 +973,54 @@ export async function downloadInsulationPdf(options: {
     subtitle: `Effective Area: ${formatArea(result.effectiveAreaM2, result.input.unitSystem)} | Spec: ${result.spec.shortLabel} (R-${result.rValueUs} / U=${result.uValueWm2K}) | Order: ${result.activeScenario.purchasePacks} packs`,
     filename: "kerfkit-insulation-takeoff.pdf",
     materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadPaverPatioPdf(options: {
+  result: PaverPatioResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Paver Patio, Base & Edging Takeoff",
+    subtitle: `Area: ${formatArea(result.areaM2, result.input.unitSystem)} | Pavers: ${result.activeScenario.purchasePavers} (${result.activeScenario.purchasePacks} packs) | Base: ${formatVolume(result.gravelBaseVolumeM3, result.input.unitSystem)}`,
+    filename: "kerfkit-paver-patio.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadHvacPdf(options: {
+  result: HvacCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "HVAC BTU & Mini-Split Sizing Sheet",
+    subtitle: `Area: ${formatArea(result.areaM2, result.input.unitSystem)} | Peak Load: ${result.adjustedBtuPerHr} BTU/h (${result.adjustedKw} kW) | Recommended Unit: ${result.activeScenario.equipmentLabel}`,
+    filename: "kerfkit-hvac-sizing.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadAiTakeoffPdf(options: {
+  result: AiTakeoffResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Multi-Trade Project Takeoff Summary",
+    subtitle: `Trades: ${result.modules.map((m) => m.title).join(", ")} | Total Lines: ${result.combinedMaterials.length}`,
+    filename: "kerfkit-project-takeoff.pdf",
+    materials: result.combinedMaterials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
   });

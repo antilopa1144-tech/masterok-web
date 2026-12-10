@@ -56,7 +56,7 @@
             Embed {title}
           </h3>
           <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
-            Drop this ad-free calculator directly into any WordPress, Notion, Ghost, or HTML page.
+            Drop this ad-free calculator directly into any WordPress, Notion, Webflow, or HTML page.
           </p>
         </div>
         <button

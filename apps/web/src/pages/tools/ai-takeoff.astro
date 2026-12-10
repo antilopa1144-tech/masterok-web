@@ -1,0 +1,39 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AiTakeoffStudio from "../../components/studio/AiTakeoffStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/tools/ai-takeoff`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "AI Project Takeoff Brief & Multi-Trade Estimator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+];
+---
+
+<BaseLayout
+  title={`AI Project Takeoff Brief & Multi-Trade Estimator — ${SITE_CONFIG.name}`}
+  description='Type project dimensions and trades in plain English to generate an instant multi-trade shopping list, deep links into every 2D studio, and PDF takeoff.'
+  canonicalPath="/tools/ai-takeoff"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        AI Project Takeoff Brief
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Describe your remodel, garage EV run, or patio build in plain English. Get instant deterministic math across matched calculators, deep links pre-loaded with your dimensions, and a combined Project BOM.
+      </p>
+    </header>
+
+    <AiTakeoffStudio client:load />
+  </div>
+</BaseLayout>
