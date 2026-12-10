@@ -1,0 +1,101 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ConcreteStudio from "../../components/studio/ConcreteStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/concrete-calculator`;
+
+const faqs = [
+  {
+    q: "How many 80 lb bags of concrete equal 1 cubic yard?",
+    a: "One 80 lb bag yields 0.60 cubic feet, so 1 cubic yard (27 cu ft) requires 45 bags of 80 lb concrete, 60 bags of 60 lb concrete, or 90 bags of 40 lb concrete.",
+  },
+  {
+    q: "How much extra concrete should I order for a slab or footing?",
+    a: "Order 5% extra (Tight) for tight formwork over compacted gravel, 10% (Recommended) for typical residential pours and minor uneven sub-grade, or 15% (Safe) for hand-dug trenches.",
+  },
+  {
+    q: "When is ready-mix delivery better than premix bags?",
+    a: "Once a project exceeds roughly 1 cubic yard (45 × 80 lb bags), mixing by hand becomes exhausting and slow. Compare ready-mix truck pricing even when a short-load fee applies under 3 yd³.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Concrete Slab, Footing & Bag Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Concrete Calculator (yd³, m³ & 40/60/80 lb Bags) — ${SITE_CONFIG.name}`}
+  description='Calculate concrete cubic yards or m³, 40/60/80 lb & 25 kg premix bags, gravel sub-base, and rebar for slabs, footings, Sonotube piers, and concrete steps.'
+  canonicalPath="/calculators/concrete-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Concrete Slab, Footing &amp; Bag Calculator
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Switch instantly between ready-mix truck volume and premix concrete bags, view a scaled cross-section blueprint, and price gravel sub-base, rebar, and edge forms.
+      </p>
+    </header>
+
+    <ConcreteStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-7 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">
+          US Concrete Bags &amp; Coverage Reference (1 Cubic Yard = 27 cu ft)
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 pr-4 font-semibold">Bag Weight</th>
+                <th class="py-2 pr-4 font-semibold">Yield / Bag</th>
+                <th class="py-2 pr-4 font-semibold">Bags per 1 yd³</th>
+                <th class="py-2 font-semibold">4" Slab Coverage / Bag</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+              <tr><td class="py-2 pr-4">40 lb (18 kg)</td><td class="py-2 pr-4">0.30 cu ft</td><td class="py-2 pr-4">90 bags</td><td class="py-2">0.90 sq ft</td></tr>
+              <tr><td class="py-2 pr-4">60 lb (27 kg)</td><td class="py-2 pr-4">0.45 cu ft</td><td class="py-2 pr-4">60 bags</td><td class="py-2">1.35 sq ft</td></tr>
+              <tr><td class="py-2 pr-4">80 lb (36 kg)</td><td class="py-2 pr-4">0.60 cu ft</td><td class="py-2 pr-4">45 bags</td><td class="py-2">1.80 sq ft</td></tr>
+              <tr><td class="py-2 pr-4">EU/UK 25 kg</td><td class="py-2 pr-4">0.0125 m³</td><td class="py-2 pr-4">80 bags / m³</td><td class="py-2">0.125 m² @ 100 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-5">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-4 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

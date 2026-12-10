@@ -7,6 +7,9 @@ const ROUTES = [
   "/",
   "/tools/cut-list-optimizer",
   "/calculators/drywall-calculator",
+  "/calculators/concrete-calculator",
+  "/calculators/deck-calculator",
+  "/calculators/tile-calculator",
   "/projects",
 ];
 

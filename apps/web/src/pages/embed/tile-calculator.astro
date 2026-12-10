@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import TileStudio from "../../components/studio/TileStudio.svelte";
+---
+
+<EmbedLayout title="Tile & Flooring Layout Studio" sourcePath="/calculators/tile-calculator">
+  <TileStudio embed={true} client:load />
+</EmbedLayout>

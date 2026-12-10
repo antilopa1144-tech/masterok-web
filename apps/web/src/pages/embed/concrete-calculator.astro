@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import ConcreteStudio from "../../components/studio/ConcreteStudio.svelte";
+---
+
+<EmbedLayout title="Concrete Calculator" sourcePath="/calculators/concrete-calculator">
+  <ConcreteStudio embed={true} client:load />
+</EmbedLayout>

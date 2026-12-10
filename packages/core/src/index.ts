@@ -6,5 +6,8 @@ export * from "./engine/scenarios";
 export * from "./engine/packaging";
 export * from "./layouts/linear-cut";
 export * from "./layouts/sheet-cut";
+export * from "./layouts/deck";
+export * from "./layouts/tile";
 export * from "./calculators/drywall";
+export * from "./calculators/concrete";
 export * from "./share/codec";

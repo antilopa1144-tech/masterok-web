@@ -8,6 +8,9 @@ export const LINEAR_FT_PER_M = 3.280839895;
 export const GAL_US_IN_LITERS = 3.785411784;
 export const QT_US_IN_LITERS = 0.946352946;
 export const LB_PER_KG = 2.2046226218;
+export const CUBIC_FT_PER_M3 = 35.3146667215;
+export const CUBIC_YD_PER_M3 = 1.3079506193;
+export const TONS_US_PER_METRIC_TON = 1.1023113109;
 
 export type BareDimensionUnit = "mm" | "m" | "in" | "ft";
 
@@ -456,4 +459,32 @@ export function formatMass(kg: number, marketStandard: MarketStandard): string {
     return `${Math.round(kg * LB_PER_KG)} lb`;
   }
   return `${Number(kg.toFixed(1)).toString()} kg`;
+}
+
+export function formatVolume(m3: number, unitSystem: UnitSystem): string {
+  if (!Number.isFinite(m3)) return "0";
+  if (unitSystem === "metric") {
+    return `${m3.toFixed(2)} m³`;
+  }
+  const yd3 = m3 * CUBIC_YD_PER_M3;
+  if (yd3 < 0.5) {
+    const cuFt = m3 * CUBIC_FT_PER_M3;
+    return `${cuFt.toFixed(1)} cu ft`;
+  }
+  return `${yd3.toFixed(2)} yd³`;
+}
+
+export function formatWeight(kg: number, marketStandard: MarketStandard): string {
+  if (!Number.isFinite(kg)) return "0";
+  if (marketStandard === "us") {
+    const lb = kg * LB_PER_KG;
+    if (lb >= 2000) {
+      return `${(lb / 2000).toFixed(2)} tons`;
+    }
+    return `${Math.round(lb).toLocaleString("en-US")} lb`;
+  }
+  if (kg >= 1000) {
+    return `${(kg / 1000).toFixed(2)} t`;
+  }
+  return `${Math.round(kg).toLocaleString("en-US")} kg`;
 }

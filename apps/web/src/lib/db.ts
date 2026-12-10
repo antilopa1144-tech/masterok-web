@@ -9,10 +9,12 @@ export interface StoredProject {
   updatedAt: number;
 }
 
+export type BomSourceTool = "linear-cut" | "drywall" | "concrete" | "deck" | "tile";
+
 export interface StoredBomItem {
   id: string;
   projectId: string;
-  sourceTool: "linear-cut" | "drywall";
+  sourceTool: BomSourceTool;
   name: string;
   category: string;
   purchaseCount: number;
@@ -85,7 +87,7 @@ export async function ensureActiveProject(marketStandard: MarketStandard): Promi
 
 export async function addItemsToActiveProject(
   marketStandard: MarketStandard,
-  sourceTool: "linear-cut" | "drywall",
+  sourceTool: BomSourceTool,
   items: Array<Omit<StoredBomItem, "id" | "projectId" | "sourceTool" | "checked" | "createdAt">>,
 ): Promise<{ project: StoredProject; totalCount: number }> {
   const project = await ensureActiveProject(marketStandard);

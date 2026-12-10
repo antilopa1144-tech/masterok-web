@@ -1,10 +1,15 @@
 import {
   formatArea,
   formatMm,
+  formatVolume,
   SITE_CONFIG,
+  type ConcreteCalculatorResult,
+  type DeckCalculatorResult,
   type DrywallCalculatorResult,
   type LinearCutLayoutResult,
+  type MaterialLineItem,
   type PaperFormat,
+  type TileCalculatorResult,
   type UnitSystem,
 } from "@kerfkit/core";
 import type { StoredBomItem } from "./db";
@@ -328,4 +333,274 @@ export async function downloadProjectBomPdf(options: {
 
   const bytes = await doc.save();
   triggerPdfDownload(bytes, "kerfkit-project-bom.pdf");
+}
+
+async function appendMaterialChecklistToPdf(
+  doc: import("pdf-lib").PDFDocument,
+  startPage: import("pdf-lib").PDFPage,
+  startY: number,
+  pageSize: [number, number],
+  margin: number,
+  materials: MaterialLineItem[],
+  currencySymbol: string,
+  font: import("pdf-lib").PDFFont,
+  fontBold: import("pdf-lib").PDFFont,
+  mono: import("pdf-lib").PDFFont,
+  rgb: typeof import("pdf-lib").rgb,
+) {
+  const [pageW, pageH] = pageSize;
+  let page = startPage;
+  let y = startY;
+
+  page.drawText("Store Shopping List", {
+    x: margin,
+    y,
+    size: 12,
+    font: fontBold,
+    color: rgb(0.08, 0.12, 0.16),
+  });
+  y -= 18;
+
+  for (const item of materials) {
+    if (y < 60) {
+      page = doc.addPage([pageW, pageH]);
+      y = pageH - 42;
+    }
+    const line = `[ ] ${item.purchaseCount} ${item.purchaseUnitLabel} - ${item.name} (${item.packSizeLabel})`;
+    const price = `${currencySymbol}${(item.purchaseCount * item.defaultUnitPrice).toFixed(0)}`;
+    page.drawText(toPdfSafeText(line.slice(0, 72)), {
+      x: margin,
+      y,
+      size: 9.5,
+      font,
+      color: rgb(0.12, 0.15, 0.2),
+    });
+    page.drawText(toPdfSafeText(price), {
+      x: pageW - margin - 50,
+      y,
+      size: 9.5,
+      font: mono,
+      color: rgb(0.12, 0.15, 0.2),
+    });
+    y -= 16;
+  }
+}
+
+export async function downloadConcretePdf(options: {
+  result: ConcreteCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - Concrete Volume & Materials Sheet`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Shape: ${result.input.shape.toUpperCase()} | Net: ${formatVolume(result.exactVolumeM3, unitSystem)} | Order: ${result.activeScenario.orderDisplay} (${result.activeScenario.label})`,
+    ),
+    { x: margin, y, size: 10, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 28;
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-concrete-takeoff.pdf");
+}
+
+export async function downloadDeckPdf(options: {
+  result: DeckCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  const contentW = pageW - margin * 2;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - Deck Board Layout & Framing Plan`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Area: ${formatArea(result.deckAreaM2, unitSystem)} | Boards: ${result.activeScenario.purchaseBoards} (${result.wastePercent}% cut waste) | Joists: ${result.joistCount}`,
+    ),
+    { x: margin, y, size: 10, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 24;
+
+  // Scaled deck board layout
+  const maxDrawH = 180;
+  const scale = Math.min(contentW / result.runLengthMm, maxDrawH / result.crossWidthMm);
+  const drawW = result.runLengthMm * scale;
+  const drawH = result.crossWidthMm * scale;
+  const originY = y - drawH;
+
+  page.drawRectangle({
+    x: margin,
+    y: originY,
+    width: drawW,
+    height: drawH,
+    borderColor: rgb(0.2, 0.25, 0.3),
+    borderWidth: 1,
+    color: rgb(0.96, 0.97, 0.98),
+  });
+
+  for (const p of result.placements.slice(0, 600)) {
+    page.drawRectangle({
+      x: margin + p.xMm * scale,
+      y: originY + (result.crossWidthMm - p.yMm - p.widthMm) * scale,
+      width: p.lengthMm * scale,
+      height: p.widthMm * scale,
+      color: p.cut ? rgb(0.99, 0.95, 0.87) : rgb(0.89, 0.94, 1),
+      borderColor: rgb(0.15, 0.36, 0.65),
+      borderWidth: 0.4,
+    });
+  }
+
+  y = originY - 26;
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-deck-plan.pdf");
+}
+
+export async function downloadTilePdf(options: {
+  result: TileCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  const contentW = pageW - margin * 2;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - Tile Layout & Materials Sheet`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Area: ${formatArea(result.roomAreaM2, unitSystem)} | Boxes: ${result.activeScenario.purchaseBoxes} (${result.activeScenario.purchaseTiles} tiles) | Pattern: ${result.input.pattern}`,
+    ),
+    { x: margin, y, size: 10, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 24;
+
+  if (result.previewCells.length > 0) {
+    const maxDrawH = 180;
+    const scale = Math.min(contentW / result.input.roomLengthMm, maxDrawH / result.input.roomWidthMm);
+    const drawW = result.input.roomLengthMm * scale;
+    const drawH = result.input.roomWidthMm * scale;
+    const originY = y - drawH;
+
+    page.drawRectangle({
+      x: margin,
+      y: originY,
+      width: drawW,
+      height: drawH,
+      borderColor: rgb(0.2, 0.25, 0.3),
+      borderWidth: 1,
+      color: rgb(0.96, 0.97, 0.98),
+    });
+
+    for (const c of result.previewCells.slice(0, 600)) {
+      page.drawRectangle({
+        x: margin + c.xMm * scale,
+        y: originY + (result.input.roomWidthMm - c.yMm - c.heightMm) * scale,
+        width: c.widthMm * scale,
+        height: c.heightMm * scale,
+        color: c.whole ? rgb(0.89, 0.94, 1) : rgb(0.99, 0.95, 0.87),
+        borderColor: rgb(0.15, 0.36, 0.65),
+        borderWidth: 0.4,
+      });
+    }
+    y = originY - 26;
+  }
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-tile-layout.pdf");
 }

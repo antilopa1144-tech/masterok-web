@@ -1,0 +1,100 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DeckStudio from "../../components/studio/DeckStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/deck-calculator`;
+
+const faqs = [
+  {
+    q: "How does the deck calculator minimize board waste?",
+    a: "It models every row of decking boards (with staggered butt seams) and packs cut pieces back into stock board lengths using Best-Fit Decreasing bin packing with saw-kerf deduction.",
+  },
+  {
+    q: "What joist spacing should I use for wood vs. composite decking?",
+    a: "Pressure-treated wood decking typically spans 16\" OC (400 mm in UK/EU). Most composite decking brands require 12\" OC (300 mm) for perpendicular runs and 12\" or 9\" OC for diagonal layouts.",
+  },
+  {
+    q: "How wide should the gap between deck boards be?",
+    a: "Wet pressure-treated lumber is often installed tightly or with a 1/8\" (3 mm) spacer because boards shrink as they dry. Kiln-dried cedar and composite boards typically need 3/16\" to 1/4\" (4–6 mm) for drainage and thermal expansion.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Deck Board & Framing Layout Studio",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Deck Board & Framing Calculator (2D Cut Plan + Joists) — ${SITE_CONFIG.name}`}
+  description='Plan decking boards, cut-offcut reuse, joists, hangers, piers, and deck screws or hidden fasteners with an interactive 2D deck layout and PDF shop plan.'
+  canonicalPath="/calculators/deck-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Deck Board &amp; Framing Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Generate an interactive 2D decking and joist blueprint, reuse cut offcuts automatically across courses, and price every board, joist, hanger, pier, and fastener.
+      </p>
+    </header>
+
+    <DeckStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-7 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">
+          Decking Joist Spacing &amp; Gap Standards
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 pr-4 font-semibold">Decking Type</th>
+                <th class="py-2 pr-4 font-semibold">US Joist OC</th>
+                <th class="py-2 pr-4 font-semibold">UK / EU Centres</th>
+                <th class="py-2 font-semibold">Typical Board Gap</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+              <tr><td class="py-2 pr-4">5/4×6 Treated Pine</td><td class="py-2 pr-4">16" OC</td><td class="py-2 pr-4">400 mm</td><td class="py-2">1/8" (3 mm)</td></tr>
+              <tr><td class="py-2 pr-4">2×6 Structural</td><td class="py-2 pr-4">24" OC</td><td class="py-2 pr-4">600 mm</td><td class="py-2">1/8" – 3/16"</td></tr>
+              <tr><td class="py-2 pr-4">Composite / WPC</td><td class="py-2 pr-4">12" OC</td><td class="py-2 pr-4">300–350 mm</td><td class="py-2">3/16" (5 mm)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-5">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-4 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,100 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TileStudio from "../../components/studio/TileStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/tile-calculator`;
+
+const faqs = [
+  {
+    q: "Why should I center tile layout instead of starting at a wall?",
+    a: "Walls are rarely perfectly square, and starting with a full tile on one edge often leaves an awkward narrow sliver under 2 inches (50 mm) at the opposite wall. Centering splits border cuts symmetrically on both sides.",
+  },
+  {
+    q: "Why shouldn't long plank tiles use a 50% brick offset?",
+    a: "Large-format rectangular tiles (24\" / 600 mm or longer) naturally have slight kiln warpage at the center. Placing the middle of one tile directly next to the highest/lowest edge of its neighbor causes lippage. Use a 1/3 stagger instead.",
+  },
+  {
+    q: "How much thinset and grout does this calculator estimate?",
+    a: "It uses exact joint geometry (tile dimensions, thickness, and grout width) for grout mass, and automatically increases thinset/adhesive coverage from 4.5 kg/m² to 6.5 kg/m² when tiles exceed 350 mm (large-format trowel + back-buttering).",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Tile & Flooring Layout Studio",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Tile Calculator & 2D Pattern Studio (Boxes, Thinset & Grout) — ${SITE_CONFIG.name}`}
+  description='Calculate tile boxes, edge cut widths, thinset mortar/adhesive, grout bags, and spacers with a live 2D grid, 1/2 brick, 1/3 plank, or 45° diagonal preview.'
+  canonicalPath="/calculators/tile-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Tile &amp; Flooring Layout Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Visualize straight, 1/2 brick, 1/3 plank stagger, or 45° diagonal layouts, spot narrow border slivers before cutting, and calculate exact tile boxes, thinset, grout, and spacers.
+      </p>
+    </header>
+
+    <TileStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-7 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">
+          Recommended Tile Waste &amp; Trowel Notch Guide
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 pr-4 font-semibold">Pattern / Tile Size</th>
+                <th class="py-2 pr-4 font-semibold">Waste Allowance</th>
+                <th class="py-2 font-semibold">Recommended Trowel</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+              <tr><td class="py-2 pr-4">Subway / Small (&lt; 8")</td><td class="py-2 pr-4">10%</td><td class="py-2">1/4" × 1/4" (6 mm)</td></tr>
+              <tr><td class="py-2 pr-4">Standard 12×12" / 300×300</td><td class="py-2 pr-4">10%</td><td class="py-2">1/4" × 3/8" (8 mm)</td></tr>
+              <tr><td class="py-2 pr-4">Large Format (12×24"+ / 600×600)</td><td class="py-2 pr-4">10–15%</td><td class="py-2">1/2" × 1/2" (12 mm) + back-butter</td></tr>
+              <tr><td class="py-2 pr-4">45° Diagonal Layout</td><td class="py-2 pr-4">15–20%</td><td class="py-2">Match tile size</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-5">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-4 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

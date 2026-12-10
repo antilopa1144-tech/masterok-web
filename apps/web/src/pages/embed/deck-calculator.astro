@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import DeckStudio from "../../components/studio/DeckStudio.svelte";
+---
+
+<EmbedLayout title="Deck Board & Framing Studio" sourcePath="/calculators/deck-calculator">
+  <DeckStudio embed={true} client:load />
+</EmbedLayout>
