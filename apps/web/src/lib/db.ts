@@ -22,7 +22,9 @@ export type BomSourceTool =
   | "framing"
   | "paint"
   | "fence"
-  | "lighting";
+  | "lighting"
+  | "wire-gauge"
+  | "insulation";
 
 export interface StoredBomItem {
   id: string;

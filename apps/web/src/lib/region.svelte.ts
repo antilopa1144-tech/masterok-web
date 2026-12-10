@@ -58,9 +58,32 @@ class RegionStore {
       );
       this.marketStandard = detected;
       this.unitSystem = REGION_PRESETS[detected].unitSystem;
+      void this.syncRegionFromEdge();
     }
 
     this.initialized = true;
+  }
+
+  private async syncRegionFromEdge() {
+    if (typeof window === "undefined") return;
+    try {
+      const res = await fetch("/api/region", { headers: { Accept: "application/json" } });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        detected?: boolean;
+        marketStandard?: MarketStandard;
+      };
+      if (
+        data.detected === true &&
+        data.marketStandard &&
+        REGION_PRESETS[data.marketStandard] &&
+        !localStorage.getItem(STORAGE_KEY_MARKET)
+      ) {
+        this.applyRegionPreset(data.marketStandard, false);
+      }
+    } catch {
+      // Static preview or offline mode: keep client timezone/locale fallback.
+    }
   }
 
   applyRegionPreset(market: MarketStandard, persist = true) {

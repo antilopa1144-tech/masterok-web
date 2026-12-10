@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:cf": "wrangler dev --port 8788",
     "typecheck": "astro check",
     "deploy": "wrangler deploy"
   },

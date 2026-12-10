@@ -1,0 +1,17 @@
+{
+  "name": "KerfKit — Construction Takeoff & Cut Lists",
+  "short_name": "KerfKit",
+  "description": "Visual construction takeoff, 3D room planner, cut diagrams, and material calculators for US, UK, and European standards.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F9FA",
+  "theme_color": "#164E9B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

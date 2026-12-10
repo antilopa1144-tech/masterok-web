@@ -1,0 +1,71 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import InsulationStudio from "../../components/studio/InsulationStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/insulation-calculator`;
+
+const faqs = [
+  {
+    q: "How do US R-values convert to European U-values (W/m²·K)?",
+    a: "Divide the US imperial R-value by 5.678 to get metric RSI (m²·K/W), then take the reciprocal (U = 1 / RSI). For example, R-19 equals RSI 3.35 or U = 0.299 W/m²·K.",
+  },
+  {
+    q: "Why does the calculator subtract framing area for wall batts?",
+    a: "In wood-framed walls and rafters, studs occupy roughly 10% to 14% of the gross wall footprint (at 24\" or 16\" OC). Deducting stud thickness prevents overbuying batt bags while blown-in attic floors use full area.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Insulation R-Value, Batts & Blown-In Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Insulation R-Value, Batts & Blown-In Calculator (R / RSI / U-Value) — ${SITE_CONFIG.name}`}
+  description='Calculate fiberglass batts, mineral wool rolls, blown cellulose bags, vapor retarder rolls, and R-Value to metric U-Value conversion for walls, attics, and rafters.'
+  canonicalPath="/calculators/insulation-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Insulation R-Value &amp; Batts Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Calculate wall batts, attic rolls, blown-in cellulose, or rigid foam boards with framing-bay deductions, R-to-U conversion, and vapor membrane takeoffs.
+      </p>
+    </header>
+
+    <InsulationStudio client:load />
+
+    <section class="mt-12 surface-card p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+      <dl class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {faqs.map((faq) => (
+          <div>
+            <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+            <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

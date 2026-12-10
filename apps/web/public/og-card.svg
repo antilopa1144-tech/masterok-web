@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#CBD5E1" stroke-opacity="0.45" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#F8F9FA" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+
+  <rect x="64" y="64" width="1072" height="502" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+
+  <rect x="112" y="114" width="64" height="64" rx="14" fill="#164E9B" />
+  <path d="M129 131v30h30v-8h-22v-22h-8z" fill="#FFFFFF" />
+  <rect x="145" y="131" width="14" height="8" rx="1.5" fill="#F59E0B" />
+
+  <text x="196" y="156" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="700" fill="#0F172A">KerfKit</text>
+  <rect x="850" y="124" width="238" height="42" rx="8" fill="#EFF6FF" stroke="#164E9B" stroke-opacity="0.35" />
+  <text x="969" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#164E9B">US 1/16&quot; · UK · EU</text>
+
+  <text x="112" y="252" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Visual Construction Takeoff,</text>
+  <text x="112" y="312" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Cut Lists &amp; 3D Room Plans</text>
+  <text x="112" y="362" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#475569">Scale blueprints, store-ready material packaging, and instant PDF shop sheets.</text>
+
+  <rect x="112" y="408" width="976" height="96" rx="12" fill="#F8FAFC" stroke="#CBD5E1" />
+  <rect x="136" y="432" width="420" height="48" rx="6" fill="#DBEAFE" stroke="#164E9B" stroke-width="2" />
+  <text x="346" y="463" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="600" fill="#0F172A">Stud 92-5/8&quot;</text>
+  <rect x="564" y="432" width="290" height="48" rx="6" fill="#FEF3C7" stroke="#B8730B" stroke-width="2" />
+  <text x="709" y="463" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="600" fill="#0F172A">Header 39&quot;</text>
+  <rect x="862" y="432" width="202" height="48" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="2" stroke-dasharray="6 4" />
+  <text x="963" y="463" text-anchor="middle" font-family="ui-monospace, monospace" font-size="18" font-weight="600" fill="#166534">Offcut 17-3/4&quot;</text>
+</svg>

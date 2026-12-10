@@ -18,5 +18,7 @@ export * from "./calculators/room3d";
 export * from "./calculators/framing";
 export * from "./calculators/paint";
 export * from "./calculators/fence";
+export * from "./calculators/wire-gauge";
+export * from "./calculators/insulation";
 export * from "./i18n/catalog";
 export * from "./share/codec";

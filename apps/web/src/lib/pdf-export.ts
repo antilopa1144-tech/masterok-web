@@ -11,6 +11,7 @@ import {
   type DrywallCalculatorResult,
   type FenceCalculatorResult,
   type FramingCalculatorResult,
+  type InsulationCalculatorResult,
   type LandscapeCalculatorResult,
   type LightingCalculatorResult,
   type LinearCutLayoutResult,
@@ -22,6 +23,7 @@ import {
   type StairCalculatorResult,
   type TileCalculatorResult,
   type UnitSystem,
+  type WireGaugeResult,
 } from "@kerfkit/core";
 import type { StoredBomItem } from "./db";
 
@@ -935,6 +937,38 @@ export async function downloadLightingPdf(options: {
     title: "Recessed Lighting Ceiling Plan",
     subtitle: `Room: ${formatArea(result.roomAreaM2, result.input.unitSystem)} | Fixtures: ${result.actualCount} (${result.columns}x${result.rows}) | Output: ${result.achievedLux} lx (${result.achievedFootCandles} fc)`,
     filename: "kerfkit-lighting-plan.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadWireGaugePdf(options: {
+  result: WireGaugeResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Wire Gauge & Voltage Drop Sheet",
+    subtitle: `Circuit: ${result.input.loadAmps}A @ ${result.input.voltage}V (${result.input.phase}) | Wire: ${result.recommendedSize?.shortLabel ?? "Exceeds table"} | Drop: ${result.voltageDropPercent}% (${result.deliveredVoltage}V) | Breaker: ${result.breakerRatingAmps}A`,
+    filename: "kerfkit-wire-gauge.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadInsulationPdf(options: {
+  result: InsulationCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Insulation R-Value & Takeoff Sheet",
+    subtitle: `Effective Area: ${formatArea(result.effectiveAreaM2, result.input.unitSystem)} | Spec: ${result.spec.shortLabel} (R-${result.rValueUs} / U=${result.uValueWm2K}) | Order: ${result.activeScenario.purchasePacks} packs`,
+    filename: "kerfkit-insulation-takeoff.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,

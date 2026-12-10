@@ -36,6 +36,9 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#164E9B" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -48,10 +51,12 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL("/og-card.svg", SITE_CONFIG.url).toString()} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL("/og-card.svg", SITE_CONFIG.url).toString()} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -110,6 +115,8 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
                 <a href="/calculators/paint-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Paint &amp; Primer Studio</a>
                 <a href="/calculators/fence-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Fence Post &amp; Pickets</a>
                 <a href="/tools/lighting-layout-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Recessed Lighting Layout</a>
+                <a href="/calculators/wire-gauge-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Wire Gauge &amp; Voltage Drop</a>
+                <a href="/calculators/insulation-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Insulation &amp; R-Value</a>
               </div>
             </details>
 
@@ -138,6 +145,8 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
         <a href="/calculators/paint-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Paint</a>
         <a href="/calculators/fence-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Fence</a>
         <a href="/tools/lighting-layout-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Lighting</a>
+        <a href="/calculators/wire-gauge-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Wire Gauge</a>
+        <a href="/calculators/insulation-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Insulation</a>
         <a href="/guides" class="shrink-0 hover:text-[var(--text-primary)]">Guides</a>
         <a href="/projects" class="shrink-0 hover:text-[var(--text-primary)]">Project BOM</a>
       </nav>

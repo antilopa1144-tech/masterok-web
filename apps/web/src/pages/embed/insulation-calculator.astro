@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import InsulationStudio from "../../components/studio/InsulationStudio.svelte";
+---
+
+<EmbedLayout title="Insulation R-Value & Batts" sourcePath="/calculators/insulation-calculator">
+  <InsulationStudio embed={true} client:load />
+</EmbedLayout>

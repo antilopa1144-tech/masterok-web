@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import WireGaugeStudio from "../../components/studio/WireGaugeStudio.svelte";
+---
+
+<EmbedLayout title="Wire Gauge & Voltage Drop" sourcePath="/calculators/wire-gauge-calculator">
+  <WireGaugeStudio embed={true} client:load />
+</EmbedLayout>

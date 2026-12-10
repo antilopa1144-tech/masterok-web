@@ -1,0 +1,8 @@
+# Local Cloudflare Workers secrets for `wrangler dev`.
+# Copy to `apps/web/.dev.vars` (gitignored) and populate real credentials.
+# In production, bind these via `wrangler secret put <NAME>`.
+
+AI_GATEWAY_URL=https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/openai/chat/completions
+AI_API_KEY=sk-replace-me
+AI_MODEL=gpt-4o-mini
+TURNSTILE_SECRET_KEY=replace-with-turnstile-secret

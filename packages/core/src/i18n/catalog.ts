@@ -126,6 +126,24 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     badge: "Ceiling RCP",
     keywords: ["lighting", "recessed", "downlight", "can light", "wafer", "lux", "lumens", "ceiling", "romex"],
   },
+  {
+    id: "wire-gauge",
+    href: "/calculators/wire-gauge-calculator",
+    category: "structural",
+    title: "Wire Gauge & Voltage Drop",
+    shortDesc: "NEC AWG & IEC mm² conductor sizing for 120V/240V/230V/400V circuits with breaker and coil counts.",
+    badge: "NEC / IEC",
+    keywords: ["wire", "gauge", "awg", "voltage drop", "ampacity", "breaker", "nec", "iec", "copper", "ev charger"],
+  },
+  {
+    id: "insulation",
+    href: "/calculators/insulation-calculator",
+    category: "interior",
+    title: "Insulation R-Value & Batts",
+    shortDesc: "R-value to RSI/U-value conversion, cavity framing deduction, batts, blown cellulose, and vapor barrier.",
+    badge: "R-Value / U",
+    keywords: ["insulation", "r-value", "u-value", "batts", "blown", "cellulose", "fiberglass", "mineral wool", "attic", "vapor barrier"],
+  },
 ];
 
 export type HubLocale = "de" | "es" | "pl";
@@ -159,7 +177,7 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Berechne exakte Mengen, optimiere Verschnitt mit Sägeblattbreite (mm) und erstelle komplette Einkaufslisten für OBI, Hornbach oder Bauhaus — ohne Anmeldung, inkl. A4-PDF-Export.",
     metricBadge: "EU-Metrik Standard · DIN & mm · A4 PDF",
     openToolCta: "Studio öffnen",
-    toolsHeading: "Alle 13 interaktiven Bau-Studios (EU-Metrik voreingestellt)",
+    toolsHeading: "Alle 15 interaktiven Bau-Studios (EU-Metrik voreingestellt)",
     toolSummaries: {
       "room-3d": { title: "3D-Raum- & Badplaner", desc: "Raum in 3D drehen, Türen/Fenster setzen und Fliesen, Vinyl, Farbe sowie Sockelleisten berechnen." },
       "cut-list": { title: "1D-Zuschnittoptimierer", desc: "Latten, KVH-Balken, Profile und Sockelleisten verlustarm auf Standardlängen aufteilen." },
@@ -174,6 +192,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       paint: { title: "Wandfarbe & Grundierung", desc: "Exakte Gebindekombination (1 L / 2,5 L / 5 L / 10 L) für Wände und Decken." },
       fence: { title: "Zaunbau-Kalkulator", desc: "Pfosten, Einschlag-/Betonfundamente (20 kg), Riegel, Latten und Torbeschläge." },
       lighting: { title: "Einbaustrahler-Lichtplanung", desc: "Lux-Berechnung, Abstrahlkegel und exakte X/Y-Deckenkoordinaten." },
+      "wire-gauge": { title: "Kabelquerschnitt & Spannungsfall", desc: "IEC-Leitungsquerschnitt (mm²), Sicherungswert und Spannungsabfall für 230V/400V." },
+      insulation: { title: "Dämmung, WLG & U-Wert", desc: "Mineralwolle, Einblasdämmung, Dampfbremse und präzise U-Wert/R-Wert-Umrechnung." },
     },
     faqHeading: "Häufige Fragen (Deutschland & EU)",
     faqs: [
@@ -199,7 +219,7 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Calcula materiales exactos con margen de desperdicio, optimiza cortes en milímetros y exporta tu lista de compra para Leroy Merlin, Bricomart u Obramat en PDF A4.",
     metricBadge: "Estándar Métrico EU · mm / m² / m³ · PDF A4",
     openToolCta: "Abrir estudio",
-    toolsHeading: "Los 13 estudios interactivos (preconfigurados en métrico)",
+    toolsHeading: "Los 15 estudios interactivos (preconfigurados en métrico)",
     toolSummaries: {
       "room-3d": { title: "Planificador 3D de Habitaciones y Baños", desc: "Visualiza en 3D, añade puertas/ventanas y calcula suelo, pintura o alicatado." },
       "cut-list": { title: "Optimizador de Corte Lineal", desc: "Optimiza listones, perfiles y rodapiés descontando el grosor de disco." },
@@ -214,6 +234,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       paint: { title: "Pintura Plástica e Imprimación", desc: "Combinación exacta de botes (1 L / 2,5 L / 5 L / 10 L) según manos y textura." },
       fence: { title: "Calculadora de Vallado y Postes", desc: "Postes, sacos de hormigón, travesaños, lamas y herrajes de puerta." },
       lighting: { title: "Distribución de Focos Empotrados", desc: "Cálculo por lux recomendados y coordenadas exactas X/Y en el techo." },
+      "wire-gauge": { title: "Sección de Cable y Caída de Tensión", desc: "Cálculo de cable IEC (mm²), magnetotérmico y caída de tensión en 230V/400V." },
+      insulation: { title: "Aislamiento Térmico y Valor U", desc: "Lana mineral, celulosa insuflada, barrera de vapor y cálculo de placas/rollos." },
     },
     faqHeading: "Preguntas frecuentes",
     faqs: [
@@ -235,7 +257,7 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Policz dokładne ilości materiałów z zapasem, zoptymalizuj cięcie w milimetrach i wygeneruj listę zakupów do Castorama, Leroy Merlin lub Obi w PDF A4.",
     metricBadge: "Standard Metryczny EU · mm / m² / m³ · PDF A4",
     openToolCta: "Otwórz narzędzie",
-    toolsHeading: "Wszystkie 13 interaktywnych kalkulatorów (tryb metryczny)",
+    toolsHeading: "Wszystkie 15 interaktywnych kalkulatorów (tryb metryczny)",
     toolSummaries: {
       "room-3d": { title: "Planer Pokoju i Łazienki 3D", desc: "Model 3D z drzwiami i oknami oraz wyceną podłóg, płytek, farby i listew." },
       "cut-list": { title: "Optymalizator Rozkroju Liniowego", desc: "Rozkład cięć desek, profili i listew z uwzględnieniem rzazu piły i odpadów." },
@@ -250,6 +272,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       paint: { title: "Farba i Grunt (Dobór Puszki)", desc: "Optymalny dobór opakowań 1 L / 2,5 L / 5 L / 10 L dla ścian i sufitów." },
       fence: { title: "Kalkulator Ogrodzenia i Słupków", desc: "Słupki, beton w workach, poprzeczki, sztachety i osprzęt furtki." },
       lighting: { title: "Rozmieszczenie Oświetlenia Sufitowego", desc: "Dobór liczby opraw pod natężenie (lx) oraz dokładne współrzędne X/Y." },
+      "wire-gauge": { title: "Przekrój Przewodu i Spadek Napięcia", desc: "Dobór przekroju żył (mm²), zabezpieczenia i spadku napięcia 230V/400V." },
+      insulation: { title: "Izolacja Termiczna i Współczynnik U", desc: "Wełna mineralna, celuloza wdmuchiwana, folia paroizolacyjna i zapotrzebowanie." },
     },
     faqHeading: "Często zadawane pytania",
     faqs: [

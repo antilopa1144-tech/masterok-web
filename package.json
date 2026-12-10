@@ -11,6 +11,7 @@
     "test": "pnpm --filter @kerfkit/core test",
     "typecheck": "pnpm --filter @kerfkit/core typecheck && pnpm --filter @kerfkit/web typecheck",
     "preview": "pnpm --filter @kerfkit/web preview",
+    "preview:cf": "pnpm build && pnpm --filter @kerfkit/web preview:cf",
     "deploy:cf": "pnpm build && pnpm --filter @kerfkit/web deploy"
   }
 }
