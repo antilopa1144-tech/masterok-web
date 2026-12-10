@@ -1,23 +1,10 @@
-interface AssetsBinding {
-  fetch(request: Request): Promise<Response>;
-}
-
-interface CloudflareRequestProperties {
-  country?: string;
-  colo?: string;
-}
-
-type CfRequest = Request & {
-  cf?: CloudflareRequestProperties;
-};
-
-interface WorkerEnv {
-  ASSETS: AssetsBinding;
-  AI_GATEWAY_URL?: string;
+interface WorkerSecrets {
   AI_API_KEY?: string;
-  AI_MODEL?: string;
+  CF_AIG_TOKEN?: string;
   TURNSTILE_SECRET_KEY?: string;
 }
+
+type AppEnv = Env & WorkerSecrets;
 
 interface RegionMapping {
   marketStandard: "us" | "uk" | "eu";
@@ -75,7 +62,11 @@ export function mapCountryToRegion(countryCode?: string): RegionMapping {
   return { marketStandard: "us", unitSystem: "imperial_frac", locale: "en-US" };
 }
 
-function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+function jsonResponse(
+  body: unknown,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -88,17 +79,49 @@ function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, 
 
 const MAX_AI_BODY_BYTES = 32 * 1024;
 
+/**
+ * Stream request body up to maxBytes to prevent unbounded memory buffering.
+ * Returns null if the payload exceeds maxBytes.
+ */
+async function readBoundedText(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let result = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      result += decoder.decode(value, { stream: true });
+    }
+    result += decoder.decode();
+    return result;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export default {
-  async fetch(request: CfRequest, env: WorkerEnv): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+    const cf = (request as Request & { cf?: IncomingRequestCfProperties }).cf;
 
     if (url.pathname === "/api/health") {
       return jsonResponse({
         ok: true,
         service: "kerfkit-web",
         runtime: "cloudflare-workers",
-        country: request.cf?.country ?? null,
-        colo: request.cf?.colo ?? null,
+        country: cf?.country ?? null,
+        colo: cf?.colo ?? null,
+        aiGatewayId: env.AI_GATEWAY_ID ?? null,
+        turnstileSiteKeyConfigured: Boolean(env.TURNSTILE_SITE_KEY),
         aiConfigured: Boolean(env.AI_GATEWAY_URL && env.AI_API_KEY),
         turnstileConfigured: Boolean(env.TURNSTILE_SECRET_KEY),
         timestamp: new Date().toISOString(),
@@ -106,7 +129,7 @@ export default {
     }
 
     if (url.pathname === "/api/region") {
-      const cfCountry = request.cf?.country;
+      const cfCountry = typeof cf?.country === "string" ? cf.country : undefined;
       const isLocalHost = url.hostname === "127.0.0.1" || url.hostname === "localhost";
       const queryCountry =
         cfCountry === undefined || isLocalHost
@@ -137,23 +160,31 @@ export default {
 
       const declaredLength = Number(request.headers.get("content-length") ?? "0");
       if (Number.isFinite(declaredLength) && declaredLength > MAX_AI_BODY_BYTES) {
+        console.log(JSON.stringify({ event: "ai_takeoff_payload_rejected", declaredLength }));
         return jsonResponse({ ok: false, error: "Payload exceeds 32 KB limit." }, 413);
       }
 
-      const rawBody = await request.text();
-      if (rawBody.length > MAX_AI_BODY_BYTES) {
+      const rawBody = await readBoundedText(request, MAX_AI_BODY_BYTES);
+      if (rawBody === null) {
+        console.log(JSON.stringify({ event: "ai_takeoff_stream_limit_exceeded" }));
         return jsonResponse({ ok: false, error: "Payload exceeds 32 KB limit." }, 413);
       }
 
       let payload: { prompt?: unknown; region?: unknown; turnstileToken?: unknown };
       try {
-        payload = JSON.parse(rawBody) as { prompt?: unknown; region?: unknown; turnstileToken?: unknown };
+        payload = JSON.parse(rawBody) as {
+          prompt?: unknown;
+          region?: unknown;
+          turnstileToken?: unknown;
+        };
       } catch {
+        console.log(JSON.stringify({ event: "ai_takeoff_invalid_json" }));
         return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
       }
 
       const prompt = typeof payload.prompt === "string" ? payload.prompt.trim() : "";
       if (!prompt) {
+        console.log(JSON.stringify({ event: "ai_takeoff_empty_prompt" }));
         return jsonResponse({ ok: false, error: "Missing non-empty prompt." }, 400);
       }
 
@@ -163,7 +194,7 @@ export default {
             ok: false,
             configured: false,
             error: "AI Takeoff Gateway is not configured yet.",
-            requiredBindings: ["AI_GATEWAY_URL", "AI_API_KEY", "TURNSTILE_SECRET_KEY"],
+            requiredSecrets: ["AI_API_KEY", "CF_AIG_TOKEN", "TURNSTILE_SECRET_KEY"],
           },
           503,
         );
@@ -172,6 +203,7 @@ export default {
       if (env.TURNSTILE_SECRET_KEY) {
         const token = typeof payload.turnstileToken === "string" ? payload.turnstileToken.trim() : "";
         if (!token) {
+          console.log(JSON.stringify({ event: "ai_takeoff_missing_turnstile" }));
           return jsonResponse({ ok: false, error: "Missing Turnstile verification token." }, 403);
         }
 
@@ -187,17 +219,25 @@ export default {
         });
         const verifyData = (await verifyRes.json()) as { success?: boolean };
         if (!verifyRes.ok || !verifyData.success) {
+          console.log(
+            JSON.stringify({ event: "ai_takeoff_turnstile_failed", status: verifyRes.status }),
+          );
           return jsonResponse({ ok: false, error: "Turnstile verification failed." }, 403);
         }
       }
 
       const regionHint = typeof payload.region === "string" ? payload.region : "us";
+      const aiHeaders: Record<string, string> = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${env.AI_API_KEY}`,
+      };
+      if (env.CF_AIG_TOKEN) {
+        aiHeaders["cf-aig-authorization"] = `Bearer ${env.CF_AIG_TOKEN}`;
+      }
+
       const aiRes = await fetch(env.AI_GATEWAY_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${env.AI_API_KEY}`,
-        },
+        headers: aiHeaders,
         body: JSON.stringify({
           model: env.AI_MODEL || "gpt-4o-mini",
           temperature: 0.2,
@@ -213,7 +253,13 @@ export default {
       });
 
       if (!aiRes.ok) {
-        return jsonResponse({ ok: false, error: `Upstream AI Gateway returned HTTP ${aiRes.status}.` }, 502);
+        console.error(
+          JSON.stringify({ event: "ai_takeoff_gateway_error", status: aiRes.status }),
+        );
+        return jsonResponse(
+          { ok: false, error: `Upstream AI Gateway returned HTTP ${aiRes.status}.` },
+          502,
+        );
       }
 
       const aiData = (await aiRes.json()) as Record<string, unknown>;
@@ -226,4 +272,4 @@ export default {
 
     return env.ASSETS.fetch(request);
   },
-};
+} satisfies ExportedHandler<AppEnv>;

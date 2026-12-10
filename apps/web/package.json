@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "preview:cf": "wrangler dev --port 8788",
-    "typecheck": "astro check",
+    "cf-typegen": "wrangler types",
+    "typecheck": "astro check && tsc -p tsconfig.worker.json --noEmit",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

@@ -2,9 +2,24 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kerfkit-web",
   "main": "./worker.ts",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "AI_GATEWAY_ID": "kerfkit-ai-gateway",
+    "AI_GATEWAY_URL": "https://gateway.ai.cloudflare.com/v1/140628216d6b88c1a2fd7a9db3d55825/kerfkit-ai-gateway/openai/chat/completions",
+    "AI_MODEL": "gpt-4o-mini",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGoxO1yXqWyRASMc"
   },
   "assets": {
     "directory": "./dist",
