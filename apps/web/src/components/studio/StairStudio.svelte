@@ -1,0 +1,565 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    AlertTriangle,
+    Check,
+    CheckCircle2,
+    ChevronDown,
+    Code2,
+    ExternalLink,
+    FileDown,
+    FolderPlus,
+    Share2,
+    XCircle,
+  } from "@lucide/svelte";
+  import {
+    computeStairs,
+    createDefaultStairInput,
+    decodeShareState,
+    encodeShareState,
+    formatMm,
+    SCENARIO_LIST,
+    STAIR_PRESETS,
+    STAIR_STANDARDS,
+    type MarketStandard,
+    type ScenarioId,
+    type StairCalculatorInput,
+    type StairMountType,
+  } from "@kerfkit/core";
+  import { regionStore } from "../../lib/region.svelte";
+  import { addItemsToActiveProject } from "../../lib/db";
+  import { downloadStairsPdf } from "../../lib/pdf-export";
+  import { getRetailerLinks } from "../../lib/retailers";
+  import SmartDimensionInput from "./SmartDimensionInput.svelte";
+  import EmbedModal from "./EmbedModal.svelte";
+
+  let { embed = false }: { embed?: boolean } = $props();
+
+  let input = $state<StairCalculatorInput>(createDefaultStairInput("us"));
+  let customPrices = $state<Record<string, number>>({});
+  let showMathProof = $state(false);
+  let embedModalOpen = $state(false);
+  let shareCopied = $state(false);
+  let addedMessage = $state<string | null>(null);
+  let lastMarketSynced = $state<MarketStandard | null>(null);
+  let hydratedFromShare = $state(false);
+
+  const market = $derived(regionStore.marketStandard);
+  const unitSystem = $derived(regionStore.unitSystem);
+  const std = $derived(STAIR_STANDARDS[market]);
+  const presets = $derived(STAIR_PRESETS[market]);
+  const currencySymbol = $derived(regionStore.config.currencySymbol);
+
+  const effectiveInput = $derived<StairCalculatorInput>({
+    ...input,
+    marketStandard: market,
+    unitSystem,
+  });
+
+  const result = $derived(computeStairs(effectiveInput));
+
+  const estimatedTotalCost = $derived(
+    result.materials.reduce((sum, item) => {
+      const price = customPrices[item.id] ?? item.defaultUnitPrice;
+      return sum + item.purchaseCount * price;
+    }, 0),
+  );
+
+  function applyPreset(id: string) {
+    const p = presets.find((item) => item.id === id);
+    if (!p) return;
+    input = {
+      ...input,
+      totalRiseMm: p.totalRiseMm,
+      stairWidthMm: p.stairWidthMm,
+      treadRunMm: p.treadRunMm,
+      mountType: p.mountType,
+      stepCountOverride: null,
+    };
+  }
+
+  async function copyShareUrl() {
+    const token = encodeShareState({ v: 1, input: effectiveInput });
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", token);
+    await navigator.clipboard.writeText(url.toString());
+    window.history.replaceState({}, "", url.toString());
+    shareCopied = true;
+    setTimeout(() => (shareCopied = false), 2200);
+  }
+
+  async function handleExportPdf() {
+    await downloadStairsPdf({
+      result,
+      paperFormat: regionStore.config.paperFormat,
+      currencySymbol,
+    });
+  }
+
+  async function handleAddToProject() {
+    const { totalCount } = await addItemsToActiveProject(
+      market,
+      "stairs",
+      result.materials.map((item) => ({
+        name: item.name,
+        category: item.category,
+        purchaseCount: item.purchaseCount,
+        purchaseUnitLabel: item.purchaseUnitLabel,
+        packSizeLabel: item.packSizeLabel,
+        exactLabel: item.exactQtyLabel,
+        unitPrice: customPrices[item.id] ?? item.defaultUnitPrice,
+      })),
+    );
+    regionStore.setBomCount(totalCount);
+    addedMessage = `Added ${result.materials.length} items`;
+    setTimeout(() => (addedMessage = null), 2400);
+  }
+
+  onMount(() => {
+    const params = new URLSearchParams(window.location.search);
+    const regionParam = params.get("region") as MarketStandard | null;
+    if (!regionStore.initialized || regionParam) {
+      regionStore.initFromEnvironment(regionParam);
+    }
+    const shareParam = params.get("s");
+    if (shareParam) {
+      const decoded = decodeShareState<{ v: 1; input: StairCalculatorInput }>(shareParam);
+      if (decoded?.v === 1 && decoded.input) {
+        hydratedFromShare = true;
+        regionStore.applyRegionPreset(decoded.input.marketStandard, false);
+        regionStore.setUnitSystem(decoded.input.unitSystem, false);
+        input = decoded.input;
+        lastMarketSynced = decoded.input.marketStandard;
+      }
+    }
+    if (!hydratedFromShare) {
+      lastMarketSynced = regionStore.marketStandard;
+      input = createDefaultStairInput(regionStore.marketStandard, regionStore.unitSystem);
+    }
+  });
+
+  $effect(() => {
+    const currentMarket = regionStore.marketStandard;
+    if (lastMarketSynced !== null && currentMarket !== lastMarketSynced) {
+      lastMarketSynced = currentMarket;
+      input = createDefaultStairInput(currentMarket, regionStore.unitSystem);
+      customPrices = {};
+    }
+  });
+
+  // Build SVG notched stringer polygon
+  const stringerSvg = $derived.by(() => {
+    const totalW = Math.max(400, result.totalRunMm);
+    const totalH = Math.max(300, result.input.totalRiseMm);
+    const r = result.actualRiserMm;
+    const t = result.input.treadRunMm;
+    const pts: string[] = [];
+
+    // Start at bottom-left floor toe (0, totalH)
+    pts.push(`0,${totalH}`);
+    for (let i = 0; i < result.treadCount; i += 1) {
+      const x = i * t;
+      const yBottom = totalH - i * r;
+      const yTop = totalH - (i + 1) * r;
+      pts.push(`${x},${yBottom}`);
+      pts.push(`${x},${yTop}`);
+      pts.push(`${x + t},${yTop}`);
+    }
+    // Upper ledger plumb cut & bottom diagonal edge
+    const topY = totalH - result.treadCount * r;
+    const backDrop = Math.min(totalH - topY, result.input.stringerStockWidthMm * 1.15);
+    pts.push(`${totalW},${topY + backDrop}`);
+    const toeRun = Math.min(totalW, result.input.stringerStockWidthMm * 1.1);
+    pts.push(`${toeRun},${totalH}`);
+
+    return { totalW, totalH, poly: pts.join(" ") };
+  });
+</script>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+  <!-- LEFT WORKBENCH -->
+  <section class="surface-card space-y-5 p-4 sm:p-5 lg:col-span-5" aria-label="Stair stringer inputs">
+    <div class="border-b border-[var(--border-structural)] pb-3">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">Stair Geometry &amp; Framing</h2>
+      <p class="text-xs text-[var(--text-secondary)]">
+        Auto-checks {result.codeName} compliance, bottom-riser tread deduction, and stringer throat depth.
+      </p>
+    </div>
+
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Quick Presets</span>
+      <div class="flex flex-wrap gap-1.5">
+        {#each presets as p (p.id)}
+          <button
+            type="button"
+            onclick={() => applyPreset(p.id)}
+            class="rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            {p.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <SmartDimensionInput
+        label="Total Rise (Floor to Deck)"
+        bind:valueMm={input.totalRiseMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+        style="inches-only"
+        metricUnit="mm"
+        minMm={300}
+        maxMm={6000}
+      />
+      <SmartDimensionInput
+        label="Stair Width"
+        bind:valueMm={input.stairWidthMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+        minMm={450}
+        maxMm={4000}
+      />
+      <SmartDimensionInput
+        label="Tread Run (Depth)"
+        bind:valueMm={input.treadRunMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+        style="inches-only"
+        metricUnit="mm"
+        minMm={180}
+        maxMm={450}
+      />
+      <SmartDimensionInput
+        label="Tread Thickness"
+        bind:valueMm={input.treadThicknessMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+        style="inches-only"
+        metricUnit="mm"
+        minMm={15}
+        maxMm={75}
+      />
+      <SmartDimensionInput
+        label="Stringer Board Width (2×12)"
+        bind:valueMm={input.stringerStockWidthMm}
+        {unitSystem}
+        defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+        style="inches-only"
+        metricUnit="mm"
+        minMm={180}
+        maxMm={360}
+      />
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        Risers Count (Auto: {result.riserCount})
+        <div class="flex items-center gap-1.5">
+          <input
+            type="number"
+            min={2}
+            max={30}
+            value={input.stepCountOverride ?? result.riserCount}
+            oninput={(e) => {
+              const v = Number((e.currentTarget as HTMLInputElement).value);
+              input.stepCountOverride = Number.isFinite(v) && v >= 2 ? v : null;
+            }}
+            class="field-input font-mono-num w-full px-2.5 py-2 text-sm text-[var(--text-primary)]"
+          />
+          {#if input.stepCountOverride !== null}
+            <button
+              type="button"
+              onclick={() => (input.stepCountOverride = null)}
+              class="rounded border border-[var(--border-structural)] px-2 py-2 text-xs text-[var(--text-secondary)]"
+            >
+              Auto
+            </button>
+          {/if}
+        </div>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      {#each [
+        { id: "flush", label: "Flush Deck Mount (N-1 Treads)" },
+        { id: "dropped", label: "Dropped Top Step (N Treads)" },
+      ] as opt (opt.id)}
+        <button
+          type="button"
+          onclick={() => (input.mountType = opt.id as StairMountType)}
+          class="rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors {input.mountType === opt.id
+            ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] text-[var(--accent-blueprint)] font-semibold'
+            : 'border-[var(--border-structural)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'}"
+        >
+          {opt.label}
+        </button>
+      {/each}
+    </div>
+
+    <label class="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+      <input type="checkbox" bind:checked={input.closedRisers} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
+      Include Closed Riser Trim Boards
+    </label>
+  </section>
+
+  <!-- RIGHT STUDIO -->
+  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Stair stringer blueprint">
+    {#if result.warnings.length > 0}
+      <div class="flex items-start gap-2 rounded-xl border border-[var(--status-waste)] bg-[var(--status-waste-soft)] p-3 text-xs text-[var(--status-waste)]">
+        <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
+        <div class="space-y-0.5">
+          {#each result.warnings as w}
+            <p>{w}</p>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    <!-- Code Compliance & Hero Summary -->
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+          {result.codeName} Compliance Check
+        </h3>
+        <span class="font-mono-num rounded-full px-2.5 py-0.5 text-xs font-semibold {result.allCodesPassed
+          ? 'bg-[var(--status-reusable-soft)] text-[var(--status-reusable)]'
+          : 'bg-[var(--status-waste-soft)] text-[var(--status-waste)]'}">
+          {result.allCodesPassed ? "All Checks Passed" : "Review Warnings"}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {#each result.codeChecks as chk (chk.id)}
+          <div class="rounded-lg border p-2.5 {chk.passed
+            ? 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50'
+            : 'border-[var(--status-waste)] bg-[var(--status-waste-soft)]/50'}">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-[var(--text-secondary)]">
+              <span>{chk.label}</span>
+              {#if chk.passed}
+                <CheckCircle2 class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              {:else}
+                <XCircle class="h-3.5 w-3.5 text-[var(--status-waste)]" />
+              {/if}
+            </div>
+            <div class="font-mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+              {chk.actualLabel}
+            </div>
+            <div class="font-mono-num text-[10px] text-[var(--text-secondary)]">Rule: {chk.ruleLabel}</div>
+          </div>
+        {/each}
+      </div>
+
+      <!-- Scenario + Hero CTA -->
+      <div class="grid grid-cols-3 gap-2">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg border p-2 text-left text-xs {input.scenario === sc.id
+              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] font-semibold text-[var(--accent-blueprint)]'
+              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/40 text-[var(--text-secondary)]'}"
+          >
+            {sc.shortLabel}
+          </button>
+        {/each}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            {result.stringerCount} Stringers · {result.riserCount} Risers · {result.treadCount} Treads
+          </div>
+          <div class="font-mono-num mt-0.5 text-2xl font-bold text-[var(--accent-brass)]">
+            {formatMm(result.actualRiserMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} rise / {formatMm(input.treadRunMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} run
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Total Run: {formatMm(result.totalRunMm, unitSystem)} · Slope: {result.slopeAngleDeg}° · Bottom Riser Cut: {formatMm(result.bottomRiserCutMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button
+            type="button"
+            onclick={handleExportPdf}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+          >
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onclick={copyShareUrl}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+          >
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button
+              type="button"
+              onclick={() => (embedModalOpen = true)}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+            >
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+    </div>
+
+    <!-- 2D Notched Stringer Blueprint -->
+    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">2D Notched Stringer Layout</h3>
+        <span class="font-mono-num text-[var(--text-secondary)]">
+          Min Stringer Stock: {formatMm(result.recommendedStockLengthMm, unitSystem, { metricUnit: "m" })}
+        </span>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
+        <svg
+          viewBox={`-40 -40 ${stringerSvg.totalW + 80} ${stringerSvg.totalH + 80}`}
+          class="max-h-64 w-full"
+          role="img"
+          aria-label="Notched stair stringer blueprint"
+        >
+          <polygon
+            points={stringerSvg.poly}
+            stroke-width={Math.max(6, stringerSvg.totalW * 0.005)}
+            class="fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]"
+          />
+          <!-- Framing square notch labels on first step -->
+          {#if result.steps[0]}
+            <line
+              x1={0}
+              y1={stringerSvg.totalH}
+              x2={stringerSvg.totalW}
+              y2={stringerSvg.totalH}
+              stroke="#164e9b"
+              stroke-dasharray="16 12"
+              stroke-width={Math.max(4, stringerSvg.totalW * 0.003)}
+            />
+          {/if}
+        </svg>
+        <p class="mt-2 text-xs text-[var(--text-secondary)]">
+          Framing square settings:
+          <strong class="font-mono-num text-[var(--text-primary)]">
+            {formatMm(result.actualRiserMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+          </strong>
+          tongue ×
+          <strong class="font-mono-num text-[var(--text-primary)]">
+            {formatMm(input.treadRunMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+          </strong>
+          blade. Trim bottom riser by tread thickness ({formatMm(input.treadThicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}) so the first step matches all others.
+        </p>
+      </div>
+    </div>
+
+    <!-- Shopping List -->
+    <div class="surface-card space-y-3 p-4 sm:p-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">Stair Framing &amp; Hardware List</h3>
+        <span class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+          Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
+        </span>
+      </div>
+
+      <div class="divide-y divide-[var(--border-structural)]">
+        {#each result.materials as item (item.id)}
+          {@const unitPrice = customPrices[item.id] ?? item.defaultUnitPrice}
+          {@const links = getRetailerLinks(market, item.affiliateQuery)}
+          <div class="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="font-mono-num rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-xs font-bold text-[var(--accent-blueprint)]">
+                  {item.purchaseCount} {item.purchaseUnitLabel}
+                </span>
+                <span class="text-sm font-semibold text-[var(--text-primary)]">{item.name}</span>
+              </div>
+              <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {item.subtitle} · Exact: <span class="font-mono-num">{item.exactQtyLabel}</span>
+              </p>
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                {#each links as link (link.name)}
+                  <a href={link.url} target="_blank" rel="noopener sponsored" class="inline-flex items-center gap-0.5 text-[var(--accent-blueprint)] hover:underline">
+                    {link.name}
+                    <ExternalLink class="h-2.5 w-2.5" />
+                  </a>
+                {/each}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <label class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                <span>{currencySymbol}</span>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  aria-label={`Unit price for ${item.name}`}
+                  value={unitPrice}
+                  oninput={(e) => {
+                    const val = Number((e.currentTarget as HTMLInputElement).value);
+                    customPrices = { ...customPrices, [item.id]: Number.isFinite(val) ? val : 0 };
+                  }}
+                  class="field-input font-mono-num w-16 px-2 py-1 text-right text-xs"
+                />
+              </label>
+              <span class="font-mono-num w-16 text-right text-xs font-semibold text-[var(--text-primary)]">
+                {currencySymbol}{(item.purchaseCount * unitPrice).toFixed(0)}
+              </span>
+            </div>
+          </div>
+        {/each}
+      </div>
+
+      <div class="border-t border-[var(--border-structural)] pt-3">
+        <button
+          type="button"
+          onclick={() => (showMathProof = !showMathProof)}
+          class="flex w-full items-center justify-between text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <span>How we calculated this (Math Proof)</span>
+          <ChevronDown class="h-4 w-4 transition-transform {showMathProof ? 'rotate-180' : ''}" />
+        </button>
+        {#if showMathProof}
+          <div class="mt-2.5 space-y-2 rounded-lg bg-[var(--bg-subtle)] p-3 text-xs">
+            {#each result.mathProof as step (step.step)}
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="font-medium text-[var(--text-primary)]">{step.step}</span>
+                <span class="font-mono-num text-[var(--text-secondary)]">
+                  {step.formula} = <strong class="text-[var(--text-primary)]">{step.result}</strong>
+                </span>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+  </section>
+</div>
+
+<EmbedModal
+  bind:open={embedModalOpen}
+  embedPath="/embed/stair-stringer-calculator"
+  title="Stair Stringer Blueprint Studio"
+  marketStandard={market}
+  theme={regionStore.theme}
+/>

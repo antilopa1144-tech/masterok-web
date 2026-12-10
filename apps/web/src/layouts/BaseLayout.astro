@@ -73,11 +73,29 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
           </a>
 
           <nav aria-label="Primary" class="hidden items-center gap-4 text-sm font-medium text-[var(--text-secondary)] lg:flex">
+            <a
+              href="/planners/room-3d"
+              class="rounded-md bg-[var(--accent-blueprint-soft)] px-2.5 py-1 font-semibold text-[var(--accent-blueprint)] hover:opacity-90"
+            >
+              3D Room Planner
+            </a>
             <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List</a>
-            <a href="/calculators/drywall-calculator" class="hover:text-[var(--text-primary)]">Drywall</a>
-            <a href="/calculators/concrete-calculator" class="hover:text-[var(--text-primary)]">Concrete</a>
-            <a href="/calculators/deck-calculator" class="hover:text-[var(--text-primary)]">Deck</a>
-            <a href="/calculators/tile-calculator" class="hover:text-[var(--text-primary)]">Tile</a>
+
+            <details class="relative">
+              <summary class="list-none cursor-pointer select-none hover:text-[var(--text-primary)]">
+                Calculators ▾
+              </summary>
+              <div class="surface-card absolute left-0 top-full z-50 mt-2 grid w-72 grid-cols-1 gap-1 p-2 shadow-lg">
+                <a href="/calculators/drywall-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Drywall &amp; Plasterboard</a>
+                <a href="/calculators/concrete-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Concrete Slab &amp; Bags</a>
+                <a href="/calculators/deck-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Deck Board &amp; Joist Studio</a>
+                <a href="/calculators/tile-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Tile &amp; Flooring Layout</a>
+                <a href="/calculators/stair-stringer-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Stair Stringer Blueprint</a>
+                <a href="/calculators/roofing-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Roofing Pitch &amp; Squares</a>
+                <a href="/calculators/mulch-gravel-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Mulch, Gravel &amp; Topsoil</a>
+              </div>
+            </details>
+
             <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
           </nav>
         </div>
@@ -86,11 +104,15 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
       </div>
       <!-- Compact mobile/tablet tool strip -->
       <nav aria-label="Mobile quick links" class="flex gap-3 overflow-x-auto border-t border-[var(--border-structural)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] lg:hidden">
+        <a href="/planners/room-3d" class="shrink-0 font-semibold text-[var(--accent-blueprint)]">3D Room</a>
         <a href="/tools/cut-list-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">Cut List</a>
         <a href="/calculators/drywall-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Drywall</a>
         <a href="/calculators/concrete-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Concrete</a>
         <a href="/calculators/deck-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Deck</a>
         <a href="/calculators/tile-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Tile</a>
+        <a href="/calculators/stair-stringer-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Stairs</a>
+        <a href="/calculators/roofing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Roofing</a>
+        <a href="/calculators/mulch-gravel-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Mulch &amp; Gravel</a>
         <a href="/projects" class="shrink-0 hover:text-[var(--text-primary)]">Project BOM</a>
       </nav>
     </header>
@@ -106,11 +128,15 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
           <p>{SITE_CONFIG.tagline} — US Imperial & European Metric standards.</p>
         </div>
         <div class="flex flex-wrap items-center gap-4">
+          <a href="/planners/room-3d" class="hover:text-[var(--text-primary)]">3D Room Planner</a>
           <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List</a>
           <a href="/calculators/drywall-calculator" class="hover:text-[var(--text-primary)]">Drywall</a>
           <a href="/calculators/concrete-calculator" class="hover:text-[var(--text-primary)]">Concrete</a>
           <a href="/calculators/deck-calculator" class="hover:text-[var(--text-primary)]">Deck</a>
           <a href="/calculators/tile-calculator" class="hover:text-[var(--text-primary)]">Tile</a>
+          <a href="/calculators/stair-stringer-calculator" class="hover:text-[var(--text-primary)]">Stairs</a>
+          <a href="/calculators/roofing-calculator" class="hover:text-[var(--text-primary)]">Roofing</a>
+          <a href="/calculators/mulch-gravel-calculator" class="hover:text-[var(--text-primary)]">Mulch &amp; Gravel</a>
           <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
           <a href="/llms.txt" class="hover:text-[var(--text-primary)]">llms.txt</a>
         </div>

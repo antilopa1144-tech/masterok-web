@@ -5,11 +5,15 @@ export const prerender = true;
 
 const ROUTES = [
   "/",
+  "/planners/room-3d",
   "/tools/cut-list-optimizer",
   "/calculators/drywall-calculator",
   "/calculators/concrete-calculator",
   "/calculators/deck-calculator",
   "/calculators/tile-calculator",
+  "/calculators/stair-stringer-calculator",
+  "/calculators/roofing-calculator",
+  "/calculators/mulch-gravel-calculator",
   "/projects",
 ];
 

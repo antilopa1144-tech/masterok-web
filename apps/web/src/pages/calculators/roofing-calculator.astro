@@ -1,0 +1,101 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RoofingStudio from "../../components/studio/RoofingStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/roofing-calculator`;
+
+const faqs = [
+  {
+    q: "How many shingle bundles make 1 roofing square?",
+    a: "One US roofing square equals 100 square feet of roof surface. Standard architectural shingles require 3 bundles per square (33.3 sq ft each).",
+  },
+  {
+    q: "How does roof pitch affect total roof area?",
+    a: "A flat footprint must be multiplied by the slope pitch factor √(1 + (rise/12)²). For example, a 6:12 pitch increases surface area by 11.8% (×1.118), while a steep 12:12 pitch increases area by 41.4% (×1.414).",
+  },
+  {
+    q: "How much extra material should I order for a hip roof vs. a gable roof?",
+    a: "Gable roofs typically need 10% waste for starter strips and eaves cuts. Hip roofs require ~15% waste because angled hip ridges create triangular shingle offcuts.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Roofing Pitch & Squares Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Roofing Calculator (Squares, Pitch Multiplier & Shingles) — ${SITE_CONFIG.name}`}
+  description='Calculate roof area from building footprint and pitch (2:12 to 14:12), roofing squares, shingle bundles, metal panels, underlayment, ice shield, and ridge cap.'
+  canonicalPath="/calculators/roofing-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Roofing Pitch &amp; Squares Calculator
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Calculate true sloped roof surface area from building dimensions and pitch, plus shingle bundles, synthetic underlayment, ice &amp; water shield, drip edge, and ridge caps.
+      </p>
+    </header>
+
+    <RoofingStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-7 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">
+          Roof Pitch to Degrees &amp; Area Multiplier Table
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 pr-4 font-semibold">Pitch (Rise:12)</th>
+                <th class="py-2 pr-4 font-semibold">Angle</th>
+                <th class="py-2 font-semibold">Area Multiplier</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+              <tr><td class="py-2 pr-4">4:12</td><td class="py-2 pr-4">18.4°</td><td class="py-2">× 1.054 (+5.4%)</td></tr>
+              <tr><td class="py-2 pr-4">6:12</td><td class="py-2 pr-4">26.6°</td><td class="py-2">× 1.118 (+11.8%)</td></tr>
+              <tr><td class="py-2 pr-4">8:12</td><td class="py-2 pr-4">33.7°</td><td class="py-2">× 1.202 (+20.2%)</td></tr>
+              <tr><td class="py-2 pr-4">10:12</td><td class="py-2 pr-4">39.8°</td><td class="py-2">× 1.302 (+30.2%)</td></tr>
+              <tr><td class="py-2 pr-4">12:12</td><td class="py-2 pr-4">45.0°</td><td class="py-2">× 1.414 (+41.4%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-5">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-4 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

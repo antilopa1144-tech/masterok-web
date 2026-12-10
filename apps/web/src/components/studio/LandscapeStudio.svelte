@@ -1,0 +1,539 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    AlertTriangle,
+    Check,
+    ChevronDown,
+    Code2,
+    ExternalLink,
+    FileDown,
+    FolderPlus,
+    Plus,
+    Share2,
+    Trash2,
+  } from "@lucide/svelte";
+  import {
+    computeLandscape,
+    createDefaultLandscapeInput,
+    decodeShareState,
+    encodeShareState,
+    formatArea,
+    formatMm,
+    formatWeight,
+    LANDSCAPE_MATERIALS,
+    LANDSCAPE_PRESETS,
+    SCENARIO_LIST,
+    type LandscapeCalculatorInput,
+    type LandscapeMaterialId,
+    type LandscapeSupplyMode,
+    type MarketStandard,
+    type ScenarioId,
+  } from "@kerfkit/core";
+  import { regionStore } from "../../lib/region.svelte";
+  import { addItemsToActiveProject } from "../../lib/db";
+  import { downloadLandscapePdf } from "../../lib/pdf-export";
+  import { getRetailerLinks } from "../../lib/retailers";
+  import SmartDimensionInput from "./SmartDimensionInput.svelte";
+  import EmbedModal from "./EmbedModal.svelte";
+
+  let { embed = false }: { embed?: boolean } = $props();
+
+  let input = $state<LandscapeCalculatorInput>(createDefaultLandscapeInput("us"));
+  let customPrices = $state<Record<string, number>>({});
+  let showMathProof = $state(false);
+  let embedModalOpen = $state(false);
+  let shareCopied = $state(false);
+  let addedMessage = $state<string | null>(null);
+  let lastMarketSynced = $state<MarketStandard | null>(null);
+  let hydratedFromShare = $state(false);
+
+  const market = $derived(regionStore.marketStandard);
+  const unitSystem = $derived(regionStore.unitSystem);
+  const presets = $derived(LANDSCAPE_PRESETS[market]);
+  const currencySymbol = $derived(regionStore.config.currencySymbol);
+
+  const effectiveInput = $derived<LandscapeCalculatorInput>({
+    ...input,
+    marketStandard: market,
+    unitSystem,
+  });
+
+  const result = $derived(computeLandscape(effectiveInput));
+
+  const estimatedTotalCost = $derived(
+    result.materials.reduce((sum, item) => {
+      const price = customPrices[item.id] ?? item.defaultUnitPrice;
+      return sum + item.purchaseCount * price;
+    }, 0),
+  );
+
+  function applyPreset(id: string) {
+    const p = presets.find((item) => item.id === id);
+    if (!p) return;
+    input = {
+      ...input,
+      materialId: p.materialId,
+      supplyMode: p.supplyMode,
+      beds: p.beds.map((b) => ({ ...b })),
+    };
+  }
+
+  function addBed(shape: "rectangle" | "circle") {
+    const n = input.beds.length + 1;
+    input = {
+      ...input,
+      beds: [
+        ...input.beds,
+        {
+          id: `bed-${Date.now()}-${n}`,
+          label: shape === "circle" ? `Tree Ring ${n}` : `Zone ${n}`,
+          shape,
+          lengthMm: unitSystem === "metric" ? 4000 : 3657.6,
+          widthMm: unitSystem === "metric" ? 1200 : 1219.2,
+          diameterMm: unitSystem === "metric" ? 1500 : 1524,
+          depthMm: unitSystem === "metric" ? 75 : 76.2,
+        },
+      ],
+    };
+  }
+
+  function removeBed(id: string) {
+    if (input.beds.length <= 1) return;
+    input = { ...input, beds: input.beds.filter((b) => b.id !== id) };
+  }
+
+  async function copyShareUrl() {
+    const token = encodeShareState({ v: 1, input: effectiveInput });
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", token);
+    await navigator.clipboard.writeText(url.toString());
+    window.history.replaceState({}, "", url.toString());
+    shareCopied = true;
+    setTimeout(() => (shareCopied = false), 2200);
+  }
+
+  async function handleExportPdf() {
+    await downloadLandscapePdf({
+      result,
+      paperFormat: regionStore.config.paperFormat,
+      currencySymbol,
+    });
+  }
+
+  async function handleAddToProject() {
+    const { totalCount } = await addItemsToActiveProject(
+      market,
+      "landscape",
+      result.materials.map((item) => ({
+        name: item.name,
+        category: item.category,
+        purchaseCount: item.purchaseCount,
+        purchaseUnitLabel: item.purchaseUnitLabel,
+        packSizeLabel: item.packSizeLabel,
+        exactLabel: item.exactQtyLabel,
+        unitPrice: customPrices[item.id] ?? item.defaultUnitPrice,
+      })),
+    );
+    regionStore.setBomCount(totalCount);
+    addedMessage = `Added ${result.materials.length} items`;
+    setTimeout(() => (addedMessage = null), 2400);
+  }
+
+  onMount(() => {
+    const params = new URLSearchParams(window.location.search);
+    const regionParam = params.get("region") as MarketStandard | null;
+    if (!regionStore.initialized || regionParam) {
+      regionStore.initFromEnvironment(regionParam);
+    }
+    const shareParam = params.get("s");
+    if (shareParam) {
+      const decoded = decodeShareState<{ v: 1; input: LandscapeCalculatorInput }>(shareParam);
+      if (decoded?.v === 1 && decoded.input) {
+        hydratedFromShare = true;
+        regionStore.applyRegionPreset(decoded.input.marketStandard, false);
+        regionStore.setUnitSystem(decoded.input.unitSystem, false);
+        input = decoded.input;
+        lastMarketSynced = decoded.input.marketStandard;
+      }
+    }
+    if (!hydratedFromShare) {
+      lastMarketSynced = regionStore.marketStandard;
+      input = createDefaultLandscapeInput(regionStore.marketStandard, regionStore.unitSystem);
+    }
+  });
+
+  $effect(() => {
+    const currentMarket = regionStore.marketStandard;
+    if (lastMarketSynced !== null && currentMarket !== lastMarketSynced) {
+      lastMarketSynced = currentMarket;
+      input = createDefaultLandscapeInput(currentMarket, regionStore.unitSystem);
+      customPrices = {};
+    }
+  });
+</script>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+  <!-- LEFT WORKBENCH -->
+  <section class="surface-card space-y-5 p-4 sm:p-5 lg:col-span-5" aria-label="Landscape inputs">
+    <div class="border-b border-[var(--border-structural)] pb-3">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">Material &amp; Garden Zones</h2>
+      <p class="text-xs text-[var(--text-secondary)]">
+        Combine multiple rectangular beds and circular tree rings into one cubic yard/m³ or bag order.
+      </p>
+    </div>
+
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Quick Presets</span>
+      <div class="flex flex-wrap gap-1.5">
+        {#each presets as p (p.id)}
+          <button
+            type="button"
+            onclick={() => applyPreset(p.id)}
+            class="rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            {p.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        Bulk Material
+        <select bind:value={input.materialId} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+          {#each Object.values(LANDSCAPE_MATERIALS) as mat (mat.id)}
+            <option value={mat.id as LandscapeMaterialId}>{mat.label}</option>
+          {/each}
+        </select>
+      </label>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-xs font-medium text-[var(--text-secondary)]">Order Mode</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          {#each [
+            { id: "bags", label: "Bags" },
+            { id: "bulk", label: market === "us" ? "Bulk (yd³)" : "Bulk (m³)" },
+          ] as opt (opt.id)}
+            <button
+              type="button"
+              onclick={() => (input.supplyMode = opt.id as LandscapeSupplyMode)}
+              class="rounded-lg border px-2 py-2 text-xs font-medium {input.supplyMode === opt.id
+                ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] font-semibold text-[var(--accent-blueprint)]'
+                : 'border-[var(--border-structural)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'}"
+            >
+              {opt.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Zone Beds -->
+    <div class="space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-[var(--text-secondary)]">
+          Areas / Beds ({input.beds.length})
+        </span>
+        <div class="flex gap-1.5">
+          <button
+            type="button"
+            onclick={() => addBed("rectangle")}
+            class="inline-flex items-center gap-1 rounded border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]"
+          >
+            <Plus class="h-3 w-3" /> Rect Bed
+          </button>
+          <button
+            type="button"
+            onclick={() => addBed("circle")}
+            class="inline-flex items-center gap-1 rounded border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]"
+          >
+            <Plus class="h-3 w-3" /> Tree Ring
+          </button>
+        </div>
+      </div>
+
+      {#each input.beds as bed (bed.id)}
+        <div class="space-y-2 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/40 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <input
+              type="text"
+              bind:value={bed.label}
+              aria-label="Zone name"
+              class="field-input flex-1 px-2.5 py-1 text-xs font-semibold"
+            />
+            <button
+              type="button"
+              onclick={() => removeBed(bed.id)}
+              disabled={input.beds.length <= 1}
+              aria-label="Delete zone"
+              class="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--status-waste)] disabled:opacity-30"
+            >
+              <Trash2 class="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {#if bed.shape === "rectangle"}
+              <SmartDimensionInput
+                label="Length"
+                bind:valueMm={bed.lengthMm}
+                {unitSystem}
+                defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+                minMm={200}
+                maxMm={100000}
+                compact
+              />
+              <SmartDimensionInput
+                label="Width"
+                bind:valueMm={bed.widthMm}
+                {unitSystem}
+                defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+                minMm={200}
+                maxMm={100000}
+                compact
+              />
+            {:else}
+              <div class="col-span-2">
+                <SmartDimensionInput
+                  label="Circle Diameter"
+                  bind:valueMm={bed.diameterMm}
+                  {unitSystem}
+                  defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+                  minMm={200}
+                  maxMm={30000}
+                  compact
+                />
+              </div>
+            {/if}
+            <SmartDimensionInput
+              label="Depth"
+              bind:valueMm={bed.depthMm}
+              {unitSystem}
+              defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+              style="inches-only"
+              metricUnit="mm"
+              minMm={10}
+              maxMm={1000}
+              compact
+            />
+          </div>
+        </div>
+      {/each}
+    </div>
+
+    <label class="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+      <input type="checkbox" bind:checked={input.includeFabric} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
+      Include Landscape Weed Fabric Rolls
+    </label>
+  </section>
+
+  <!-- RIGHT STUDIO -->
+  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Landscape takeoff results">
+    {#if result.warnings.length > 0}
+      <div class="flex items-start gap-2 rounded-xl border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] p-3 text-xs text-[var(--text-primary)]">
+        <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
+        <div>
+          {#each result.warnings as w}
+            <p>{w}</p>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="grid grid-cols-3 gap-2">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          {@const sData = result.scenarios[sc.id]}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg border p-2.5 text-left {input.scenario === sc.id
+              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]'
+              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50'}"
+          >
+            <div class="text-[11px] font-medium text-[var(--text-secondary)]">{sc.shortLabel}</div>
+            <div class="font-mono-num mt-0.5 text-base font-bold text-[var(--text-primary)]">
+              {sData.orderDisplay}
+            </div>
+          </button>
+        {/each}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            {result.materialSpec.label} ({result.activeScenario.label})
+          </div>
+          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
+            {result.activeScenario.orderDisplay}
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Area: {formatArea(result.totalAreaM2, unitSystem)} · Weight: {formatWeight(result.activeScenario.weightKg, market)} · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button
+            type="button"
+            onclick={handleExportPdf}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+          >
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onclick={copyShareUrl}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+          >
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button
+              type="button"
+              onclick={() => (embedModalOpen = true)}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+            >
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone Visual Overview -->
+    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
+      <h3 class="text-sm font-semibold text-[var(--text-primary)]">Zone Breakdown Map</h3>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {#each result.input.beds as bed (bed.id)}
+          {@const areaM2 = bed.shape === "circle" ? (Math.PI * (bed.diameterMm / 2) ** 2) / 1e6 : (bed.lengthMm * bed.widthMm) / 1e6}
+          <div class="flex items-center gap-3 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-3">
+            <svg viewBox="0 0 60 60" class="h-12 w-12 shrink-0">
+              {#if bed.shape === "circle"}
+                <circle cx="30" cy="30" r="24" class="fill-[#dcfce7] stroke-[#166534] dark:fill-[#163b28] dark:stroke-[#4ade80]" stroke-width="2" />
+              {:else}
+                <rect x="6" y="12" width="48" height="36" rx="3" class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]" stroke-width="2" />
+              {/if}
+            </svg>
+            <div class="min-w-0 text-xs">
+              <div class="truncate font-semibold text-[var(--text-primary)]">{bed.label}</div>
+              <div class="font-mono-num text-[var(--text-secondary)]">
+                {formatArea(areaM2, unitSystem)} · Depth {formatMm(bed.depthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+              </div>
+            </div>
+          </div>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Shopping List -->
+    <div class="surface-card space-y-3 p-4 sm:p-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">Order &amp; Supply List</h3>
+        <span class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+          Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
+        </span>
+      </div>
+
+      <div class="divide-y divide-[var(--border-structural)]">
+        {#each result.materials as item (item.id)}
+          {@const unitPrice = customPrices[item.id] ?? item.defaultUnitPrice}
+          {@const links = getRetailerLinks(market, item.affiliateQuery)}
+          <div class="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="font-mono-num rounded bg-[var(--accent-blueprint-soft)] px-2 py-0.5 text-xs font-bold text-[var(--accent-blueprint)]">
+                  {item.purchaseCount} {item.purchaseUnitLabel}
+                </span>
+                <span class="text-sm font-semibold text-[var(--text-primary)]">{item.name}</span>
+              </div>
+              <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {item.subtitle} · Exact: <span class="font-mono-num">{item.exactQtyLabel}</span>
+              </p>
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                {#each links as link (link.name)}
+                  <a href={link.url} target="_blank" rel="noopener sponsored" class="inline-flex items-center gap-0.5 text-[var(--accent-blueprint)] hover:underline">
+                    {link.name}
+                    <ExternalLink class="h-2.5 w-2.5" />
+                  </a>
+                {/each}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <label class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                <span>{currencySymbol}</span>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  aria-label={`Unit price for ${item.name}`}
+                  value={unitPrice}
+                  oninput={(e) => {
+                    const val = Number((e.currentTarget as HTMLInputElement).value);
+                    customPrices = { ...customPrices, [item.id]: Number.isFinite(val) ? val : 0 };
+                  }}
+                  class="field-input font-mono-num w-16 px-2 py-1 text-right text-xs"
+                />
+              </label>
+              <span class="font-mono-num w-16 text-right text-xs font-semibold text-[var(--text-primary)]">
+                {currencySymbol}{(item.purchaseCount * unitPrice).toFixed(0)}
+              </span>
+            </div>
+          </div>
+        {/each}
+      </div>
+
+      <div class="border-t border-[var(--border-structural)] pt-3">
+        <button
+          type="button"
+          onclick={() => (showMathProof = !showMathProof)}
+          class="flex w-full items-center justify-between text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <span>How we calculated this (Math Proof)</span>
+          <ChevronDown class="h-4 w-4 transition-transform {showMathProof ? 'rotate-180' : ''}" />
+        </button>
+        {#if showMathProof}
+          <div class="mt-2.5 space-y-2 rounded-lg bg-[var(--bg-subtle)] p-3 text-xs">
+            {#each result.mathProof as step (step.step)}
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="font-medium text-[var(--text-primary)]">{step.step}</span>
+                <span class="font-mono-num text-[var(--text-secondary)]">
+                  {step.formula} = <strong class="text-[var(--text-primary)]">{step.result}</strong>
+                </span>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+  </section>
+</div>
+
+<EmbedModal
+  bind:open={embedModalOpen}
+  embedPath="/embed/mulch-gravel-calculator"
+  title="Mulch, Gravel & Soil Calculator"
+  marketStandard={market}
+  theme={regionStore.theme}
+/>

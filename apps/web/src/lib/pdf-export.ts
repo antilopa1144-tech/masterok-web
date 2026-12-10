@@ -2,13 +2,18 @@ import {
   formatArea,
   formatMm,
   formatVolume,
+  formatWeight,
   SITE_CONFIG,
   type ConcreteCalculatorResult,
   type DeckCalculatorResult,
   type DrywallCalculatorResult,
+  type LandscapeCalculatorResult,
   type LinearCutLayoutResult,
   type MaterialLineItem,
   type PaperFormat,
+  type RoofingCalculatorResult,
+  type Room3DResult,
+  type StairCalculatorResult,
   type TileCalculatorResult,
   type UnitSystem,
 } from "@kerfkit/core";
@@ -603,4 +608,212 @@ export async function downloadTilePdf(options: {
   );
   const bytes = await doc.save();
   triggerPdfDownload(bytes, "kerfkit-tile-layout.pdf");
+}
+
+export async function downloadStairsPdf(options: {
+  result: StairCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - Stair Stringer Blueprint & Cut Sheet`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Risers: ${result.riserCount} @ ${formatMm(result.actualRiserMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} | Treads: ${result.treadCount} @ ${formatMm(result.input.treadRunMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} | Throat: ${formatMm(result.throatDepthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`,
+    ),
+    { x: margin, y, size: 9.5, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 28;
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-stair-stringer.pdf");
+}
+
+export async function downloadRoofingPdf(options: {
+  result: RoofingCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - Roofing Pitch & Materials Takeoff`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Area: ${formatArea(result.roofAreaM2, unitSystem)} (${result.roofSquares} sq) | Pitch: ${result.input.pitchRisePer12}:12 (${result.pitchAngleDeg} deg) | Order: ${formatArea(result.activeScenario.areaM2, unitSystem)}`,
+    ),
+    { x: margin, y, size: 9.5, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 28;
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-roofing-takeoff.pdf");
+}
+
+export async function downloadLandscapePdf(options: {
+  result: LandscapeCalculatorResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - ${result.materialSpec.label} Takeoff`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Footprint: ${formatArea(result.totalAreaM2, unitSystem)} | Order: ${result.activeScenario.orderDisplay} (${formatWeight(result.activeScenario.weightKg, result.input.marketStandard)})`,
+    ),
+    { x: margin, y, size: 9.5, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 28;
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-landscape-takeoff.pdf");
+}
+
+export async function downloadRoom3dPdf(options: {
+  result: Room3DResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, paperFormat, currencySymbol } = options;
+  const { unitSystem } = result.input;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const pageSize = getPageDimensions(paperFormat);
+  const [pageW, pageH] = pageSize;
+  const page = doc.addPage([pageW, pageH]);
+  const margin = 40;
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - 3D Room & Finish Schedule`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Room: ${formatMm(result.input.roomLengthMm, unitSystem)} x ${formatMm(result.input.roomWidthMm, unitSystem)} x ${formatMm(result.input.ceilingHeightMm, unitSystem)} | Floor: ${formatArea(result.floorAreaM2, unitSystem)} | Net Walls: ${formatArea(result.netWallAreaM2, unitSystem)}`,
+    ),
+    { x: margin, y, size: 9.5, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 28;
+
+  await appendMaterialChecklistToPdf(
+    doc,
+    page,
+    y,
+    pageSize,
+    margin,
+    result.materials,
+    currencySymbol,
+    font,
+    fontBold,
+    mono,
+    rgb,
+  );
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "kerfkit-room-3d-schedule.pdf");
 }

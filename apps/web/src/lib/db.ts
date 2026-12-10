@@ -9,7 +9,16 @@ export interface StoredProject {
   updatedAt: number;
 }
 
-export type BomSourceTool = "linear-cut" | "drywall" | "concrete" | "deck" | "tile";
+export type BomSourceTool =
+  | "linear-cut"
+  | "drywall"
+  | "concrete"
+  | "deck"
+  | "tile"
+  | "stairs"
+  | "roofing"
+  | "landscape"
+  | "room-3d";
 
 export interface StoredBomItem {
   id: string;

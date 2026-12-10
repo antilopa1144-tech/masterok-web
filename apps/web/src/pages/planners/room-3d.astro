@@ -1,0 +1,37 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Room3DPlanner from "../../components/studio/Room3DPlanner.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/planners/room-3d`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "3D Room & Bathroom Material Planner",
+  applicationCategory: "DesignApplication",
+  operatingSystem: "Any",
+  url: pageUrl,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`3D Room & Bathroom Material Planner (Three.js + Takeoff) — ${SITE_CONFIG.name}`}
+  description='Design a room or bathroom in interactive 3D, add doors and windows, switch floor and wall finishes, and export a complete Bill of Materials in seconds.'
+  canonicalPath="/planners/room-3d"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        3D Room &amp; Bathroom Planner
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Inspect your room in 3D, cut doors and windows into any wall, switch between tile, LVP, hardwood, paint, and acoustic slats, and generate an instant store-ready takeoff.
+      </p>
+    </header>
+
+    <Room3DPlanner client:load />
+  </div>
+</BaseLayout>

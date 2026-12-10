@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import RoofingStudio from "../../components/studio/RoofingStudio.svelte";
+---
+
+<EmbedLayout title="Roofing Pitch & Squares Calculator" sourcePath="/calculators/roofing-calculator">
+  <RoofingStudio embed={true} client:load />
+</EmbedLayout>

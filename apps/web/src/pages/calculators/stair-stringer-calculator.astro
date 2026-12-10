@@ -1,0 +1,100 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import StairStudio from "../../components/studio/StairStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/stair-stringer-calculator`;
+
+const faqs = [
+  {
+    q: "What are the US IRC stair rise and run limits?",
+    a: "Under IRC R311.7, residential stairs must have a maximum riser height of 7-3/4\" (196 mm), a minimum tread depth of 10\" (254 mm), and consistent step geometry within 3/8\" variation.",
+  },
+  {
+    q: "Why do I cut the bottom riser shorter by the tread thickness?",
+    a: "Because adding a 1\" or 1-1/2\" tread board on top of every step raises all steps except the bottom ground contact. Trimming the bottom riser by exact tread thickness keeps every step identical from ground to landing.",
+  },
+  {
+    q: "What is minimum stair stringer throat depth?",
+    a: "After notching a 2×12 (11-1/4\" actual width), at least 3-1/2\" (89 mm) of solid uncut wood (the throat) should remain along the bottom edge for structural strength.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Stair Stringer Blueprint Studio",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Stair Stringer Calculator & 2D Blueprint (US IRC / UK / EU) — ${SITE_CONFIG.name}`}
+  description='Calculate stair risers, treads, stringer length, bottom-riser tread deduction, and US IRC / UK Part K / DIN 18065 building code compliance with a live 2D stringer diagram.'
+  canonicalPath="/calculators/stair-stringer-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Stair Stringer Blueprint Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Calculate exact riser heights, framing square markings, bottom-riser drop cuts, throat depth, and building code compliance for deck and interior stairs.
+      </p>
+    </header>
+
+    <StairStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-7 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">
+          Stair Building Code Comparison (US IRC vs. UK Part K vs. EU DIN)
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 pr-4 font-semibold">Standard</th>
+                <th class="py-2 pr-4 font-semibold">Max Riser</th>
+                <th class="py-2 pr-4 font-semibold">Min Tread</th>
+                <th class="py-2 font-semibold">Max Pitch</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+              <tr><td class="py-2 pr-4">US IRC R311.7</td><td class="py-2 pr-4">7-3/4" (197 mm)</td><td class="py-2 pr-4">10" (254 mm)</td><td class="py-2">~42°</td></tr>
+              <tr><td class="py-2 pr-4">UK Part K (Private)</td><td class="py-2 pr-4">220 mm</td><td class="py-2 pr-4">220 mm</td><td class="py-2">42°</td></tr>
+              <tr><td class="py-2 pr-4">EU DIN 18065</td><td class="py-2 pr-4">200 mm</td><td class="py-2 pr-4">260 mm</td><td class="py-2">40°</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-5">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-4 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

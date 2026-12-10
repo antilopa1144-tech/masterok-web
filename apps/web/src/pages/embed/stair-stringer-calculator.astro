@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import StairStudio from "../../components/studio/StairStudio.svelte";
+---
+
+<EmbedLayout title="Stair Stringer Blueprint Studio" sourcePath="/calculators/stair-stringer-calculator">
+  <StairStudio embed={true} client:load />
+</EmbedLayout>

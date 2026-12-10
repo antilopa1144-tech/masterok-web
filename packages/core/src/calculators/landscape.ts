@@ -1,0 +1,453 @@
+import { REGION_PRESETS, type MarketStandard, type UnitSystem } from "../types/region";
+import { SCENARIOS, type ScenarioId } from "../engine/scenarios";
+import type { MaterialLineItem, MathProofStep } from "./drywall";
+import {
+  CUBIC_FT_PER_M3,
+  CUBIC_YD_PER_M3,
+  formatArea,
+  formatVolume,
+  formatWeight,
+  MM_PER_FOOT,
+  MM_PER_INCH,
+} from "../units/dimension";
+
+export type LandscapeMaterialId =
+  | "mulch"
+  | "gravel"
+  | "topsoil"
+  | "river-rock"
+  | "sand"
+  | "compost";
+
+export type LandscapeSupplyMode = "bulk" | "bags";
+
+export interface LandscapeBedInput {
+  id: string;
+  label: string;
+  shape: "rectangle" | "circle";
+  lengthMm: number;
+  widthMm: number;
+  diameterMm: number;
+  depthMm: number;
+}
+
+export interface LandscapeMaterialSpec {
+  id: LandscapeMaterialId;
+  label: string;
+  densityKgPerM3: number;
+  usBagVolumeM3: number;
+  usBagLabel: string;
+  usBagPrice: number;
+  usBulkPricePerYd3: number;
+  euBagVolumeM3: number;
+  euBagLabel: string;
+  euBagPrice: number;
+  euBulkPricePerM3: number;
+}
+
+export const LANDSCAPE_MATERIALS: Record<LandscapeMaterialId, LandscapeMaterialSpec> = {
+  mulch: {
+    id: "mulch",
+    label: "Hardwood / Bark Mulch",
+    densityKgPerM3: 360,
+    usBagVolumeM3: 0.05663, // 2 cu ft
+    usBagLabel: "2 cu ft Bag",
+    usBagPrice: 4.5,
+    usBulkPricePerYd3: 42,
+    euBagVolumeM3: 0.05, // 50 L
+    euBagLabel: "50 L Bark Bag",
+    euBagPrice: 7.5,
+    euBulkPricePerM3: 48,
+  },
+  gravel: {
+    id: "gravel",
+    label: "Crushed Gravel / Road Base",
+    densityKgPerM3: 1600,
+    usBagVolumeM3: 0.01416, // 0.5 cu ft
+    usBagLabel: "0.5 cu ft (50 lb) Bag",
+    usBagPrice: 5.5,
+    usBulkPricePerYd3: 54,
+    euBagVolumeM3: 0.0156, // 25 kg
+    euBagLabel: "25 kg Gravel Bag",
+    euBagPrice: 5.8,
+    euBulkPricePerM3: 46,
+  },
+  topsoil: {
+    id: "topsoil",
+    label: "Screened Topsoil / Lawn Soil",
+    densityKgPerM3: 1250,
+    usBagVolumeM3: 0.02124, // 0.75 cu ft
+    usBagLabel: "0.75 cu ft Topsoil Bag",
+    usBagPrice: 3.5,
+    usBulkPricePerYd3: 38,
+    euBagVolumeM3: 0.04, // 40 L
+    euBagLabel: "40 L Topsoil Bag",
+    euBagPrice: 5.5,
+    euBulkPricePerM3: 42,
+  },
+  "river-rock": {
+    id: "river-rock",
+    label: "Decorative River Rock",
+    densityKgPerM3: 1550,
+    usBagVolumeM3: 0.01416,
+    usBagLabel: "0.5 cu ft Pebble Bag",
+    usBagPrice: 6.5,
+    usBulkPricePerYd3: 85,
+    euBagVolumeM3: 0.016,
+    euBagLabel: "25 kg Pebble Bag",
+    euBagPrice: 7.0,
+    euBulkPricePerM3: 75,
+  },
+  sand: {
+    id: "sand",
+    label: "Paver / Bedding Sand",
+    densityKgPerM3: 1500,
+    usBagVolumeM3: 0.01416,
+    usBagLabel: "0.5 cu ft (50 lb) Sand Bag",
+    usBagPrice: 5.2,
+    usBulkPricePerYd3: 44,
+    euBagVolumeM3: 0.0166,
+    euBagLabel: "25 kg Sharp Sand Bag",
+    euBagPrice: 5.0,
+    euBulkPricePerM3: 40,
+  },
+  compost: {
+    id: "compost",
+    label: "Garden Compost Blend",
+    densityKgPerM3: 600,
+    usBagVolumeM3: 0.02832, // 1 cu ft
+    usBagLabel: "1 cu ft Compost Bag",
+    usBagPrice: 5.0,
+    usBulkPricePerYd3: 46,
+    euBagVolumeM3: 0.05,
+    euBagLabel: "50 L Compost Bag",
+    euBagPrice: 6.5,
+    euBulkPricePerM3: 45,
+  },
+};
+
+export interface LandscapeCalculatorInput {
+  marketStandard: MarketStandard;
+  unitSystem: UnitSystem;
+  materialId: LandscapeMaterialId;
+  supplyMode: LandscapeSupplyMode;
+  beds: LandscapeBedInput[];
+  scenario: ScenarioId;
+  includeFabric: boolean;
+}
+
+export interface LandscapeScenarioSummary {
+  id: ScenarioId;
+  label: string;
+  wastePercent: number;
+  volumeM3: number;
+  weightKg: number;
+  bagsCount: number;
+  orderDisplay: string;
+}
+
+export interface LandscapeCalculatorResult {
+  input: LandscapeCalculatorInput;
+  materialSpec: LandscapeMaterialSpec;
+  totalAreaM2: number;
+  exactVolumeM3: number;
+  exactWeightKg: number;
+  scenarios: Record<ScenarioId, LandscapeScenarioSummary>;
+  activeScenario: LandscapeScenarioSummary;
+  materials: MaterialLineItem[];
+  mathProof: MathProofStep[];
+  warnings: string[];
+}
+
+export interface LandscapePreset {
+  id: string;
+  label: string;
+  materialId: LandscapeMaterialId;
+  supplyMode: LandscapeSupplyMode;
+  beds: LandscapeBedInput[];
+}
+
+export const LANDSCAPE_PRESETS: Record<MarketStandard, LandscapePreset[]> = {
+  us: [
+    {
+      id: "us-mulch-beds",
+      label: 'Front Garden Mulch (3" deep)',
+      materialId: "mulch",
+      supplyMode: "bags",
+      beds: [
+        {
+          id: "bed-1",
+          label: "Front Porch Bed",
+          shape: "rectangle",
+          lengthMm: 22 * MM_PER_FOOT,
+          widthMm: 4 * MM_PER_FOOT,
+          diameterMm: 6 * MM_PER_FOOT,
+          depthMm: 3 * MM_PER_INCH,
+        },
+        {
+          id: "bed-2",
+          label: "Oak Tree Ring",
+          shape: "circle",
+          lengthMm: 6 * MM_PER_FOOT,
+          widthMm: 6 * MM_PER_FOOT,
+          diameterMm: 6 * MM_PER_FOOT,
+          depthMm: 3 * MM_PER_INCH,
+        },
+      ],
+    },
+    {
+      id: "us-gravel-pad",
+      label: '12×20 Gravel Pad (4" deep)',
+      materialId: "gravel",
+      supplyMode: "bulk",
+      beds: [
+        {
+          id: "bed-1",
+          label: "Shed / RV Gravel Pad",
+          shape: "rectangle",
+          lengthMm: 20 * MM_PER_FOOT,
+          widthMm: 12 * MM_PER_FOOT,
+          diameterMm: 6 * MM_PER_FOOT,
+          depthMm: 4 * MM_PER_INCH,
+        },
+      ],
+    },
+  ],
+  uk: [
+    {
+      id: "uk-bark-border",
+      label: "Garden Bark Borders (75 mm)",
+      materialId: "mulch",
+      supplyMode: "bags",
+      beds: [
+        {
+          id: "bed-1",
+          label: "Main Lawn Border",
+          shape: "rectangle",
+          lengthMm: 8000,
+          widthMm: 1200,
+          diameterMm: 1800,
+          depthMm: 75,
+        },
+      ],
+    },
+    {
+      id: "uk-gravel-drive",
+      label: "5×3 m Gravel Drive (50 mm)",
+      materialId: "gravel",
+      supplyMode: "bulk",
+      beds: [
+        {
+          id: "bed-1",
+          label: "Driveway Area",
+          shape: "rectangle",
+          lengthMm: 5000,
+          widthMm: 3000,
+          diameterMm: 1800,
+          depthMm: 50,
+        },
+      ],
+    },
+  ],
+  eu: [
+    {
+      id: "eu-mulch-beds",
+      label: "6×1.5 m Garden Mulch (80 mm)",
+      materialId: "mulch",
+      supplyMode: "bags",
+      beds: [
+        {
+          id: "bed-1",
+          label: "Shrub Border",
+          shape: "rectangle",
+          lengthMm: 6000,
+          widthMm: 1500,
+          diameterMm: 1800,
+          depthMm: 80,
+        },
+      ],
+    },
+    {
+      id: "eu-gravel-path",
+      label: "10×1.2 m Gravel Path (60 mm)",
+      materialId: "gravel",
+      supplyMode: "bulk",
+      beds: [
+        {
+          id: "bed-1",
+          label: "Garden Path",
+          shape: "rectangle",
+          lengthMm: 10000,
+          widthMm: 1200,
+          diameterMm: 1800,
+          depthMm: 60,
+        },
+      ],
+    },
+  ],
+};
+
+function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
+  return Math.max(min, Math.min(max, v));
+}
+
+function round(v: number, digits = 2): number {
+  const f = 10 ** digits;
+  return Math.round((v + Number.EPSILON) * f) / f;
+}
+
+export function createDefaultLandscapeInput(
+  marketStandard: MarketStandard,
+  unitSystem: UnitSystem = REGION_PRESETS[marketStandard].unitSystem,
+): LandscapeCalculatorInput {
+  const preset = LANDSCAPE_PRESETS[marketStandard][0]!;
+  return {
+    marketStandard,
+    unitSystem,
+    materialId: preset.materialId,
+    supplyMode: preset.supplyMode,
+    beds: preset.beds.map((b) => ({ ...b })),
+    scenario: "recommended",
+    includeFabric: true,
+  };
+}
+
+export function computeLandscape(raw: LandscapeCalculatorInput): LandscapeCalculatorResult {
+  const spec = LANDSCAPE_MATERIALS[raw.materialId] ?? LANDSCAPE_MATERIALS.mulch;
+  const beds = raw.beds.slice(0, 20).map((b) => ({
+    ...b,
+    lengthMm: clamp(b.lengthMm, 200, 100_000),
+    widthMm: clamp(b.widthMm, 200, 100_000),
+    diameterMm: clamp(b.diameterMm, 200, 30_000),
+    depthMm: clamp(b.depthMm, 10, 1_000),
+  }));
+
+  let totalAreaM2 = 0;
+  let exactVolumeM3 = 0;
+
+  for (const bed of beds) {
+    const areaM2 =
+      bed.shape === "circle"
+        ? (Math.PI * (bed.diameterMm / 2) ** 2) / 1_000_000
+        : (bed.lengthMm * bed.widthMm) / 1_000_000;
+    totalAreaM2 += areaM2;
+    exactVolumeM3 += areaM2 * (bed.depthMm / 1000);
+  }
+
+  const exactWeightKg = exactVolumeM3 * spec.densityKgPerM3;
+  const isUs = raw.marketStandard === "us";
+  const bagVolM3 = isUs ? spec.usBagVolumeM3 : spec.euBagVolumeM3;
+
+  const scenarios = (["tight", "recommended", "safe"] as const).reduce(
+    (acc, id) => {
+      const wastePercent = SCENARIOS[id].wastePercent;
+      const volM3 = exactVolumeM3 * (1 + wastePercent / 100);
+      const weightKg = volM3 * spec.densityKgPerM3;
+      const bagsCount = Math.max(1, Math.ceil(volM3 / bagVolM3));
+      acc[id] = {
+        id,
+        label: SCENARIOS[id].label,
+        wastePercent,
+        volumeM3: round(volM3, 3),
+        weightKg: Math.round(weightKg),
+        bagsCount,
+        orderDisplay:
+          raw.supplyMode === "bags"
+            ? `${bagsCount} bags`
+            : formatVolume(volM3, raw.unitSystem),
+      };
+      return acc;
+    },
+    {} as Record<ScenarioId, LandscapeScenarioSummary>,
+  );
+
+  const activeScenario = scenarios[raw.scenario];
+  const materials: MaterialLineItem[] = [];
+
+  if (raw.supplyMode === "bags") {
+    materials.push({
+      id: "landscape-bags",
+      category: "sheets",
+      name: `${spec.label} — ${isUs ? spec.usBagLabel : spec.euBagLabel}`,
+      subtitle: `${formatVolume(activeScenario.volumeM3, raw.unitSystem)} · Total weight: ${formatWeight(activeScenario.weightKg, raw.marketStandard)}`,
+      exactQtyLabel: formatVolume(exactVolumeM3, raw.unitSystem),
+      purchaseCount: activeScenario.bagsCount,
+      purchaseUnitLabel: activeScenario.bagsCount === 1 ? "bag" : "bags",
+      packSizeLabel: isUs ? spec.usBagLabel : spec.euBagLabel,
+      defaultUnitPrice: isUs ? spec.usBagPrice : spec.euBagPrice,
+      affiliateQuery: `${spec.label} bags`,
+    });
+  } else {
+    const bulkUnits = isUs
+      ? Math.max(0.5, Math.ceil(activeScenario.volumeM3 * CUBIC_YD_PER_M3 * 2) / 2)
+      : Math.max(0.5, Math.ceil(activeScenario.volumeM3 * 2) / 2);
+    materials.push({
+      id: "landscape-bulk",
+      category: "sheets",
+      name: `Bulk ${spec.label}`,
+      subtitle: `Estimated weight: ${formatWeight(activeScenario.weightKg, raw.marketStandard)} (${activeScenario.bagsCount} bag equiv.)`,
+      exactQtyLabel: formatVolume(exactVolumeM3, raw.unitSystem),
+      purchaseCount: bulkUnits,
+      purchaseUnitLabel: isUs ? "yd³" : "m³",
+      packSizeLabel: isUs ? "0.5 yd³ increment" : "0.5 m³ increment",
+      defaultUnitPrice: isUs ? spec.usBulkPricePerYd3 : spec.euBulkPricePerM3,
+      affiliateQuery: `bulk ${spec.label} delivery`,
+    });
+  }
+
+  if (raw.includeFabric) {
+    const rollM2 = isUs ? 13.94 : 15; // 3'x50' = 150 sq ft (~13.94 m²) or 1x15m EU roll
+    const rolls = Math.max(1, Math.ceil((totalAreaM2 * 1.1) / rollM2));
+    materials.push({
+      id: "landscape-fabric",
+      category: "finishing",
+      name: isUs ? "Heavy-Duty Landscape Weed Fabric (3' × 50')" : "Geotextile Weed Membrane (1 × 15 m)",
+      subtitle: "Covers all zones with 10% seam overlap",
+      exactQtyLabel: formatArea(totalAreaM2, raw.unitSystem),
+      purchaseCount: rolls,
+      purchaseUnitLabel: rolls === 1 ? "roll" : "rolls",
+      packSizeLabel: formatArea(rollM2, raw.unitSystem),
+      defaultUnitPrice: isUs ? 26 : 24,
+      affiliateQuery: "landscape weed barrier fabric",
+    });
+  }
+
+  const mathProof: MathProofStep[] = [
+    {
+      step: "1. Total zone footprint",
+      formula: `${beds.length} zone${beds.length > 1 ? "s" : ""}`,
+      result: formatArea(totalAreaM2, raw.unitSystem),
+    },
+    {
+      step: "2. Multiply area by bed depth",
+      formula: `${formatArea(totalAreaM2, raw.unitSystem)} × depth (${(exactVolumeM3 * CUBIC_FT_PER_M3).toFixed(1)} cu ft / ${exactVolumeM3.toFixed(2)} m³)`,
+      result: formatVolume(exactVolumeM3, raw.unitSystem),
+    },
+    {
+      step: "3. Apply settling buffer & packaging",
+      formula: `${activeScenario.label} · ${spec.densityKgPerM3} kg/m³ density`,
+      result: `${activeScenario.orderDisplay} (${formatWeight(activeScenario.weightKg, raw.marketStandard)})`,
+    },
+  ];
+
+  const warnings: string[] = [];
+  if (raw.supplyMode === "bags" && activeScenario.bagsCount > 40) {
+    warnings.push(
+      `${activeScenario.bagsCount} bags (${formatWeight(activeScenario.weightKg, raw.marketStandard)}): bulk delivery or a pickup truck scoop is usually much cheaper.`,
+    );
+  }
+
+  return {
+    input: { ...raw, beds },
+    materialSpec: spec,
+    totalAreaM2: round(totalAreaM2, 2),
+    exactVolumeM3: round(exactVolumeM3, 3),
+    exactWeightKg: Math.round(exactWeightKg),
+    scenarios,
+    activeScenario,
+    materials,
+    mathProof,
+    warnings,
+  };
+}
