@@ -1,0 +1,50 @@
+---
+import { SITE_CONFIG, TOOL_CATALOG } from "@kerfkit/core";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={`About & Engineering Methodology — ${SITE_CONFIG.name}`}
+  description='How Rookberry calculates construction takeoffs in pure SI base units with separate US fractional (1/16"), UK, and European market presets and transparent waste modeling.'
+  canonicalPath="/about"
+>
+  <article class="mx-auto max-w-4xl space-y-6 px-4 pt-8 pb-14 sm:px-6">
+    <header class="space-y-2 border-b border-[var(--border-structural)] pb-6">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        About {SITE_CONFIG.name} &amp; Methodology
+      </h1>
+      <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+        {SITE_CONFIG.name} builds visual construction takeoff tools, 2D/3D layout planners, and shop-ready cut lists across {TOOL_CATALOG.length} specialized studios for builders, remodelers, and DIY homeowners in the United States, United Kingdom, and Europe.
+      </p>
+    </header>
+
+    <section class="surface-card space-y-3 p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">1. Pure SI Core With Independent Localization Axes</h2>
+      <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+        Instead of maintaining brittle separate formulas per country, every geometric and physical calculation in {SITE_CONFIG.name} runs strictly in SI base units (<span class="font-mono-num">mm</span>, <span class="font-mono-num">m²</span>, <span class="font-mono-num">m³</span>, <span class="font-mono-num">kg</span>, <span class="font-mono-num">L</span>). Market presets pass real-world material dimensions into the same audited math core:
+      </p>
+      <ul class="list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
+        <li><strong>United States:</strong> fractional feet/inches parsed down to <span class="font-mono-num">1/16"</span>, milled actual lumber sizes (<span class="font-mono-num">2×4 = 1-1/2" × 3-1/2"</span>), <span class="font-mono-num">4×8 ft</span> sheet goods, <span class="font-mono-num">40/60/80 lb</span> concrete bags, IRC stair bounds, and US Letter PDF export.</li>
+        <li><strong>United Kingdom:</strong> <span class="font-mono-num">1200×2400 mm</span> plasterboard, C24 timber sizing, Building Regulations Part K stairs, <span class="font-mono-num">20/25 kg</span> bags, litre coatings, and A4 PDF export.</li>
+        <li><strong>Continental Europe:</strong> <span class="font-mono-num">1250×2000 mm</span> / <span class="font-mono-num">2500×1250 mm</span> DIN sheets, <span class="font-mono-num">625/600 mm</span> grid spacing, DIN 18065 stair checks, IEC <span class="font-mono-num">mm²</span> conductors, and A4 PDF export.</li>
+      </ul>
+    </section>
+
+    <section class="surface-card space-y-3 p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">2. Packaging Rounding &amp; Three Waste Scenarios</h2>
+      <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+        Internal math stays unrounded until final store packaging, where discrete purchase units (sheets, boards, boxes, bags, rolls, buckets) always round upward (<span class="font-mono-num">Math.ceil</span>). Every studio shows three transparent planning tiers — <strong>Tight</strong>, <strong>Recommended</strong>, and <strong>Safe</strong> — alongside step-by-step math proofs.
+      </p>
+    </section>
+
+    <section class="surface-card space-y-2 p-6">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">Contact &amp; Feedback</h2>
+      <p class="text-sm text-[var(--text-secondary)]">
+        Found an edge case, regional building code nuance, or missing material preset? Write to us at{" "}
+        <a href={`mailto:${SITE_CONFIG.supportEmail}`} class="font-semibold text-[var(--accent-blueprint)] hover:underline">
+          {SITE_CONFIG.supportEmail}
+        </a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

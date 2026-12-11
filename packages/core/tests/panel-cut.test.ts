@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import { calculatePanelCutLayout, PANEL_STOCK_PRESETS } from "../src/layouts/panel-cut";
+import { MM_PER_FOOT, MM_PER_INCH } from "../src/units/dimension";
+
+describe("calculatePanelCutLayout", () => {
+  it("packs 4x8 ft plywood cabinet panels with kerf deduction", () => {
+    const ply = PANEL_STOCK_PRESETS.us[0]!;
+    const res = calculatePanelCutLayout({
+      stockWidthMm: ply.widthMm,
+      stockHeightMm: ply.heightMm,
+      kerfMm: 3.175,
+      edgeTrimMm: 0,
+      minReusableOffcutMm: 304.8,
+      allowRotation: true,
+      parts: [
+        { id: "p1", label: "Side", widthMm: 23 * MM_PER_INCH, heightMm: 34 * MM_PER_INCH, quantity: 4 },
+        { id: "p2", label: "Shelf", widthMm: 22 * MM_PER_INCH, heightMm: 30 * MM_PER_INCH, quantity: 2 },
+      ],
+    });
+
+    expect(res.totalPieces).toBe(6);
+    expect(res.totalSheets).toBe(2);
+    expect(res.unplacedParts).toHaveLength(0);
+    expect(res.wastePercent).toBeGreaterThan(0);
+    expect(res.wastePercent).toBeLessThan(60);
+  });
+
+  it("uses fewer sheets or reduces waste when 90-degree rotation is allowed", () => {
+    const locked = calculatePanelCutLayout({
+      stockWidthMm: 4 * MM_PER_FOOT,
+      stockHeightMm: 8 * MM_PER_FOOT,
+      kerfMm: 3,
+      edgeTrimMm: 0,
+      minReusableOffcutMm: 300,
+      allowRotation: false,
+      parts: [
+        { id: "p1", label: "Strip", widthMm: 2300, heightMm: 400, quantity: 3, canRotate: true },
+      ],
+    });
+
+    const rotated = calculatePanelCutLayout({
+      stockWidthMm: 4 * MM_PER_FOOT,
+      stockHeightMm: 8 * MM_PER_FOOT,
+      kerfMm: 3,
+      edgeTrimMm: 0,
+      minReusableOffcutMm: 300,
+      allowRotation: true,
+      parts: [
+        { id: "p1", label: "Strip", widthMm: 2300, heightMm: 400, quantity: 3, canRotate: true },
+      ],
+    });
+
+    expect(locked.unplacedParts.length).toBe(1);
+    expect(rotated.unplacedParts.length).toBe(0);
+    expect(rotated.totalSheets).toBe(1);
+    expect(rotated.rotatedPieces).toBe(3);
+  });
+
+  it("reports oversized parts that exceed sheet dimensions in unplacedParts", () => {
+    const res = calculatePanelCutLayout({
+      stockWidthMm: 1220,
+      stockHeightMm: 2440,
+      kerfMm: 3,
+      edgeTrimMm: 0,
+      minReusableOffcutMm: 300,
+      allowRotation: true,
+      parts: [
+        { id: "ok", label: "Shelf", widthMm: 400, heightMm: 800, quantity: 2 },
+        { id: "huge", label: "Long Top", widthMm: 400, heightMm: 2600, quantity: 1 },
+      ],
+    });
+
+    expect(res.totalPieces).toBe(2);
+    expect(res.unplacedParts).toHaveLength(1);
+    expect(res.unplacedParts[0]!.partId).toBe("huge");
+  });
+
+  it("respects edge trim margin when fitting edge-to-edge panels", () => {
+    const noTrim = calculatePanelCutLayout({
+      stockWidthMm: 1220,
+      stockHeightMm: 2440,
+      kerfMm: 3,
+      edgeTrimMm: 0,
+      minReusableOffcutMm: 300,
+      allowRotation: false,
+      parts: [{ id: "full", label: "Full Panel", widthMm: 1215, heightMm: 2435, quantity: 1 }],
+    });
+
+    const withTrim = calculatePanelCutLayout({
+      stockWidthMm: 1220,
+      stockHeightMm: 2440,
+      kerfMm: 3,
+      edgeTrimMm: 10,
+      minReusableOffcutMm: 300,
+      allowRotation: false,
+      parts: [{ id: "full", label: "Full Panel", widthMm: 1215, heightMm: 2435, quantity: 1 }],
+    });
+
+    expect(noTrim.totalPieces).toBe(1);
+    expect(withTrim.totalPieces).toBe(0);
+    expect(withTrim.unplacedParts).toHaveLength(1);
+  });
+
+  it("tags large leftover strips as reusable offcuts", () => {
+    const res = calculatePanelCutLayout({
+      stockWidthMm: 1250,
+      stockHeightMm: 2500,
+      kerfMm: 3,
+      edgeTrimMm: 0,
+      minReusableOffcutMm: 300,
+      allowRotation: false,
+      parts: [{ id: "half", label: "Cabinet Side", widthMm: 600, heightMm: 1200, quantity: 1 }],
+    });
+
+    expect(res.totalSheets).toBe(1);
+    expect(res.reusableOffcuts.length).toBeGreaterThanOrEqual(1);
+    expect(res.reusableOffcuts.every((o) => Math.min(o.widthMm, o.heightMm) >= 300)).toBe(true);
+  });
+
+  it("builds EU DIN 2500x1250 preset and 3 purchase scenarios", () => {
+    const euDin = PANEL_STOCK_PRESETS.eu[0]!;
+    const res = calculatePanelCutLayout({
+      stockWidthMm: euDin.widthMm,
+      stockHeightMm: euDin.heightMm,
+      kerfMm: euDin.kerfMm,
+      edgeTrimMm: 5,
+      minReusableOffcutMm: 300,
+      allowRotation: true,
+      parts: [
+        { id: "e1", label: "Side", widthMm: 600, heightMm: 2000, quantity: 4 },
+      ],
+    });
+
+    expect(res.totalSheets).toBe(2);
+    expect(res.scenarios).toHaveLength(3);
+    expect(res.scenarios[0]!.sheets).toBe(2);
+    expect(res.scenarios[1]!.sheets).toBe(3);
+    expect(res.scenarios[2]!.sheets).toBe(3);
+  });
+});

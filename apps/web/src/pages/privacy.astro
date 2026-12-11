@@ -1,0 +1,51 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={`Privacy Policy — ${SITE_CONFIG.name}`}
+  description="How Rookberry handles calculations, local IndexedDB project storage, cookieless analytics, and optional AI Takeoff queries."
+  canonicalPath="/privacy"
+>
+  <article class="mx-auto max-w-4xl space-y-6 px-4 pt-8 pb-14 sm:px-6">
+    <header class="space-y-2 border-b border-[var(--border-structural)] pb-6">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        Privacy Policy
+      </h1>
+      <p class="font-mono-num text-xs text-[var(--text-secondary)]">
+        Last updated: {SITE_CONFIG.lastReviewed}
+      </p>
+    </header>
+
+    <section class="surface-card space-y-3 p-6 text-sm leading-relaxed text-[var(--text-secondary)]">
+      <h2 class="text-base font-bold text-[var(--text-primary)]">1. Client-Side Calculations &amp; Local Storage</h2>
+      <p>
+        All 19 calculators, cut-list optimizers, PDF exports, and 3D room layouts run locally inside your browser. Saved Project Bills of Materials, checked cut ticks, and regional unit preferences are stored only on your device via browser <span class="font-mono-num">IndexedDB</span> (<span class="font-mono-num">rookberry_v1</span>) and <span class="font-mono-num">localStorage</span>. We do not create user accounts or upload your project measurements to a central database.
+      </p>
+
+      <h2 class="pt-2 text-base font-bold text-[var(--text-primary)]">2. Analytics &amp; Edge Region Detection</h2>
+      <p>
+        {SITE_CONFIG.name} uses privacy-first Cloudflare Web Analytics (no tracking cookies, no cross-site fingerprinting) and a lightweight Edge endpoint (<span class="font-mono-num">/api/region</span>) that inspects only your connection country code to pre-select US Imperial, UK, or EU Metric defaults before falling back to your browser settings.
+      </p>
+
+      <h2 class="pt-2 text-base font-bold text-[var(--text-primary)]">3. Optional AI Takeoff Queries</h2>
+      <p>
+        The instant parser on <span class="font-mono-num">/tools/ai-takeoff</span> runs 100% deterministically in your browser without sending text over the network. If you explicitly trigger cloud AI refinement when enabled, your submitted prompt text is forwarded through Cloudflare AI Gateway strictly to generate the structured takeoff response. Do not include personal or confidential information in AI prompts.
+      </p>
+
+      <h2 class="pt-2 text-base font-bold text-[var(--text-primary)]">4. External Retailer Links</h2>
+      <p>
+        Outbound links to building supply retailers (such as Home Depot, Lowe's, Amazon, Screwfix, B&amp;Q, Hornbach, OBI, or Leroy Merlin) are provided for price checking. Once you leave <span class="font-mono-num">{SITE_CONFIG.domain}</span>, the destination store's privacy policy applies.
+      </p>
+
+      <h2 class="pt-2 text-base font-bold text-[var(--text-primary)]">5. Contact</h2>
+      <p>
+        Privacy questions can be sent to{" "}
+        <a href={`mailto:${SITE_CONFIG.supportEmail}`} class="font-semibold text-[var(--accent-blueprint)] hover:underline">
+          {SITE_CONFIG.supportEmail}
+        </a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

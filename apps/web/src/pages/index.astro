@@ -164,7 +164,7 @@ const jsonLd = [
       </a>
     </div>
     <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
-      {guides.map((guide) => (
+      {guides.slice(0, 6).map((guide) => (
         <a
           href={`/guides/${guide.id}`}
           class="surface-card group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent-blueprint)]"

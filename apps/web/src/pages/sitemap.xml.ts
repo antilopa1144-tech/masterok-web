@@ -15,6 +15,9 @@ export const GET: APIRoute = async () => {
     "/es",
     "/pl",
     "/projects",
+    "/about",
+    "/privacy",
+    "/terms",
   ];
 
   const urls = staticRoutes

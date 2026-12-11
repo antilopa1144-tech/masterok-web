@@ -19,6 +19,7 @@ import {
   type LinearCutLayoutResult,
   type MaterialLineItem,
   type PaintCalculatorResult,
+  type PanelCutResult,
   type PaperFormat,
   type PaverPatioResult,
   type RoofingCalculatorResult,
@@ -1024,4 +1025,162 @@ export async function downloadAiTakeoffPdf(options: {
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
   });
+}
+
+export async function downloadPanelCutPdf(options: {
+  result: PanelCutResult;
+  stockLabel: string;
+  unitSystem: UnitSystem;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+  unitPrice: number;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { result, stockLabel, unitSystem, paperFormat, currencySymbol, unitPrice } = options;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const [pageW, pageH] = getPageDimensions(paperFormat);
+  const margin = 38;
+  const contentW = pageW - margin * 2;
+
+  let page = doc.addPage([pageW, pageH]);
+  let y = pageH - 42;
+
+  page.drawText(toPdfSafeText(`${SITE_CONFIG.name} - 2D Plywood & Sheet Cut Plan`), {
+    x: margin,
+    y,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(
+      `Sheet: ${stockLabel} | Kerf: ${formatMm(result.input.kerfMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} | Total Sheets: ${result.totalSheets} (${currencySymbol}${(result.totalSheets * unitPrice).toFixed(0)}) | Waste: ${result.wastePercent}%`,
+    ),
+    { x: margin, y, size: 9.5, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 24;
+
+  const stockW = result.input.stockWidthMm;
+  const stockH = result.input.stockHeightMm;
+  const maxDrawW = contentW * 0.65;
+  const maxDrawH = 220;
+
+  for (const sheet of result.sheets) {
+    const scale = Math.min(maxDrawW / stockW, maxDrawH / stockH);
+    const drawW = stockW * scale;
+    const drawH = stockH * scale;
+    const neededH = drawH + 54;
+
+    if (y - neededH < 48) {
+      page = doc.addPage([pageW, pageH]);
+      y = pageH - 42;
+    }
+
+    page.drawText(
+      toPdfSafeText(
+        `Sheet #${sheet.index} - ${sheet.placements.length} pieces | Used: ${sheet.usedAreaM2} m2 | Waste: ${sheet.wastePercent}%`,
+      ),
+      { x: margin, y, size: 10.5, font: fontBold, color: rgb(0.1, 0.14, 0.2) },
+    );
+    y -= 12;
+
+    const originY = y - drawH;
+    page.drawRectangle({
+      x: margin,
+      y: originY,
+      width: drawW,
+      height: drawH,
+      color: rgb(0.97, 0.98, 0.99),
+      borderColor: rgb(0.22, 0.27, 0.34),
+      borderWidth: 1,
+    });
+
+    for (const offcut of sheet.offcuts) {
+      if (!offcut.reusable) continue;
+      const ox = margin + offcut.xMm * scale;
+      const oy = originY + (stockH - offcut.yMm - offcut.heightMm) * scale;
+      page.drawRectangle({
+        x: ox,
+        y: oy,
+        width: offcut.widthMm * scale,
+        height: offcut.heightMm * scale,
+        color: rgb(0.89, 0.98, 0.92),
+        borderColor: rgb(0.1, 0.55, 0.3),
+        borderWidth: 0.5,
+      });
+    }
+
+    for (const piece of sheet.placements) {
+      const px = margin + piece.xMm * scale;
+      const py = originY + (stockH - piece.yMm - piece.heightMm) * scale;
+      const pw = piece.widthMm * scale;
+      const ph = piece.heightMm * scale;
+
+      page.drawRectangle({
+        x: px,
+        y: py,
+        width: pw,
+        height: ph,
+        color: rgb(0.88, 0.94, 1),
+        borderColor: rgb(0.09, 0.3, 0.61),
+        borderWidth: 0.8,
+      });
+
+      if (pw > 38 && ph > 18) {
+        const labelText = toPdfSafeText(
+          `${piece.label.slice(0, 12)}${piece.rotated ? " (R)" : ""}`,
+        );
+        page.drawText(labelText, {
+          x: px + 4,
+          y: py + ph - 11,
+          size: 7,
+          font: fontBold,
+          color: rgb(0.06, 0.12, 0.22),
+        });
+        const dimText = toPdfSafeText(
+          `${formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}x${formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`,
+        );
+        if (ph > 26) {
+          page.drawText(dimText, {
+            x: px + 4,
+            y: py + ph - 20,
+            size: 6.5,
+            font: mono,
+            color: rgb(0.22, 0.28, 0.36),
+          });
+        }
+      }
+    }
+
+    // Side checklist beside diagram
+    const listX = margin + drawW + 16;
+    let listY = y - 10;
+    page.drawText("Cut Checklist:", {
+      x: listX,
+      y: listY,
+      size: 8.5,
+      font: fontBold,
+      color: rgb(0.15, 0.2, 0.28),
+    });
+    listY -= 12;
+    for (const piece of sheet.placements.slice(0, 14)) {
+      if (listY < originY + 4) break;
+      const dim = `${formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} x ${formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`;
+      page.drawText(
+        toPdfSafeText(`[ ] ${piece.label.slice(0, 14)} (${dim})${piece.rotated ? " R" : ""}`),
+        { x: listX, y: listY, size: 7.5, font: mono, color: rgb(0.18, 0.23, 0.3) },
+      );
+      listY -= 10.5;
+    }
+
+    y = originY - 26;
+  }
+
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "rookberry-sheet-cut-plan.pdf");
 }

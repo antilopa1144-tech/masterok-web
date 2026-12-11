@@ -1,0 +1,102 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SheetCutStudio from "../../components/studio/SheetCutStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/tools/sheet-cut-optimizer`;
+
+const faqs = [
+  {
+    q: "What standard plywood and MDF sheet sizes are supported?",
+    a: "Rookberry includes US 4×8 ft (48\" × 96\"), 5×5 ft Baltic Birch, 49\"×97\" MDF, UK 2440×1220 mm & 2400×1200 mm OSB3, and EU DIN 2500×1250 mm & 2800×2070 mm furniture board presets — or type any custom sheet size.",
+  },
+  {
+    q: "How does grain direction locking work?",
+    a: "You can either disable rotation globally for directional wood grain and melamine decor, or toggle rotation per individual part so drawer fronts stay grain-aligned while hidden carcass pieces rotate 90° to save a sheet.",
+  },
+  {
+    q: "Does the 2D optimizer deduct saw kerf and factory edge trim?",
+    a: "Yes. Every guillotine rip and crosscut deducts the blade kerf width (default 1/8\" or 3 mm), and optional edge trim removes factory-chipped perimeter edges before nesting.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "2D Plywood & Sheet Cut Optimizer",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`2D Plywood & Sheet Cut Optimizer (4x8 & Metric) — ${SITE_CONFIG.name}`}
+  description="Free 2D plywood, OSB, and MDF cut list optimizer. Guillotine nesting with saw kerf, grain-direction locking, reusable offcuts, and US Letter / A4 PDF shop diagrams."
+  canonicalPath="/tools/sheet-cut-optimizer"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        2D Plywood &amp; Sheet Cut Optimizer
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Generate waste-minimizing 2D guillotine cutting maps for 4×8 ft plywood, 5×5 ft Baltic Birch, OSB, and European 2500×1250 mm panels with kerf, edge trim, and grain locking.
+      </p>
+    </header>
+
+    <SheetCutStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-7">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">
+          US, UK &amp; European Sheet Good Size Reference
+        </h2>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 pr-4 font-semibold">Market</th>
+                <th class="py-2 pr-4 font-semibold">Sheet Standard</th>
+                <th class="py-2 font-semibold">Metric Size (mm)</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+              <tr><td class="py-2 pr-4">United States</td><td class="py-2 pr-4">4×8 ft Plywood / OSB</td><td class="py-2">1219 × 2438 mm</td></tr>
+              <tr><td class="py-2 pr-4">United States</td><td class="py-2 pr-4">5×5 ft Baltic Birch</td><td class="py-2">1524 × 1524 mm</td></tr>
+              <tr><td class="py-2 pr-4">United States</td><td class="py-2 pr-4">49" × 97" Cabinet MDF</td><td class="py-2">1245 × 2464 mm</td></tr>
+              <tr><td class="py-2 pr-4">UK / EU</td><td class="py-2 pr-4">8×4 Metric Ply / MDF</td><td class="py-2">1220 × 2440 mm</td></tr>
+              <tr><td class="py-2 pr-4">Continental EU</td><td class="py-2 pr-4">DIN Multiplex / OSB</td><td class="py-2">1250 × 2500 mm</td></tr>
+              <tr><td class="py-2 pr-4">EU Furniture</td><td class="py-2 pr-4">Full Melamine Dekor</td><td class="py-2">2070 × 2800 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-5">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-4 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

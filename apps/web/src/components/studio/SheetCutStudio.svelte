@@ -1,0 +1,812 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    AlertTriangle,
+    Check,
+    Code2,
+    ExternalLink,
+    FileDown,
+    FolderPlus,
+    Plus,
+    RotateCcw,
+    RotateCw,
+    Share2,
+    Trash2,
+  } from "@lucide/svelte";
+  import {
+    calculatePanelCutLayout,
+    decodeShareState,
+    encodeShareState,
+    formatArea,
+    formatLinear,
+    formatMm,
+    PANEL_CUT_STARTERS,
+    PANEL_STOCK_PRESETS,
+    type MarketStandard,
+    type PanelCutPartInput,
+  } from "@kerfkit/core";
+  import { regionStore } from "../../lib/region.svelte";
+  import { addItemsToActiveProject, getDb } from "../../lib/db";
+  import { downloadPanelCutPdf } from "../../lib/pdf-export";
+  import { getRetailerLinks } from "../../lib/retailers";
+  import SmartDimensionInput from "./SmartDimensionInput.svelte";
+  import EmbedModal from "./EmbedModal.svelte";
+
+  interface SharePayload {
+    v: 1;
+    market: MarketStandard;
+    stockPresetId: string;
+    stockWidthMm: number;
+    stockHeightMm: number;
+    kerfMm: number;
+    edgeTrimMm: number;
+    minReusableOffcutMm: number;
+    allowRotation: boolean;
+    parts: PanelCutPartInput[];
+  }
+
+  let { embed = false }: { embed?: boolean } = $props();
+
+  let stockPresetId = $state("us-ply-4x8");
+  let stockWidthMm = $state(1219.2);
+  let stockHeightMm = $state(2438.4);
+  let kerfMm = $state(3.175);
+  let edgeTrimMm = $state(0);
+  let minReusableOffcutMm = $state(304.8);
+  let allowRotation = $state(true);
+  let customUnitPrice = $state<number | null>(null);
+  let parts = $state<PanelCutPartInput[]>(
+    PANEL_CUT_STARTERS.us[0]!.parts.map((p) => ({ ...p })),
+  );
+
+  let checkedPieceIds = $state<Set<string>>(new Set());
+  let embedModalOpen = $state(false);
+  let shareCopied = $state(false);
+  let addedMessage = $state<string | null>(null);
+  let lastMarketSynced = $state<MarketStandard | null>(null);
+  let hydratedFromShare = $state(false);
+
+  const market = $derived(regionStore.marketStandard);
+  const unitSystem = $derived(regionStore.unitSystem);
+  const currencySymbol = $derived(regionStore.config.currencySymbol);
+  const presetsForMarket = $derived(PANEL_STOCK_PRESETS[market]);
+  const startersForMarket = $derived(PANEL_CUT_STARTERS[market]);
+
+  const activeStockPreset = $derived(
+    presetsForMarket.find((p) => p.id === stockPresetId) ?? presetsForMarket[0]!,
+  );
+  const effectiveUnitPrice = $derived(customUnitPrice ?? activeStockPreset.unitPrice);
+
+  const result = $derived(
+    calculatePanelCutLayout({
+      stockWidthMm,
+      stockHeightMm,
+      kerfMm,
+      edgeTrimMm,
+      minReusableOffcutMm,
+      allowRotation,
+      parts,
+    }),
+  );
+
+  const retailers = $derived(
+    getRetailerLinks(
+      market,
+      market === "us"
+        ? "3/4 plywood 4x8 sheet"
+        : market === "uk"
+          ? "18mm plywood sheet 2440x1220"
+          : "Multiplex Platte 2500x1250",
+    ),
+  );
+
+  function loadStarter(starterId: string) {
+    const starter = startersForMarket.find((s) => s.id === starterId) ?? startersForMarket[0];
+    if (!starter) return;
+    const preset =
+      presetsForMarket.find((p) => p.id === starter.stockPresetId) ?? presetsForMarket[0]!;
+    stockPresetId = preset.id;
+    stockWidthMm = preset.widthMm;
+    stockHeightMm = preset.heightMm;
+    kerfMm = preset.kerfMm;
+    minReusableOffcutMm = preset.minReusableOffcutMm;
+    allowRotation = starter.allowRotation;
+    customUnitPrice = null;
+    parts = starter.parts.map((p) => ({ ...p }));
+    checkedPieceIds = new Set();
+  }
+
+  function selectStockPreset(id: string) {
+    stockPresetId = id;
+    const preset = presetsForMarket.find((p) => p.id === id);
+    if (preset) {
+      stockWidthMm = preset.widthMm;
+      stockHeightMm = preset.heightMm;
+      kerfMm = preset.kerfMm;
+      minReusableOffcutMm = preset.minReusableOffcutMm;
+      customUnitPrice = null;
+    }
+  }
+
+  function addPart() {
+    const idx = parts.length + 1;
+    parts = [
+      ...parts,
+      {
+        id: `panel-${Date.now()}-${idx}`,
+        label: `Panel ${idx}`,
+        widthMm: unitSystem === "metric" ? 450 : 457.2,
+        heightMm: unitSystem === "metric" ? 800 : 762,
+        quantity: 2,
+        canRotate: true,
+      },
+    ];
+  }
+
+  function removePart(id: string) {
+    if (parts.length <= 1) return;
+    parts = parts.filter((p) => p.id !== id);
+  }
+
+  async function togglePieceCheck(pieceId: string) {
+    const next = new Set(checkedPieceIds);
+    if (next.has(pieceId)) next.delete(pieceId);
+    else next.add(pieceId);
+    checkedPieceIds = next;
+
+    const db = getDb();
+    if (db) {
+      await db.cutProgress.put({
+        id: "sheet-cut-active",
+        checkedIds: [...next],
+        updatedAt: Date.now(),
+      });
+    }
+  }
+
+  async function copyShareUrl() {
+    const payload: SharePayload = {
+      v: 1,
+      market,
+      stockPresetId,
+      stockWidthMm,
+      stockHeightMm,
+      kerfMm,
+      edgeTrimMm,
+      minReusableOffcutMm,
+      allowRotation,
+      parts,
+    };
+    const token = encodeShareState(payload);
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", token);
+    await navigator.clipboard.writeText(url.toString());
+    window.history.replaceState({}, "", url.toString());
+    shareCopied = true;
+    setTimeout(() => (shareCopied = false), 2200);
+  }
+
+  async function handleExportPdf() {
+    await downloadPanelCutPdf({
+      result,
+      stockLabel: activeStockPreset.label,
+      unitSystem,
+      paperFormat: regionStore.config.paperFormat,
+      currencySymbol,
+      unitPrice: effectiveUnitPrice,
+    });
+  }
+
+  async function handleAddToProject() {
+    const { totalCount } = await addItemsToActiveProject(market, "sheet-cut", [
+      {
+        name: activeStockPreset.label,
+        category: "Sheet Goods & Plywood",
+        purchaseCount: result.totalSheets,
+        purchaseUnitLabel: result.totalSheets === 1 ? "sheet" : "sheets",
+        packSizeLabel: `${formatMm(stockWidthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × ${formatMm(stockHeightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`,
+        exactLabel: `${formatArea(result.usedAreaM2, unitSystem)} net (${result.totalPieces} panels)`,
+        unitPrice: effectiveUnitPrice,
+      },
+    ]);
+    regionStore.setBomCount(totalCount);
+    addedMessage = "Added to Project BOM";
+    setTimeout(() => (addedMessage = null), 2400);
+  }
+
+  onMount(async () => {
+    const params = new URLSearchParams(window.location.search);
+    const regionParam = params.get("region") as MarketStandard | null;
+    if (!regionStore.initialized || regionParam) {
+      regionStore.initFromEnvironment(regionParam);
+    }
+
+    const shareParam = params.get("s");
+    if (shareParam) {
+      const decoded = decodeShareState<SharePayload>(shareParam);
+      if (decoded && decoded.v === 1 && Array.isArray(decoded.parts) && decoded.parts.length > 0) {
+        hydratedFromShare = true;
+        regionStore.applyRegionPreset(decoded.market, false);
+        stockPresetId = decoded.stockPresetId;
+        stockWidthMm = decoded.stockWidthMm;
+        stockHeightMm = decoded.stockHeightMm;
+        kerfMm = decoded.kerfMm;
+        edgeTrimMm = decoded.edgeTrimMm;
+        minReusableOffcutMm = decoded.minReusableOffcutMm;
+        allowRotation = decoded.allowRotation;
+        parts = decoded.parts;
+        lastMarketSynced = decoded.market;
+      }
+    }
+
+    if (!hydratedFromShare) {
+      lastMarketSynced = regionStore.marketStandard;
+      loadStarter(PANEL_CUT_STARTERS[regionStore.marketStandard][0]!.id);
+    }
+
+    const db = getDb();
+    if (db) {
+      const saved = await db.cutProgress.get("sheet-cut-active");
+      if (saved?.checkedIds) {
+        checkedPieceIds = new Set(saved.checkedIds);
+      }
+    }
+  });
+
+  $effect(() => {
+    const currentMarket = regionStore.marketStandard;
+    if (lastMarketSynced !== null && currentMarket !== lastMarketSynced) {
+      lastMarketSynced = currentMarket;
+      loadStarter(PANEL_CUT_STARTERS[currentMarket][0]!.id);
+    }
+  });
+
+  const PANEL_PALETTE = [
+    "fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]",
+    "fill-[#e0f2fe] stroke-[#0369a1] dark:fill-[#163447] dark:stroke-[#38bdf8]",
+    "fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]",
+    "fill-[#ede9fe] stroke-[#5b21b6] dark:fill-[#2e244d] dark:stroke-[#a78bfa]",
+    "fill-[#dcfce7] stroke-[#15803d] dark:fill-[#163b28] dark:stroke-[#4ade80]",
+  ];
+
+  function colorForPart(partId: string): string {
+    const idx = Math.max(0, parts.findIndex((p) => p.id === partId));
+    return PANEL_PALETTE[idx % PANEL_PALETTE.length]!;
+  }
+</script>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+  <!-- LEFT WORKBENCH -->
+  <section class="surface-card space-y-5 p-4 sm:p-5 lg:col-span-5" aria-label="2D sheet cut inputs">
+    <div class="border-b border-[var(--border-structural)] pb-3">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">Stock Sheet &amp; Panel Cuts</h2>
+      <p class="text-xs text-[var(--text-secondary)]">
+        Enter panel dimensions as <span class="font-mono-num">23-1/2"</span>, <span class="font-mono-num">2' 6"</span>, or <span class="font-mono-num">580mm</span>.
+      </p>
+    </div>
+
+    <!-- Starters -->
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Starter Woodworking Projects</span>
+      <div class="flex flex-wrap gap-1.5">
+        {#each startersForMarket as starter (starter.id)}
+          <button
+            type="button"
+            onclick={() => loadStarter(starter.id)}
+            class="rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            {starter.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Stock Sheet Config -->
+    <div class="space-y-3 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/55 p-3.5">
+      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+        Standard Sheet Size
+        <select
+          value={stockPresetId}
+          onchange={(e) => selectStockPreset((e.currentTarget as HTMLSelectElement).value)}
+          class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]"
+        >
+          {#each presetsForMarket as preset (preset.id)}
+            <option value={preset.id}>{preset.label}</option>
+          {/each}
+        </select>
+      </label>
+
+      <div class="grid grid-cols-2 gap-3">
+        <SmartDimensionInput
+          label="Sheet Width"
+          bind:valueMm={stockWidthMm}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+          style="inches-only"
+          metricUnit="mm"
+          minMm={200}
+          maxMm={6000}
+        />
+        <SmartDimensionInput
+          label="Sheet Length"
+          bind:valueMm={stockHeightMm}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+          style="inches-only"
+          metricUnit="mm"
+          minMm={200}
+          maxMm={6000}
+        />
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <SmartDimensionInput
+          label="Saw Kerf"
+          bind:valueMm={kerfMm}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+          style="inches-only"
+          metricUnit="mm"
+          minMm={0}
+          maxMm={20}
+        />
+        <SmartDimensionInput
+          label="Edge Trim"
+          bind:valueMm={edgeTrimMm}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+          style="inches-only"
+          metricUnit="mm"
+          minMm={0}
+          maxMm={100}
+        />
+        <SmartDimensionInput
+          label="Min Offcut"
+          bind:valueMm={minReusableOffcutMm}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+          style="inches-only"
+          metricUnit="mm"
+          minMm={25}
+          maxMm={1500}
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+          <input type="checkbox" bind:checked={allowRotation} class="accent-[var(--accent-blueprint)]" />
+          Allow 90° part rotation (ignore wood grain)
+        </label>
+
+        <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+          <span>Sheet Price ({currencySymbol})</span>
+          <input
+            type="number"
+            min={0}
+            step="1"
+            value={effectiveUnitPrice}
+            oninput={(e) => {
+              const v = Number((e.currentTarget as HTMLInputElement).value);
+              customUnitPrice = Number.isFinite(v) ? v : null;
+            }}
+            class="field-input font-mono-num w-20 px-2 py-1 text-right text-xs text-[var(--text-primary)]"
+          />
+        </label>
+      </div>
+    </div>
+
+    <!-- Parts Table -->
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-[var(--text-secondary)]">
+          Required Panels ({parts.length} types, {result.totalPieces} placed)
+        </span>
+        <button
+          type="button"
+          onclick={addPart}
+          class="inline-flex items-center gap-1 rounded-md bg-[var(--accent-blueprint)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+        >
+          <Plus class="h-3.5 w-3.5" />
+          Add panel
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        {#each parts as part, index (part.id)}
+          <div class="space-y-2 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2.5">
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                bind:value={part.label}
+                aria-label={`Panel ${index + 1} label`}
+                placeholder={`Panel ${index + 1}`}
+                class="field-input flex-1 px-2.5 py-1 text-sm"
+              />
+              <input
+                type="number"
+                min={1}
+                max={100}
+                aria-label={`Panel ${index + 1} quantity`}
+                bind:value={part.quantity}
+                class="field-input font-mono-num w-16 px-2 py-1 text-center text-sm"
+              />
+              {#if allowRotation}
+                <button
+                  type="button"
+                  title={part.canRotate !== false ? "Can rotate 90°" : "Grain locked (no rotation)"}
+                  onclick={() => (part.canRotate = part.canRotate === false)}
+                  class="inline-flex h-8 items-center gap-1 rounded-md border px-2 text-[11px] font-medium {part.canRotate !== false
+                    ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] text-[var(--accent-blueprint)]'
+                    : 'border-[var(--border-structural)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}"
+                >
+                  <RotateCw class="h-3 w-3" />
+                  {part.canRotate !== false ? "Rot" : "Grain"}
+                </button>
+              {/if}
+              <button
+                type="button"
+                onclick={() => removePart(part.id)}
+                disabled={parts.length <= 1}
+                aria-label="Remove panel"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--status-waste-soft)] hover:text-[var(--status-waste)] disabled:opacity-30"
+              >
+                <Trash2 class="h-4 w-4" />
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <SmartDimensionInput
+                label="Width"
+                bind:valueMm={part.widthMm}
+                {unitSystem}
+                defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+                style="inches-only"
+                metricUnit="mm"
+                minMm={10}
+                maxMm={10000}
+                compact
+              />
+              <SmartDimensionInput
+                label="Length"
+                bind:valueMm={part.heightMm}
+                {unitSystem}
+                defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+                style="inches-only"
+                metricUnit="mm"
+                minMm={10}
+                maxMm={10000}
+                compact
+              />
+            </div>
+          </div>
+        {/each}
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT STUDIO -->
+  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="2D sheet nesting layout">
+    {#if result.unplacedParts.length > 0 || result.warnings.length > 0}
+      <div class="flex items-start gap-2.5 rounded-xl border border-[var(--status-waste)] bg-[var(--status-waste-soft)] p-3.5 text-xs text-[var(--status-waste)]">
+        <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
+        <div class="space-y-1">
+          {#each result.warnings as w}
+            <p class="font-semibold">{w}</p>
+          {/each}
+          {#each result.unplacedParts as u}
+            <p>
+              <strong>{u.label}</strong> ({formatMm(u.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(u.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}): {u.reason}
+            </p>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    <!-- KPI Strip -->
+    <div class="surface-card p-4 sm:p-5">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-3">
+          <div class="text-xs font-medium text-[var(--text-secondary)]">Sheets Required</div>
+          <div class="font-mono-num mt-1 text-2xl font-bold text-[var(--accent-brass)]">
+            {result.totalSheets}
+          </div>
+          <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
+            Est. {currencySymbol}{(result.totalSheets * effectiveUnitPrice).toFixed(0)}
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-3">
+          <div class="text-xs font-medium text-[var(--text-secondary)]">Sheet Waste</div>
+          <div class="font-mono-num mt-1 text-2xl font-bold text-[var(--text-primary)]">
+            {result.wastePercent}%
+          </div>
+          <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
+            {formatArea(result.wasteAreaM2, unitSystem)} drop
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--status-reusable-soft)] p-3">
+          <div class="text-xs font-medium text-[var(--text-secondary)]">Reusable Drops</div>
+          <div class="font-mono-num mt-1 text-2xl font-bold text-[var(--status-reusable)]">
+            {result.reusableOffcuts.length}
+          </div>
+          <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
+            ≥ {formatMm(minReusableOffcutMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-3">
+          <div class="text-xs font-medium text-[var(--text-secondary)]">Saw Travel</div>
+          <div class="font-mono-num mt-1 text-xl font-bold text-[var(--text-primary)]">
+            {formatLinear(result.totalCutLengthMm / 1000, unitSystem)}
+          </div>
+          <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
+            {result.rotatedPieces} rotated 90°
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-structural)] pt-3.5">
+        <button
+          type="button"
+          onclick={handleAddToProject}
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+        >
+          {#if addedMessage}
+            <Check class="h-3.5 w-3.5" />
+            {addedMessage}
+          {:else}
+            <FolderPlus class="h-3.5 w-3.5" />
+            Add to Project BOM
+          {/if}
+        </button>
+
+        <button
+          type="button"
+          onclick={handleExportPdf}
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+        >
+          <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+          PDF ({regionStore.config.paperFormat === "letter" ? "US Letter" : "A4"})
+        </button>
+
+        <button
+          type="button"
+          onclick={copyShareUrl}
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+        >
+          {#if shareCopied}
+            <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+            Share Link Copied
+          {:else}
+            <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            Share Link
+          {/if}
+        </button>
+
+        {#if !embed}
+          <button
+            type="button"
+            onclick={() => (embedModalOpen = true)}
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            Embed
+          </button>
+        {/if}
+
+        {#if checkedPieceIds.size > 0}
+          <button
+            type="button"
+            onclick={async () => {
+              checkedPieceIds = new Set();
+              const db = getDb();
+              if (db) await db.cutProgress.delete("sheet-cut-active");
+            }}
+            class="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <RotateCcw class="h-3.5 w-3.5" />
+            Reset ({checkedPieceIds.size})
+          </button>
+        {/if}
+      </div>
+    </div>
+
+    <!-- 2D Sheet Cut Maps -->
+    <div class="surface-card blueprint-grid space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+            Interactive 2D Guillotine Cutting Diagrams
+          </h3>
+          <p class="text-xs text-[var(--text-secondary)]">
+            Click any nested panel to check it off as you rip and crosscut on your table saw or track saw.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] text-[var(--text-secondary)]">
+          <span class="inline-flex items-center gap-1">
+            <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]"></span>
+            Cut panel
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--status-reusable)] bg-[var(--status-reusable-soft)]"></span>
+            Reusable drop
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        {#each result.sheets as sheet (sheet.index)}
+          <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-3.5">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-mono-num font-semibold text-[var(--text-primary)]">
+                Sheet #{sheet.index} — {formatMm(result.input.stockWidthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(result.input.stockHeightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+              </span>
+              <span class="font-mono-num text-[var(--text-secondary)]">
+                {sheet.placements.length} pcs · Used {formatArea(sheet.usedAreaM2, unitSystem)} · Waste {sheet.wastePercent}%
+              </span>
+            </div>
+
+            <!-- Rotate landscape view when sheetHeight > sheetWidth? Display actual orientation portrait/landscape cleanly -->
+            <div class="mx-auto max-w-md">
+              <svg
+                viewBox={`0 0 ${result.input.stockWidthMm} ${result.input.stockHeightMm}`}
+                class="max-h-[420px] w-full rounded border border-[var(--border-strong)] bg-[var(--bg-subtle)]/40"
+                role="img"
+                aria-label={`2D cutting diagram for stock sheet ${sheet.index}`}
+              >
+                <!-- Edge trim border visual if > 0 -->
+                {#if result.input.edgeTrimMm > 0}
+                  <rect
+                    x={result.input.edgeTrimMm}
+                    y={result.input.edgeTrimMm}
+                    width={result.usableWidthMm}
+                    height={result.usableHeightMm}
+                    fill="none"
+                    stroke="var(--border-strong)"
+                    stroke-width={Math.max(2, result.input.stockWidthMm * 0.003)}
+                    stroke-dasharray="16 10"
+                  />
+                {/if}
+
+                <!-- Reusable offcuts -->
+                {#each sheet.offcuts as offcut (offcut.id)}
+                  {#if offcut.reusable}
+                    <rect
+                      x={offcut.xMm}
+                      y={offcut.yMm}
+                      width={offcut.widthMm}
+                      height={offcut.heightMm}
+                      class="fill-[#dcfce7]/60 stroke-[#15803d] dark:fill-[#163b28]/45 dark:stroke-[#4ade80]"
+                      stroke-width={Math.max(2, result.input.stockWidthMm * 0.0025)}
+                      stroke-dasharray="18 10"
+                    />
+                  {/if}
+                {/each}
+
+                <!-- Placed panels -->
+                {#each sheet.placements as piece (piece.pieceId)}
+                  {@const isDone = checkedPieceIds.has(piece.pieceId)}
+                  {@const showText = piece.widthMm >= result.input.stockWidthMm * 0.14 && piece.heightMm >= result.input.stockHeightMm * 0.06}
+                  <g
+                    role="button"
+                    tabindex="0"
+                    onclick={() => togglePieceCheck(piece.pieceId)}
+                    onkeydown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        togglePieceCheck(piece.pieceId);
+                      }
+                    }}
+                    class="cursor-pointer transition-opacity {isDone ? 'opacity-40' : 'hover:opacity-90'}"
+                  >
+                    <title>
+                      {piece.label}: {formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}{piece.rotated ? " (Rotated 90°)" : ""}
+                    </title>
+                    <rect
+                      x={piece.xMm}
+                      y={piece.yMm}
+                      width={piece.widthMm}
+                      height={piece.heightMm}
+                      stroke-width={Math.max(2, result.input.stockWidthMm * 0.0035)}
+                      class={colorForPart(piece.partId)}
+                    />
+                    {#if showText}
+                      <text
+                        x={piece.xMm + piece.widthMm / 2}
+                        y={piece.yMm + piece.heightMm / 2 - result.input.stockHeightMm * 0.012}
+                        text-anchor="middle"
+                        font-size={Math.max(28, result.input.stockWidthMm * 0.032)}
+                        class="fill-[var(--text-primary)] font-semibold"
+                      >
+                        {isDone ? "✓ " : ""}{piece.label.slice(0, 14)}{piece.rotated ? " ↻" : ""}
+                      </text>
+                      <text
+                        x={piece.xMm + piece.widthMm / 2}
+                        y={piece.yMm + piece.heightMm / 2 + result.input.stockHeightMm * 0.022}
+                        text-anchor="middle"
+                        font-size={Math.max(24, result.input.stockWidthMm * 0.026)}
+                        class="fill-[var(--text-secondary)] font-mono-num"
+                      >
+                        {formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+                      </text>
+                    {/if}
+                  </g>
+                {/each}
+              </svg>
+            </div>
+
+            <!-- Interactive Cut Chips -->
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              {#each sheet.placements as piece (piece.pieceId)}
+                {@const isDone = checkedPieceIds.has(piece.pieceId)}
+                <button
+                  type="button"
+                  onclick={() => togglePieceCheck(piece.pieceId)}
+                  class="font-mono-num inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] transition-colors {isDone
+                    ? 'border-[var(--status-reusable)] bg-[var(--status-reusable-soft)] text-[var(--status-reusable)] line-through'
+                    : 'border-[var(--border-structural)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]'}"
+                >
+                  <span>{isDone ? "✓" : "○"}</span>
+                  <span>{piece.label}</span>
+                  <strong>{formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}×{formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}</strong>
+                  {#if piece.rotated}
+                    <span class="text-[var(--accent-blueprint)]">↻</span>
+                  {/if}
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Purchase Scenarios + Math Proof + Retailers -->
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {#each result.scenarios as sc (sc.id)}
+          <div class="rounded-lg border p-3 {sc.id === 'recommended' ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]/50' : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/40'}">
+            <div class="text-xs font-semibold text-[var(--text-primary)]">{sc.label}</div>
+            <div class="font-mono-num mt-1 text-lg font-bold text-[var(--text-primary)]">
+              {sc.sheets} {sc.sheets === 1 ? "sheet" : "sheets"}
+            </div>
+            <p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">{sc.wasteNote}</p>
+          </div>
+        {/each}
+      </div>
+
+      <div class="border-t border-[var(--border-structural)] pt-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Math Proof</h3>
+        <ul class="font-mono-num mt-1.5 space-y-1 text-[11px] text-[var(--text-secondary)]">
+          {#each result.mathProof as line}
+            <li>• {line}</li>
+          {/each}
+        </ul>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 border-t border-[var(--border-structural)] pt-3 text-xs">
+        <span class="text-[var(--text-secondary)]">Check local sheet prices:</span>
+        {#each retailers as shop}
+          <a
+            href={shop.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2.5 py-1 font-medium text-[var(--text-primary)] hover:border-[var(--accent-blueprint)]"
+          >
+            {shop.name}
+            <ExternalLink class="h-3 w-3 text-[var(--text-secondary)]" />
+          </a>
+        {/each}
+      </div>
+    </div>
+  </section>
+</div>
+
+<EmbedModal
+  bind:open={embedModalOpen}
+  embedPath="/embed/sheet-cut-optimizer"
+  title="2D Plywood & Sheet Cut Optimizer"
+  marketStandard={market}
+  theme={regionStore.theme}
+/>

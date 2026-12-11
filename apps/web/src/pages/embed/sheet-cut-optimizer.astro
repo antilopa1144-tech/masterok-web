@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import SheetCutStudio from "../../components/studio/SheetCutStudio.svelte";
+---
+
+<EmbedLayout title="2D Plywood & Sheet Cut Optimizer" sourcePath="/tools/sheet-cut-optimizer">
+  <SheetCutStudio embed={true} client:load />
+</EmbedLayout>

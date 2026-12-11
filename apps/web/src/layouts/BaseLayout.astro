@@ -58,12 +58,16 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={new URL("/og-card.svg", SITE_CONFIG.url).toString()} />
+    <meta property="og:image" content={new URL("/og-card.png", SITE_CONFIG.url).toString()} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rookberry — Visual Construction Takeoff, Cut Lists & 3D Room Planner" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL("/og-card.svg", SITE_CONFIG.url).toString()} />
+    <meta name="twitter:image" content={new URL("/og-card.png", SITE_CONFIG.url).toString()} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -112,6 +116,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
               AI Takeoff
             </a>
             <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List</a>
+            <a href="/tools/sheet-cut-optimizer" class="hover:text-[var(--text-primary)]">2D Sheet Cut</a>
 
             <details class="relative">
               <summary class="list-none cursor-pointer select-none hover:text-[var(--text-primary)]">
@@ -151,6 +156,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
         <a href="/planners/room-3d" class="shrink-0 font-semibold text-[var(--accent-blueprint)]">3D Room</a>
         <a href="/tools/ai-takeoff" class="shrink-0 font-semibold text-[var(--accent-brass)]">AI Takeoff</a>
         <a href="/tools/cut-list-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">Cut List</a>
+        <a href="/tools/sheet-cut-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">2D Sheet</a>
         <a href="/calculators/drywall-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Drywall</a>
         <a href="/calculators/wall-framing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Framing</a>
         <a href="/calculators/concrete-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Concrete</a>
@@ -184,6 +190,9 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
         <div class="flex flex-wrap items-center gap-4">
           <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
           <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
+          <a href="/about" class="hover:text-[var(--text-primary)]">About</a>
+          <a href="/privacy" class="hover:text-[var(--text-primary)]">Privacy</a>
+          <a href="/terms" class="hover:text-[var(--text-primary)]">Terms</a>
           <span class="text-[var(--border-strong)]">|</span>
           <a href="/" class="hover:text-[var(--text-primary)]">EN</a>
           <a href="/de" class="hover:text-[var(--text-primary)]">DE</a>

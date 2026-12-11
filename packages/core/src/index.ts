@@ -5,6 +5,7 @@ export * from "./standards/materials";
 export * from "./engine/scenarios";
 export * from "./engine/packaging";
 export * from "./layouts/linear-cut";
+export * from "./layouts/panel-cut";
 export * from "./layouts/sheet-cut";
 export * from "./layouts/deck";
 export * from "./layouts/tile";
