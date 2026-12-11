@@ -72,6 +72,9 @@ function jsonResponse(
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "X-Robots-Tag": "noindex, nofollow",
       ...extraHeaders,
     },
   });
@@ -193,8 +196,7 @@ export default {
           {
             ok: false,
             configured: false,
-            error: "AI Takeoff Gateway is not configured yet.",
-            requiredSecrets: ["AI_API_KEY", "CF_AIG_TOKEN", "TURNSTILE_SECRET_KEY"],
+            error: "AI Takeoff LLM refinement is currently in preview on this deployment.",
           },
           503,
         );

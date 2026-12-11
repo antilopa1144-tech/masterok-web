@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-cloudflare-main
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Build & Deploy Cloudflare Worker
@@ -53,3 +57,8 @@ jobs:
           workingDirectory: apps/web
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify live production health
+        if: steps.cf_check.outputs.ready == 'true'
+        run: |
+          curl -fsSL https://rookberry.com/api/health | grep -q '"service":"rookberry-web"'

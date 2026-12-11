@@ -90,7 +90,7 @@
       };
       if (res.status === 503 && json.configured === false) {
         aiStatusMessage =
-          "Cloudflare AI Gateway is connected on the Edge, waiting for AI_API_KEY secret in Wrangler. Instant deterministic parser below works offline and free!";
+          "Live AI refinement is currently in preview — your instant deterministic takeoff and material breakdown below is already complete and ready to export.";
       } else if (!res.ok || !json.ok) {
         aiStatusMessage = json.error ?? `Edge endpoint returned HTTP ${res.status}.`;
       } else {

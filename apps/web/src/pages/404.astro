@@ -6,7 +6,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 <BaseLayout
   title={`Page Not Found — ${SITE_CONFIG.name}`}
   description="The requested page could not be found."
-  canonicalPath="/404"
+  noindex={true}
 >
   <div class="mx-auto max-w-xl px-4 py-20 text-center">
     <p class="font-mono-num text-sm font-semibold text-[var(--accent-blueprint)]">404</p>

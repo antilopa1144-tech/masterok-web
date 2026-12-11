@@ -13,13 +13,23 @@ const hreflangs = [
   { lang: "x-default", path: "/" },
 ];
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: SITE_CONFIG.name,
-  url: SITE_CONFIG.url,
-  description: SITE_CONFIG.tagline,
-};
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.url,
+    description: SITE_CONFIG.tagline,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.url,
+    logo: new URL("/favicon.svg", SITE_CONFIG.url).toString(),
+    email: SITE_CONFIG.supportEmail,
+  },
+];
 ---
 
 <BaseLayout

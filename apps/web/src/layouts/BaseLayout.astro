@@ -13,6 +13,7 @@ interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  noindex?: boolean;
   lang?: string;
   hreflangs?: HreflangAlternate[];
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
@@ -22,6 +23,7 @@ const {
   title,
   description,
   canonicalPath = "/",
+  noindex = false,
   lang = "en",
   hreflangs = [],
   jsonLd,
@@ -39,9 +41,14 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta name="theme-color" content="#164E9B" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
     {hreflangs.map((alt) => (
       <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, SITE_CONFIG.url).toString()} />
     ))}
