@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import BaseboardTrimStudio from "../../components/studio/BaseboardTrimStudio.svelte";
+---
+
+<EmbedLayout title="Baseboard, Crown & Trim Studio" sourcePath="/calculators/baseboard-trim-calculator">
+  <BaseboardTrimStudio embed={true} client:load />
+</EmbedLayout>

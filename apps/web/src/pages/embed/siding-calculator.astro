@@ -1,0 +1,8 @@
+---
+import EmbedLayout from "../../layouts/EmbedLayout.astro";
+import SidingStudio from "../../components/studio/SidingStudio.svelte";
+---
+
+<EmbedLayout title="Siding, Cladding & Trim Studio" sourcePath="/calculators/siding-calculator">
+  <SidingStudio embed={true} client:load />
+</EmbedLayout>

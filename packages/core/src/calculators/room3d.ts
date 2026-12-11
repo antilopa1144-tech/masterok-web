@@ -9,6 +9,7 @@ import { formatArea, formatLinear, formatLiquid, formatMm, MM_PER_FOOT, MM_PER_I
 export type RoomFloorFinish = "tile" | "lvp" | "hardwood";
 export type RoomWallFinish = "paint" | "bathroom-tile" | "wood-slats";
 export type WallCardinal = "north" | "south" | "east" | "west";
+export type RoomShape3D = "rect" | "l-shape";
 
 export interface RoomOpening3D {
   id: string;
@@ -23,8 +24,11 @@ export interface RoomOpening3D {
 export interface Room3DInput {
   marketStandard: MarketStandard;
   unitSystem: UnitSystem;
+  roomShape?: RoomShape3D;
   roomLengthMm: number;
   roomWidthMm: number;
+  cutoutLengthMm?: number;
+  cutoutWidthMm?: number;
   ceilingHeightMm: number;
   openings: RoomOpening3D[];
   floorFinish: RoomFloorFinish;
@@ -48,8 +52,11 @@ export interface Room3DResult {
 export interface Room3DPreset {
   id: string;
   label: string;
+  roomShape?: RoomShape3D;
   roomLengthMm: number;
   roomWidthMm: number;
+  cutoutLengthMm?: number;
+  cutoutWidthMm?: number;
   ceilingHeightMm: number;
   floorFinish: RoomFloorFinish;
   wallFinish: RoomWallFinish;
@@ -145,6 +152,38 @@ export const ROOM3D_PRESETS: Record<MarketStandard, Room3DPreset[]> = {
         },
       ],
     },
+    {
+      id: "us-l-kitchen-14x16",
+      label: "14×16 L-Shaped Kitchen/Living",
+      roomShape: "l-shape",
+      roomLengthMm: 16 * MM_PER_FOOT,
+      roomWidthMm: 14 * MM_PER_FOOT,
+      cutoutLengthMm: 6 * MM_PER_FOOT,
+      cutoutWidthMm: 5 * MM_PER_FOOT,
+      ceilingHeightMm: 9 * MM_PER_FOOT,
+      floorFinish: "lvp",
+      wallFinish: "paint",
+      openings: [
+        {
+          id: "door-1",
+          kind: "door",
+          wall: "west",
+          offsetMm: 20 * MM_PER_INCH,
+          widthMm: 36 * MM_PER_INCH,
+          heightMm: 80 * MM_PER_INCH,
+          sillHeightMm: 0,
+        },
+        {
+          id: "win-1",
+          kind: "window",
+          wall: "north",
+          offsetMm: 36 * MM_PER_INCH,
+          widthMm: 60 * MM_PER_INCH,
+          heightMm: 48 * MM_PER_INCH,
+          sillHeightMm: 36 * MM_PER_INCH,
+        },
+      ],
+    },
   ],
   uk: [
     {
@@ -171,6 +210,22 @@ export const ROOM3D_PRESETS: Record<MarketStandard, Room3DPreset[]> = {
       openings: [
         { id: "door-1", kind: "door", wall: "north", offsetMm: 400, widthMm: 838, heightMm: 1981, sillHeightMm: 0 },
         { id: "win-1", kind: "window", wall: "east", offsetMm: 900, widthMm: 1400, heightMm: 1200, sillHeightMm: 850 },
+      ],
+    },
+    {
+      id: "uk-l-living-45x50",
+      label: "4.5×5.0 m L-Shaped Kitchen",
+      roomShape: "l-shape",
+      roomLengthMm: 5000,
+      roomWidthMm: 4500,
+      cutoutLengthMm: 2000,
+      cutoutWidthMm: 1700,
+      ceilingHeightMm: 2450,
+      floorFinish: "tile",
+      wallFinish: "paint",
+      openings: [
+        { id: "door-1", kind: "door", wall: "west", offsetMm: 450, widthMm: 838, heightMm: 1981, sillHeightMm: 0 },
+        { id: "win-1", kind: "window", wall: "north", offsetMm: 900, widthMm: 1600, heightMm: 1200, sillHeightMm: 850 },
       ],
     },
   ],
@@ -201,6 +256,22 @@ export const ROOM3D_PRESETS: Record<MarketStandard, Room3DPreset[]> = {
         { id: "win-1", kind: "window", wall: "west", offsetMm: 900, widthMm: 1600, heightMm: 1300, sillHeightMm: 900 },
       ],
     },
+    {
+      id: "eu-l-wohnkueche",
+      label: "5.2×4.8 m L-Wohnküche",
+      roomShape: "l-shape",
+      roomLengthMm: 5200,
+      roomWidthMm: 4800,
+      cutoutLengthMm: 2100,
+      cutoutWidthMm: 1800,
+      ceilingHeightMm: 2600,
+      floorFinish: "hardwood",
+      wallFinish: "paint",
+      openings: [
+        { id: "door-1", kind: "door", wall: "west", offsetMm: 500, widthMm: 900, heightMm: 2100, sillHeightMm: 0 },
+        { id: "win-1", kind: "window", wall: "north", offsetMm: 1000, widthMm: 1800, heightMm: 1300, sillHeightMm: 900 },
+      ],
+    },
   ],
 };
 
@@ -222,8 +293,11 @@ export function createDefaultRoom3dInput(
   return {
     marketStandard,
     unitSystem,
+    roomShape: preset.roomShape ?? "rect",
     roomLengthMm: preset.roomLengthMm,
     roomWidthMm: preset.roomWidthMm,
+    cutoutLengthMm: preset.cutoutLengthMm ?? 0,
+    cutoutWidthMm: preset.cutoutWidthMm ?? 0,
     ceilingHeightMm: preset.ceilingHeightMm,
     openings: preset.openings.map((o) => ({ ...o })),
     floorFinish: preset.floorFinish,
@@ -239,11 +313,23 @@ export function computeRoom3d(raw: Room3DInput): Room3DResult {
   const tileStd = TILE_STANDARDS[raw.marketStandard];
   const isUs = raw.marketStandard === "us";
 
+  const roomShape: RoomShape3D = raw.roomShape ?? "rect";
   const roomLengthMm = clamp(raw.roomLengthMm, 1200, 15_000);
   const roomWidthMm = clamp(raw.roomWidthMm, 1200, 15_000);
+  const cutoutLengthMm =
+    roomShape === "l-shape"
+      ? clamp(raw.cutoutLengthMm || Math.round(roomLengthMm * 0.35), 300, Math.max(300, roomLengthMm - 600))
+      : 0;
+  const cutoutWidthMm =
+    roomShape === "l-shape"
+      ? clamp(raw.cutoutWidthMm || Math.round(roomWidthMm * 0.35), 300, Math.max(300, roomWidthMm - 600))
+      : 0;
   const ceilingHeightMm = clamp(raw.ceilingHeightMm, 1800, 5_000);
 
-  const floorAreaM2 = (roomLengthMm * roomWidthMm) / 1_000_000;
+  const boundingAreaM2 = (roomLengthMm * roomWidthMm) / 1_000_000;
+  const cutoutAreaM2 = (cutoutLengthMm * cutoutWidthMm) / 1_000_000;
+  const floorAreaM2 = Math.max(0.5, boundingAreaM2 - cutoutAreaM2);
+  // Any rectilinear L-shape has the exact same outer wall perimeter as its bounding rectangle
   const perimeterMm = 2 * (roomLengthMm + roomWidthMm);
   const grossWallAreaM2 = (perimeterMm * ceilingHeightMm) / 1_000_000;
 
@@ -380,7 +466,10 @@ export function computeRoom3d(raw: Room3DInput): Room3DResult {
   const mathProof: MathProofStep[] = [
     {
       step: "1. Floor area & perimeter",
-      formula: `${formatMm(roomLengthMm, raw.unitSystem)} × ${formatMm(roomWidthMm, raw.unitSystem)}`,
+      formula:
+        roomShape === "l-shape"
+          ? `(${formatMm(roomLengthMm, raw.unitSystem)} × ${formatMm(roomWidthMm, raw.unitSystem)}) - (${formatMm(cutoutLengthMm, raw.unitSystem)} × ${formatMm(cutoutWidthMm, raw.unitSystem)} notch)`
+          : `${formatMm(roomLengthMm, raw.unitSystem)} × ${formatMm(roomWidthMm, raw.unitSystem)}`,
       result: `${formatArea(floorAreaM2, raw.unitSystem)} (Perimeter: ${formatLinear(perimeterMm / 1000, raw.unitSystem)})`,
     },
     {
@@ -398,8 +487,11 @@ export function computeRoom3d(raw: Room3DInput): Room3DResult {
   return {
     input: {
       ...raw,
+      roomShape,
       roomLengthMm,
       roomWidthMm,
+      cutoutLengthMm,
+      cutoutWidthMm,
       ceilingHeightMm,
     },
     floorAreaM2: round(floorAreaM2, 2),

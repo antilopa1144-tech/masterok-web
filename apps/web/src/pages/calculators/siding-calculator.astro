@@ -1,0 +1,92 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SidingStudio from "../../components/studio/SidingStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/siding-calculator`;
+
+const faqs = [
+  {
+    q: "How many square feet are in one siding square?",
+    a: "In the US, 1 siding square equals 100 sq ft (9.29 m²). Vinyl lap siding is commonly sold in 2-square cartons (200 sq ft / 18.58 m²), whereas fiber cement planks are sold individually with ~7 sq ft net installed exposure per 8-1/4\" × 12' board.",
+  },
+  {
+    q: "How does Rookberry calculate triangular gable peaks?",
+    a: "Each gable peak is calculated as 0.5 × gable span × peak height and added to your rectangular wall facade before subtracting windows and doors.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Siding, Cladding & Trim Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Siding, Cladding & Trim Calculator (Squares, Hardie & Timber) — ${SITE_CONFIG.name}`}
+  description="Calculate vinyl lap siding squares, fiber cement planks, timber cladding, gable peaks, housewrap rolls, starter strips, corner posts, and J-channel trim."
+  canonicalPath="/calculators/siding-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Siding, Cladding &amp; Exterior Trim Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Visual facade and gable estimator for US vinyl squares, fiber cement planks, and UK/European timber cladding with housewrap, starter strips, corners, and J-channel trim.
+      </p>
+    </header>
+
+    <SidingStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-6">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Siding &amp; Cladding Coverage Standards</h2>
+        <table class="mt-3 w-full text-left text-xs">
+          <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+            <tr>
+              <th class="py-2 pr-3 font-semibold">Material</th>
+              <th class="py-2 pr-3 font-semibold">Unit Sold</th>
+              <th class="py-2 font-semibold">Net Coverage</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+            <tr><td class="py-2 pr-3">US Vinyl Lap Siding</td><td class="py-2 pr-3">2-Square Carton</td><td class="py-2">200 sq ft (18.58 m²)</td></tr>
+            <tr><td class="py-2 pr-3">US Fiber Cement (8-1/4" × 12')</td><td class="py-2 pr-3">Single Plank</td><td class="py-2">7.0 sq ft (0.65 m²)</td></tr>
+            <tr><td class="py-2 pr-3">UK/EU Timber Shiplap (3.6 m)</td><td class="py-2 pr-3">Single Board</td><td class="py-2">0.50 m² net exposure</td></tr>
+            <tr><td class="py-2 pr-3">Housewrap / Membrane</td><td class="py-2 pr-3">1 Roll</td><td class="py-2">900 sq ft / 75 m²</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-6">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-3 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

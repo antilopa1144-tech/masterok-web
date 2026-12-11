@@ -180,6 +180,24 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     badge: "BTU / kW",
     keywords: ["hvac", "btu", "mini-split", "air conditioner", "heat pump", "tonnage", "kw", "cooling load"],
   },
+  {
+    id: "siding",
+    href: "/calculators/siding-calculator",
+    category: "exterior",
+    title: "Siding, Cladding & Trim Studio",
+    shortDesc: "2D facade & gable takeoff for vinyl squares, fiber cement planks, timber cladding, wrap, and trim.",
+    badge: "Facade + Gables",
+    keywords: ["siding", "cladding", "vinyl", "hardieplank", "fiber cement", "housewrap", "gable", "j-channel", "facade"],
+  },
+  {
+    id: "baseboard-trim",
+    href: "/calculators/baseboard-trim-calculator",
+    category: "interior",
+    title: "Baseboard, Crown & Trim Studio",
+    shortDesc: "Rectangular & L-shaped perimeter trim calculator with corner miters, casing, caulk, and 1D cut list.",
+    badge: "Trim + Cut List",
+    keywords: ["baseboard", "skirting", "crown", "molding", "trim", "casing", "miter", "coving", "sockelleiste"],
+  },
 ];
 
 export type HubLocale = "de" | "es" | "pl";
@@ -213,7 +231,7 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Berechne exakte Mengen, optimiere Verschnitt mit Sägeblattbreite (mm) und erstelle komplette Einkaufslisten für OBI, Hornbach oder Bauhaus — ohne Anmeldung, inkl. A4-PDF-Export.",
     metricBadge: "EU-Metrik Standard · DIN & mm · A4 PDF",
     openToolCta: "Studio öffnen",
-    toolsHeading: "Alle 19 interaktiven Bau-Studios (EU-Metrik voreingestellt)",
+    toolsHeading: "Alle 21 interaktiven Bau-Studios (EU-Metrik voreingestellt)",
     toolSummaries: {
       "ai-takeoff": { title: "KI-Projektkalkulator (AI Takeoff)", desc: "Projektbeschreibung eingeben und sofort komplette Stücklisten über mehrere Gewerke erhalten." },
       "room-3d": { title: "3D-Raum- & Badplaner", desc: "Raum in 3D drehen, Türen/Fenster setzen und Fliesen, Vinyl, Farbe sowie Sockelleisten berechnen." },
@@ -234,6 +252,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       insulation: { title: "Dämmung, WLG & U-Wert", desc: "Mineralwolle, Einblasdämmung, Dampfbremse und präzise U-Wert/R-Wert-Umrechnung." },
       "paver-patio": { title: "Pflasterfläche & Unterbau", desc: "Pflastersteine im Fischgrät- oder Läuferverband inkl. Schottertragschicht, Splitt und Quarzsand." },
       hvac: { title: "Klimaanlage & Wärmepumpe (kW / BTU)", desc: "Kühllastberechnung nach Raumgröße, Klima, Fenstern und Ausrichtung inkl. Absicherung." },
+      siding: { title: "Fassadenverkleidung & Stülpschalung", desc: "Fassade + Giebel inkl. Holz-/Faserzementschalung, Fassadenbahn, Starter und Eckprofilen." },
+      "baseboard-trim": { title: "Sockelleisten, Stuck & Zuschnittplan", desc: "Umfang inkl. Türabzug, L-Raum-Gehrungen, Acryl und optimierter 1D-Zuschnittliste." },
     },
     faqHeading: "Häufige Fragen (Deutschland & EU)",
     faqs: [
@@ -259,7 +279,7 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Calcula materiales exactos con margen de desperdicio, optimiza cortes en milímetros y exporta tu lista de compra para Leroy Merlin, Bricomart u Obramat en PDF A4.",
     metricBadge: "Estándar Métrico EU · mm / m² / m³ · PDF A4",
     openToolCta: "Abrir estudio",
-    toolsHeading: "Los 19 estudios interactivos (preconfigurados en métrico)",
+    toolsHeading: "Los 21 estudios interactivos (preconfigurados en métrico)",
     toolSummaries: {
       "ai-takeoff": { title: "Presupuesto IA por Descripción", desc: "Describe tu reforma y obtén al instante mediciones combinadas y enlaces preconfigurados." },
       "room-3d": { title: "Planificador 3D de Habitaciones y Baños", desc: "Visualiza en 3D, añade puertas/ventanas y calcula suelo, pintura o alicatado." },
@@ -280,6 +300,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       insulation: { title: "Aislamiento Térmico y Valor U", desc: "Lana mineral, celulosa insuflada, barrera de vapor y cálculo de placas/rollos." },
       "paver-patio": { title: "Adoquines, Base de Grava y Arena", desc: "Cálculo de adoquín en espiga 45° o soga, sub-base compactada y arena polimérica." },
       hvac: { title: "Climatización y Split (kW / Frigorías)", desc: "Carga térmica por clima, altura, ventanas y orientación con equipo recomendado." },
+      siding: { title: "Revestimiento de Fachadas y Lamas", desc: "Cálculo de lamas de madera o fibrocemento con piñones, lámina impermeable y remates." },
+      "baseboard-trim": { title: "Rodapiés, Molduras y Despiece 1D", desc: "Perímetro recto o en L con descuento de puertas, ingletes y lista optimizada de cortes." },
     },
     faqHeading: "Preguntas frecuentes",
     faqs: [
@@ -301,7 +323,7 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       "Policz dokładne ilości materiałów z zapasem, zoptymalizuj cięcie w milimetrach i wygeneruj listę zakupów do Castorama, Leroy Merlin lub Obi w PDF A4.",
     metricBadge: "Standard Metryczny EU · mm / m² / m³ · PDF A4",
     openToolCta: "Otwórz narzędzie",
-    toolsHeading: "Wszystkie 19 interaktywnych kalkulatorów (tryb metryczny)",
+    toolsHeading: "Wszystkie 21 interaktywnych kalkulatorów (tryb metryczny)",
     toolSummaries: {
       "ai-takeoff": { title: "Asystent Kosztorysu AI", desc: "Opisz remont własnymi słowami i wygeneruj zbiorczą listę materiałów jednym kliknięciem." },
       "room-3d": { title: "Planer Pokoju i Łazienki 3D", desc: "Model 3D z drzwiami i oknami oraz wyceną podłóg, płytek, farby i listew." },
@@ -322,6 +344,8 @@ export const HUB_TRANSLATIONS: Record<HubLocale, LocalizedHubContent> = {
       insulation: { title: "Izolacja Termiczna i Współczynnik U", desc: "Wełna mineralna, celuloza wdmuchiwana, folia paroizolacyjna i zapotrzebowanie." },
       "paver-patio": { title: "Kostka Brukowa i Podbudowa", desc: "Jodełka 45° i cegiełka z podbudową z tłucznia, podsypką i piaskiem polimerowym." },
       hvac: { title: "Klimatyzacja i Pompa Ciepła (kW / BTU)", desc: "Dobór mocy chłodniczej względem metrażu, nasłonecznienia, klimatu i okien." },
+      siding: { title: "Elewacja, Szalówka i Obróbki", desc: "Obliczenie deski elewacyjnej lub włóknocementu ze szczytami, membraną i narożnikami." },
+      "baseboard-trim": { title: "Listwy Przypodłogowe i Sztukateria", desc: "Obwód prosty lub w kształcie L z odjęciem drzwi, kątami 45° i listą cięć 1D." },
     },
     faqHeading: "Często zadawane pytania",
     faqs: [

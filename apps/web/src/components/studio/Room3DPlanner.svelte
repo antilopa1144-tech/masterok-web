@@ -206,14 +206,33 @@
     const L = result.input.roomLengthMm / 1000;
     const W = result.input.roomWidthMm / 1000;
     const H = result.input.ceilingHeightMm / 1000;
+    const isL = result.input.roomShape === "l-shape";
+    const cL = (result.input.cutoutLengthMm ?? 0) / 1000;
+    const cW = (result.input.cutoutWidthMm ?? 0) / 1000;
 
-    // Floor
+    // Floor (Rectangle or extruded L-Shape with SE corner cutout)
     const floorTex = makeFloorTexture(THREE, result.input.floorFinish);
     floorTex.repeat.set(Math.max(1, L / 0.8), Math.max(1, W / 0.8));
     const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.65 });
-    const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(L, 0.08, W), floorMat);
-    floorMesh.position.set(0, -0.04, 0);
-    group.add(floorMesh);
+    if (isL && cL > 0.2 && cW > 0.2) {
+      const floorShape = new THREE.Shape();
+      floorShape.moveTo(-L / 2, W / 2);
+      floorShape.lineTo(L / 2, W / 2);
+      floorShape.lineTo(L / 2, -(W / 2 - cW));
+      floorShape.lineTo(L / 2 - cL, -(W / 2 - cW));
+      floorShape.lineTo(L / 2 - cL, -W / 2);
+      floorShape.lineTo(-L / 2, -W / 2);
+      floorShape.closePath();
+      const floorGeom = new THREE.ExtrudeGeometry(floorShape, { depth: 0.08, bevelEnabled: false });
+      floorGeom.rotateX(-Math.PI / 2);
+      const floorMesh = new THREE.Mesh(floorGeom, floorMat);
+      floorMesh.position.set(0, -0.08, 0);
+      group.add(floorMesh);
+    } else {
+      const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(L, 0.08, W), floorMat);
+      floorMesh.position.set(0, -0.04, 0);
+      group.add(floorMesh);
+    }
 
     const wallTex = makeWallTexture(THREE, result.input.wallFinish);
     wallTex.repeat.set(Math.max(1, L / 1.5), Math.max(1, H / 1.5));
@@ -232,19 +251,34 @@
     west.position.set(-L / 2 - 0.1, 0, W / 2);
     group.add(west);
 
-    // East (+X)
+    // East (+X, shortened by cutout width when L-shaped)
+    const eastLen = isL ? Math.max(0.3, W - cW) : W;
     const eastOps = result.input.openings.filter((o) => o.wall === "east");
-    const east = buildWallWithOpenings(THREE, W, H, eastOps, wallMat);
+    const east = buildWallWithOpenings(THREE, eastLen, H, eastOps, wallMat);
     east.rotation.y = -Math.PI / 2;
     east.position.set(L / 2 + 0.1, 0, -W / 2);
     group.add(east);
 
-    // South (+Z) cutaway or full
+    // L-shape inner cutout return walls
+    if (isL && cL > 0.2 && cW > 0.2) {
+      const innerSouth = buildWallWithOpenings(THREE, cL, H, [], wallMat);
+      innerSouth.rotation.y = Math.PI;
+      innerSouth.position.set(L / 2, 0, W / 2 - cW + 0.1);
+      group.add(innerSouth);
+
+      const innerEast = buildWallWithOpenings(THREE, cW, H, [], wallMat);
+      innerEast.rotation.y = -Math.PI / 2;
+      innerEast.position.set(L / 2 - cL + 0.1, 0, W / 2 - cW);
+      group.add(innerEast);
+    }
+
+    // South (+Z) cutaway or full (shortened when L-shaped)
     if (showSouthWall) {
+      const southLen = isL ? Math.max(0.3, L - cL) : L;
       const southOps = result.input.openings.filter((o) => o.wall === "south");
-      const south = buildWallWithOpenings(THREE, L, H, southOps, wallMat);
+      const south = buildWallWithOpenings(THREE, southLen, H, southOps, wallMat);
       south.rotation.y = Math.PI;
-      south.position.set(L / 2, 0, W / 2 + 0.1);
+      south.position.set(isL ? L / 2 - cL : L / 2, 0, W / 2 + 0.1);
       group.add(south);
     }
 
@@ -277,8 +311,11 @@
     if (!p) return;
     input = {
       ...input,
+      roomShape: p.roomShape ?? "rect",
       roomLengthMm: p.roomLengthMm,
       roomWidthMm: p.roomWidthMm,
+      cutoutLengthMm: p.cutoutLengthMm ?? 0,
+      cutoutWidthMm: p.cutoutWidthMm ?? 0,
       ceilingHeightMm: p.ceilingHeightMm,
       floorFinish: p.floorFinish,
       wallFinish: p.wallFinish,
@@ -488,6 +525,31 @@
       </div>
     </div>
 
+    <div class="grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        onclick={() => (input.roomShape = "rect")}
+        class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors {(input.roomShape ?? 'rect') === 'rect'
+          ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] text-[var(--accent-blueprint)]'
+          : 'border-[var(--border-structural)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}"
+      >
+        Rectangle Room
+      </button>
+      <button
+        type="button"
+        onclick={() => {
+          input.roomShape = "l-shape";
+          if (!input.cutoutLengthMm) input.cutoutLengthMm = Math.round(input.roomLengthMm * 0.35);
+          if (!input.cutoutWidthMm) input.cutoutWidthMm = Math.round(input.roomWidthMm * 0.35);
+        }}
+        class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors {input.roomShape === 'l-shape'
+          ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] text-[var(--accent-blueprint)]'
+          : 'border-[var(--border-structural)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}"
+      >
+        L-Shaped Room
+      </button>
+    </div>
+
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <SmartDimensionInput
         label="Length"
@@ -517,6 +579,31 @@
         compact
       />
     </div>
+
+    {#if input.roomShape === "l-shape"}
+      <div class="grid grid-cols-2 gap-3 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 p-3">
+        <SmartDimensionInput
+          label="Notch Cutout Length"
+          valueMm={input.cutoutLengthMm ?? Math.round(input.roomLengthMm * 0.35)}
+          onchange={(mm) => (input.cutoutLengthMm = mm)}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+          minMm={300}
+          maxMm={Math.max(400, input.roomLengthMm - 600)}
+          compact
+        />
+        <SmartDimensionInput
+          label="Notch Cutout Width"
+          valueMm={input.cutoutWidthMm ?? Math.round(input.roomWidthMm * 0.35)}
+          onchange={(mm) => (input.cutoutWidthMm = mm)}
+          {unitSystem}
+          defaultBareUnit={unitSystem === "metric" ? "m" : "ft"}
+          minMm={300}
+          maxMm={Math.max(400, input.roomWidthMm - 600)}
+          compact
+        />
+      </div>
+    {/if}
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
@@ -681,39 +768,82 @@
         </div>
 
         {#if viewTab === "2d"}
+          {@const L2 = result.input.roomLengthMm}
+          {@const W2 = result.input.roomWidthMm}
+          {@const cL2 = result.input.cutoutLengthMm ?? 0}
+          {@const cW2 = result.input.cutoutWidthMm ?? 0}
+          {@const isL2 = result.input.roomShape === "l-shape" && cL2 > 0 && cW2 > 0}
           <div class="p-4">
             <svg
-              viewBox={`-120 -120 ${input.roomLengthMm + 240} ${input.roomWidthMm + 240}`}
+              viewBox={`-160 -160 ${L2 + 320} ${W2 + 320}`}
               class="h-[328px] w-full"
               role="img"
               aria-label="2D dimensioned room floor plan"
             >
-              <rect
-                x="0"
-                y="0"
-                width={input.roomLengthMm}
-                height={input.roomWidthMm}
-                stroke-width={Math.max(24, input.roomLengthMm * 0.012)}
-                class="fill-[#f8fafc] stroke-[#164e9b] dark:fill-[#151e29] dark:stroke-[#5da0f8]"
-              />
+              {#if isL2}
+                <polygon
+                  points={`0,0 ${L2},0 ${L2},${W2 - cW2} ${L2 - cL2},${W2 - cW2} ${L2 - cL2},${W2} 0,${W2}`}
+                  stroke-width={Math.max(24, L2 * 0.012)}
+                  class="fill-[#f8fafc] stroke-[#164e9b] dark:fill-[#151e29] dark:stroke-[#5da0f8]"
+                />
+                <rect
+                  x={L2 - cL2}
+                  y={W2 - cW2}
+                  width={cL2}
+                  height={cW2}
+                  fill="none"
+                  stroke="var(--status-waste)"
+                  stroke-width={Math.max(14, L2 * 0.006)}
+                  stroke-dasharray="70 50"
+                />
+                <text
+                  x={L2 - cL2 / 2}
+                  y={W2 - cW2 / 2}
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  font-size={Math.max(85, L2 * 0.032)}
+                  class="fill-[var(--status-waste)] font-mono-num"
+                >
+                  Notch {formatMm(cL2, unitSystem)} × {formatMm(cW2, unitSystem)}
+                </text>
+              {:else}
+                <rect
+                  x="0"
+                  y="0"
+                  width={L2}
+                  height={W2}
+                  stroke-width={Math.max(24, L2 * 0.012)}
+                  class="fill-[#f8fafc] stroke-[#164e9b] dark:fill-[#151e29] dark:stroke-[#5da0f8]"
+                />
+              {/if}
               <text
-                x={input.roomLengthMm / 2}
-                y={input.roomWidthMm / 2}
+                x={isL2 ? (L2 - cL2) * 0.55 : L2 / 2}
+                y={isL2 ? (W2 - cW2) * 0.55 : W2 / 2}
                 text-anchor="middle"
                 dominant-baseline="middle"
-                font-size={Math.max(120, Math.min(input.roomLengthMm, input.roomWidthMm) * 0.08)}
+                font-size={Math.max(120, Math.min(L2, W2) * 0.075)}
                 class="fill-[var(--text-primary)] font-mono-num font-bold"
               >
                 {formatArea(result.floorAreaM2, unitSystem)}
               </text>
               <text
-                x={input.roomLengthMm / 2}
-                y={-40}
+                x={L2 / 2}
+                y={-55}
                 text-anchor="middle"
-                font-size={Math.max(95, input.roomLengthMm * 0.04)}
+                font-size={Math.max(95, L2 * 0.038)}
                 class="fill-[var(--text-secondary)] font-mono-num"
               >
-                {formatMm(input.roomLengthMm, unitSystem)}
+                {formatMm(L2, unitSystem)}
+              </text>
+              <text
+                x={-65}
+                y={W2 / 2}
+                text-anchor="middle"
+                transform={`rotate(-90 -65 ${W2 / 2})`}
+                font-size={Math.max(95, L2 * 0.038)}
+                class="fill-[var(--text-secondary)] font-mono-num"
+              >
+                {formatMm(W2, unitSystem)}
               </text>
             </svg>
           </div>

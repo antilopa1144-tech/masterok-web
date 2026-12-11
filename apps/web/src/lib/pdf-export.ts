@@ -7,6 +7,7 @@ import {
   formatWeight,
   SITE_CONFIG,
   type AiTakeoffResult,
+  type BaseboardTrimResult,
   type ConcreteCalculatorResult,
   type DeckCalculatorResult,
   type DrywallCalculatorResult,
@@ -24,6 +25,7 @@ import {
   type PaverPatioResult,
   type RoofingCalculatorResult,
   type Room3DResult,
+  type SidingResult,
   type StairCalculatorResult,
   type TileCalculatorResult,
   type UnitSystem,
@@ -1183,4 +1185,36 @@ export async function downloadPanelCutPdf(options: {
 
   const bytes = await doc.save();
   triggerPdfDownload(bytes, "rookberry-sheet-cut-plan.pdf");
+}
+
+export async function downloadSidingPdf(options: {
+  result: SidingResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Siding, Cladding & Exterior Trim Takeoff",
+    subtitle: `Net Area: ${formatArea(result.netAreaM2, result.input.unitSystem)} (${result.squaresUs} sq) | Wall: ${formatArea(result.wallAreaM2, result.input.unitSystem)} | Gable: ${formatArea(result.gableAreaM2, result.input.unitSystem)}`,
+    filename: "rookberry-siding-takeoff.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
+}
+
+export async function downloadBaseboardTrimPdf(options: {
+  result: BaseboardTrimResult;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { result } = options;
+  await downloadSimpleChecklistPdf({
+    title: "Baseboard, Crown & Trim Cut List",
+    subtitle: `Net Run: ${formatLinear(result.netLinearM, result.input.unitSystem)} | Corners: ${result.insideCorners} in / ${result.outsideCorners} out | Exact Sticks: ${result.cutList.stockCount}`,
+    filename: "rookberry-baseboard-trim.pdf",
+    materials: result.materials,
+    paperFormat: options.paperFormat,
+    currencySymbol: options.currencySymbol,
+  });
 }

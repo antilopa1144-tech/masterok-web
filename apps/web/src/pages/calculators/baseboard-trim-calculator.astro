@@ -1,0 +1,92 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BaseboardTrimStudio from "../../components/studio/BaseboardTrimStudio.svelte";
+
+const pageUrl = `${SITE_CONFIG.url}/calculators/baseboard-trim-calculator`;
+
+const faqs = [
+  {
+    q: "Should doorway openings be subtracted for baseboard and crown molding?",
+    a: "For baseboard and quarter-round shoe molding, doorway widths are subtracted because trim stops at door casings. For crown molding and ceiling coving, doorways are not subtracted since crown runs continuously around the upper perimeter.",
+  },
+  {
+    q: "Does this calculator generate an actual cut list?",
+    a: "Yes. Every wall run is packed onto standard 8', 12', 16' (US) or 2.4 m / 2.5 m / 3.0 m (UK/EU) molding lengths with saw kerf deduction and outside/inside miter counts.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Baseboard, Crown Molding & Trim Calculator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    url: pageUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Baseboard, Crown Molding & Skirting Trim Calculator — ${SITE_CONFIG.name}`}
+  description="Calculate baseboard, skirting, crown molding, door casing, caulk, brad nails, and an optimized 1D cut list for rectangular or L-shaped rooms."
+  canonicalPath="/calculators/baseboard-trim-calculator"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <header class="mb-6 space-y-2">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        Baseboard, Crown Molding &amp; Trim Studio
+      </h1>
+      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
+        Calculate molding sticks, corner miter counts, door casing architraves, acrylic caulk, and brad nails — complete with a 1D board-by-board cut map for rectangular or L-shaped rooms.
+      </p>
+    </header>
+
+    <BaseboardTrimStudio client:load />
+
+    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="surface-card p-6 lg:col-span-6">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Molding Heights &amp; Miter Angles</h2>
+        <table class="mt-3 w-full text-left text-xs">
+          <thead class="border-b border-[var(--border-structural)] text-[var(--text-secondary)]">
+            <tr>
+              <th class="py-2 pr-3 font-semibold">Profile</th>
+              <th class="py-2 pr-3 font-semibold">Typical Height</th>
+              <th class="py-2 font-semibold">Standard Corner Joint</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono-num divide-y divide-[var(--border-structural)] text-[var(--text-primary)]">
+            <tr><td class="py-2 pr-3">US Baseboard</td><td class="py-2 pr-3">3-1/4" to 5-1/4"</td><td class="py-2">Coped inside / 45° outside</td></tr>
+            <tr><td class="py-2 pr-3">UK Skirting Board</td><td class="py-2 pr-3">95 mm to 144 mm</td><td class="py-2">Scribed inside / 45° external</td></tr>
+            <tr><td class="py-2 pr-3">EU Sockelleiste</td><td class="py-2 pr-3">58 mm to 100 mm</td><td class="py-2">45° Gehrungsschnitt</td></tr>
+            <tr><td class="py-2 pr-3">38° / 45° Crown</td><td class="py-2 pr-3">3-5/8" to 5-1/4"</td><td class="py-2">Upside-down nested miter</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="surface-card p-6 lg:col-span-6">
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
+        <dl class="mt-3 space-y-4">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text-primary)]">{faq.q}</dt>
+              <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
