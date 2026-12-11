@@ -50,13 +50,13 @@ export interface StoredCutProgress {
   updatedAt: number;
 }
 
-class OrtharisDatabase extends Dexie {
+class RookberryDatabase extends Dexie {
   projects!: Table<StoredProject, string>;
   bomItems!: Table<StoredBomItem, string>;
   cutProgress!: Table<StoredCutProgress, string>;
 
   constructor() {
-    super("ortharis_v1");
+    super("rookberry_v1");
     this.version(1).stores({
       projects: "id, name, marketStandard, createdAt, updatedAt",
       bomItems: "id, projectId, sourceTool, category, checked, createdAt",
@@ -65,14 +65,14 @@ class OrtharisDatabase extends Dexie {
   }
 }
 
-let dbInstance: OrtharisDatabase | null = null;
+let dbInstance: RookberryDatabase | null = null;
 let dbUnavailable = false;
 
-export function getDb(): OrtharisDatabase | null {
+export function getDb(): RookberryDatabase | null {
   if (typeof window === "undefined" || dbUnavailable) return null;
   try {
     if (!dbInstance) {
-      dbInstance = new OrtharisDatabase();
+      dbInstance = new RookberryDatabase();
     }
     return dbInstance;
   } catch {

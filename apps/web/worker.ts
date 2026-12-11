@@ -116,7 +116,7 @@ export default {
     if (url.pathname === "/api/health") {
       return jsonResponse({
         ok: true,
-        service: "ortharis-web",
+        service: "rookberry-web",
         runtime: "cloudflare-workers",
         country: cf?.country ?? null,
         colo: cf?.colo ?? null,
@@ -245,7 +245,7 @@ export default {
             {
               role: "system",
               content:
-                `You are a construction takeoff assistant. Convert project notes into SI base units (mm, m2, m3, kg, L) and recommend matching Ortharis calculators for market=${regionHint}. Keep responses concise JSON or structured bullet points.`,
+                `You are a construction takeoff assistant. Convert project notes into SI base units (mm, m2, m3, kg, L) and recommend matching Rookberry calculators for market=${regionHint}. Keep responses concise JSON or structured bullet points.`,
             },
             { role: "user", content: prompt },
           ],

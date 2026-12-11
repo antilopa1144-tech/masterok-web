@@ -51,7 +51,7 @@ const fullToolUrl = new URL(sourcePath, SITE_CONFIG.url).toString();
       (() => {
         const sendHeight = () => {
           const h = document.documentElement.scrollHeight;
-          window.parent?.postMessage({ type: "ortharis:resize", height: h }, "*");
+          window.parent?.postMessage({ type: "rookberry:resize", height: h }, "*");
         };
         if (typeof ResizeObserver !== "undefined") {
           new ResizeObserver(sendHeight).observe(document.body);

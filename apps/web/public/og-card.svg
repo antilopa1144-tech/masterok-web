@@ -10,13 +10,14 @@
   <rect x="64" y="64" width="1072" height="502" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
 
   <rect x="112" y="114" width="64" height="64" rx="14" fill="#164E9B" />
-  <circle cx="144" cy="146" r="17" stroke="#FFFFFF" stroke-width="5.5" />
-  <path d="M144 129v17h17" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="144" cy="146" r="4" fill="#FFFFFF" />
+  <path d="M131 129h6v5h4v-5h6v5h4v-5h6v10l-4 4v15l4 4v4H131v-4l4-4v-15l-4-4v-10z" fill="#FFFFFF" />
+  <rect x="141" y="129" width="6" height="5" fill="#F59E0B" />
+  <rect x="140" y="148" width="8" height="10" rx="4" fill="#164E9B" />
+  <rect x="131" y="161" width="26" height="3" rx="1.5" fill="#F59E0B" />
 
-  <text x="196" y="156" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="700" fill="#0F172A">Ortharis</text>
+  <text x="196" y="156" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="700" fill="#0F172A">Rookberry</text>
   <rect x="760" y="124" width="328" height="42" rx="8" fill="#EFF6FF" stroke="#164E9B" stroke-opacity="0.35" />
-  <text x="924" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#164E9B">ortharis.com · US 1/16&quot; · UK · EU</text>
+  <text x="924" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#164E9B">rookberry.com · US 1/16&quot; · UK · EU</text>
 
   <text x="112" y="252" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Visual Construction Takeoff,</text>
   <text x="112" y="312" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Cut Lists &amp; 3D Room Plans</text>

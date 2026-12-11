@@ -4,9 +4,9 @@
 
 ## 1. Provisioned Cloudflare Resources (`antilopa1144.workers.dev`)
 
-- **Worker script target:** `ortharis-web` (`https://ortharis-web.antilopa1144.workers.dev`)
-- **AI Gateway:** `ortharis-ai-gateway` (300s cache TTL, logs enabled, 60 req/min sliding rate limit, auth enabled)
-- **Turnstile Widget:** `Ortharis Web` (managed mode, sitekey configured in `apps/web/wrangler.jsonc`)
+- **Worker script target:** `rookberry-web` (`https://rookberry-web.antilopa1144.workers.dev` and `https://rookberry.com`)
+- **AI Gateway:** `rookberry-ai-gateway` (300s cache TTL, logs enabled, 60 req/min sliding rate limit, auth enabled)
+- **Turnstile Widget:** `Rookberry Web` (managed mode, sitekey configured in `apps/web/wrangler.jsonc`)
 
 ## 2. Local Cloudflare Runtime Preview (`workerd`)
 
@@ -23,10 +23,10 @@ This builds `@kerfkit/core` and `@kerfkit/web` and starts `wrangler dev --port 8
 
 Every push to `main` (or manual `workflow_dispatch`) runs tests, typecheck, build, and `.github/workflows/deploy-cloudflare.yml` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (`140628216d6b88c1a2fd7a9db3d55825`).
 
-## 4. Custom Domain Setup (`ortharis.com`)
+## 4. Custom Domain Setup (`rookberry.com`)
 
-1. Register `ortharis.com` in Cloudflare Dashboard -> **Domain Registration -> Register Domains** (or transfer/point NS from Porkbun / Namecheap).
-2. Open **Workers & Pages** -> `ortharis-web` -> **Settings** -> **Domains & Routes** -> **Add Custom Domain** (`ortharis.com` and `www.ortharis.com`).
+1. Domain `rookberry.com` is active in Cloudflare Registrar (Zone ID `108152bd4e209cc44156df94eba15a8d`).
+2. Attached as Worker Custom Domains (`rookberry.com` and `www.rookberry.com`) pointing to `rookberry-web`.
 
 ## 5. Optional AI Takeoff & Turnstile Secrets
 
