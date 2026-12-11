@@ -1,4 +1,4 @@
-# KerfKit — International Visual Construction Takeoff & Cut-List Platform
+# Ortharis — International Visual Construction Takeoff & Cut-List Platform
 
 Visual construction calculators, 2D cut diagrams, 3D room planning, and store-ready material takeoffs targeting US, UK, and European markets (`en-US`, `en-GB`, `/de`, `/es`, `/pl`).
 

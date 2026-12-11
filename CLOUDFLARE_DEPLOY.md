@@ -4,9 +4,9 @@
 
 ## 1. Provisioned Cloudflare Resources (`antilopa1144.workers.dev`)
 
-- **Worker script target:** `kerfkit-web` (`https://kerfkit-web.antilopa1144.workers.dev`)
-- **AI Gateway:** `kerfkit-ai-gateway` (300s cache TTL, logs enabled, 60 req/min sliding rate limit, auth enabled)
-- **Turnstile Widget:** `KerfKit Web` (managed mode, sitekey configured in `apps/web/wrangler.jsonc`)
+- **Worker script target:** `ortharis-web` (`https://ortharis-web.antilopa1144.workers.dev`)
+- **AI Gateway:** `ortharis-ai-gateway` (300s cache TTL, logs enabled, 60 req/min sliding rate limit, auth enabled)
+- **Turnstile Widget:** `Ortharis Web` (managed mode, sitekey configured in `apps/web/wrangler.jsonc`)
 
 ## 2. Local Cloudflare Runtime Preview (`workerd`)
 
@@ -19,41 +19,16 @@ This builds `@kerfkit/core` and `@kerfkit/web` and starts `wrangler dev --port 8
 - `GET /api/region?country=GB` returns mapped `marketStandard`, `unitSystem`, and `locale` (production reads `request.cf.country`).
 - `POST /api/ai-takeoff` returns `503` until `AI_API_KEY` (and optional `CF_AIG_TOKEN` / `TURNSTILE_SECRET_KEY`) secrets are bound.
 
-## 3. First Deploy to `kerfkit-web.antilopa1144.workers.dev`
+## 3. Automated GitHub Actions Deploys
 
-Authenticate Wrangler once (required locally to upload the 123-file static asset bundle from `apps/web/dist`):
+Every push to `main` (or manual `workflow_dispatch`) runs tests, typecheck, build, and `.github/workflows/deploy-cloudflare.yml` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (`140628216d6b88c1a2fd7a9db3d55825`).
 
-```bash
-pnpm --filter @kerfkit/web exec wrangler login
-```
+## 4. Custom Domain Setup (`ortharis.com`)
 
-Deploy production Worker + static assets:
+1. Register `ortharis.com` in Cloudflare Dashboard -> **Domain Registration -> Register Domains** (or transfer/point NS from Porkbun / Namecheap).
+2. Open **Workers & Pages** -> `ortharis-web` -> **Settings** -> **Domains & Routes** -> **Add Custom Domain** (`ortharis.com` and `www.ortharis.com`).
 
-```bash
-pnpm deploy:cf
-```
-
-Need a quick temporary URL without logging in? Run inside `apps/web`:
-
-```bash
-pnpm exec wrangler deploy --temporary
-```
-
-## 4. Custom Domain Setup
-
-1. Open Cloudflare Dashboard -> **Workers & Pages** -> `kerfkit-web` -> **Settings** -> **Domains & Routes**.
-2. Click **Add** -> **Custom Domain** and enter your domain (e.g. `example.com` and `www.example.com`).
-3. Update `packages/core/src/site-config.ts` with your final domain name and brand before rebuilding, and add the domain to the `KerfKit Web` Turnstile widget in Cloudflare Dashboard.
-
-## 5. Automated GitHub Actions Deploys
-
-Add two repository secrets in GitHub (**Settings -> Secrets and variables -> Actions**):
-- `CLOUDFLARE_API_TOKEN` (API Token created from the **Edit Cloudflare Workers** template)
-- `CLOUDFLARE_ACCOUNT_ID` (`140628216d6b88c1a2fd7a9db3d55825`)
-
-Every push to `main` (or manual `workflow_dispatch`) runs tests, typecheck, build, and `.github/workflows/deploy-cloudflare.yml`.
-
-## 6. Binding AI Takeoff & Turnstile Secrets
+## 5. Optional AI Takeoff & Turnstile Secrets
 
 See `apps/web/.dev.vars.example`. Bind production secrets with:
 

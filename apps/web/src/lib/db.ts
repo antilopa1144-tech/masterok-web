@@ -50,13 +50,13 @@ export interface StoredCutProgress {
   updatedAt: number;
 }
 
-class KerfKitDatabase extends Dexie {
+class OrtharisDatabase extends Dexie {
   projects!: Table<StoredProject, string>;
   bomItems!: Table<StoredBomItem, string>;
   cutProgress!: Table<StoredCutProgress, string>;
 
   constructor() {
-    super("kerfkit_v1");
+    super("ortharis_v1");
     this.version(1).stores({
       projects: "id, name, marketStandard, createdAt, updatedAt",
       bomItems: "id, projectId, sourceTool, category, checked, createdAt",
@@ -65,14 +65,14 @@ class KerfKitDatabase extends Dexie {
   }
 }
 
-let dbInstance: KerfKitDatabase | null = null;
+let dbInstance: OrtharisDatabase | null = null;
 let dbUnavailable = false;
 
-export function getDb(): KerfKitDatabase | null {
+export function getDb(): OrtharisDatabase | null {
   if (typeof window === "undefined" || dbUnavailable) return null;
   try {
     if (!dbInstance) {
-      dbInstance = new KerfKitDatabase();
+      dbInstance = new OrtharisDatabase();
     }
     return dbInstance;
   } catch {

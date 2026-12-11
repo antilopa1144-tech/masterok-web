@@ -3,12 +3,12 @@
  * Rename the brand, domain, or contact details in this single file.
  */
 export const SITE_CONFIG = {
-  name: "KerfKit",
+  name: "Ortharis",
   tagline: "Visual construction takeoff, cut lists & material calculators",
-  domain: "kerfkit.com",
-  url: "https://kerfkit.com",
-  supportEmail: "hello@kerfkit.com",
+  domain: "ortharis.com",
+  url: "https://ortharis.com",
+  supportEmail: "hello@ortharis.com",
   foundingYear: 2026,
-  lastReviewed: "2026-12-10",
-  embedAttributionLabel: "Powered by KerfKit",
+  lastReviewed: "2026-12-11",
+  embedAttributionLabel: "Powered by Ortharis",
 } as const;

@@ -8,9 +8,9 @@ import {
 
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY_MARKET = "kerfkit_market_v1";
-const STORAGE_KEY_UNITS = "kerfkit_units_v1";
-const STORAGE_KEY_THEME = "kerfkit_theme_v1";
+const STORAGE_KEY_MARKET = "ortharis_market_v1";
+const STORAGE_KEY_UNITS = "ortharis_units_v1";
+const STORAGE_KEY_THEME = "ortharis_theme_v1";
 
 class RegionStore {
   marketStandard = $state<MarketStandard>("us");

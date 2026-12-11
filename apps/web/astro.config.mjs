@@ -4,7 +4,7 @@ import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://kerfkit.com",
+  site: "https://ortharis.com",
   output: "static",
   trailingSlash: "never",
   integrations: [svelte(), mdx()],

@@ -168,7 +168,7 @@ export async function downloadLinearCutPdf(options: {
   }
 
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-cut-list.pdf");
+  triggerPdfDownload(bytes, "ortharis-cut-list.pdf");
 }
 
 export async function downloadDrywallPdf(options: {
@@ -276,7 +276,7 @@ export async function downloadDrywallPdf(options: {
   }
 
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-drywall-takeoff.pdf");
+  triggerPdfDownload(bytes, "ortharis-drywall-takeoff.pdf");
 }
 
 export async function downloadProjectBomPdf(options: {
@@ -348,7 +348,7 @@ export async function downloadProjectBomPdf(options: {
   });
 
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-project-bom.pdf");
+  triggerPdfDownload(bytes, "ortharis-project-bom.pdf");
 }
 
 async function appendMaterialChecklistToPdf(
@@ -451,7 +451,7 @@ export async function downloadConcretePdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-concrete-takeoff.pdf");
+  triggerPdfDownload(bytes, "ortharis-concrete-takeoff.pdf");
 }
 
 export async function downloadDeckPdf(options: {
@@ -534,7 +534,7 @@ export async function downloadDeckPdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-deck-plan.pdf");
+  triggerPdfDownload(bytes, "ortharis-deck-plan.pdf");
 }
 
 export async function downloadTilePdf(options: {
@@ -618,7 +618,7 @@ export async function downloadTilePdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-tile-layout.pdf");
+  triggerPdfDownload(bytes, "ortharis-tile-layout.pdf");
 }
 
 export async function downloadStairsPdf(options: {
@@ -670,7 +670,7 @@ export async function downloadStairsPdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-stair-stringer.pdf");
+  triggerPdfDownload(bytes, "ortharis-stair-stringer.pdf");
 }
 
 export async function downloadRoofingPdf(options: {
@@ -722,7 +722,7 @@ export async function downloadRoofingPdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-roofing-takeoff.pdf");
+  triggerPdfDownload(bytes, "ortharis-roofing-takeoff.pdf");
 }
 
 export async function downloadLandscapePdf(options: {
@@ -774,7 +774,7 @@ export async function downloadLandscapePdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-landscape-takeoff.pdf");
+  triggerPdfDownload(bytes, "ortharis-landscape-takeoff.pdf");
 }
 
 export async function downloadRoom3dPdf(options: {
@@ -826,7 +826,7 @@ export async function downloadRoom3dPdf(options: {
     rgb,
   );
   const bytes = await doc.save();
-  triggerPdfDownload(bytes, "kerfkit-room-3d-schedule.pdf");
+  triggerPdfDownload(bytes, "ortharis-room-3d-schedule.pdf");
 }
 
 async function downloadSimpleChecklistPdf(options: {
@@ -891,7 +891,7 @@ export async function downloadFramingPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Wall Framing & Board Feet Sheet",
     subtitle: `Wall: ${formatMm(result.input.wallLengthMm, result.input.unitSystem)} x ${formatMm(result.input.wallHeightMm, result.input.unitSystem)} | Studs: ${result.totalStudSticks} | Volume: ${result.totalBoardFeet} BF`,
-    filename: "kerfkit-wall-framing.pdf",
+    filename: "ortharis-wall-framing.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -907,7 +907,7 @@ export async function downloadPaintPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Paint & Primer Shopping Sheet",
     subtitle: `Net Walls: ${formatArea(result.netWallAreaM2, result.input.unitSystem)} | Paint: ${formatLiquid(result.wallPaintLiters, result.input.marketStandard)} (${result.wallPaintPlan.displayName})`,
-    filename: "kerfkit-paint-takeoff.pdf",
+    filename: "ortharis-paint-takeoff.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -923,7 +923,7 @@ export async function downloadFencePdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Fence Post, Picket & Concrete Sheet",
     subtitle: `Run: ${formatLinear(result.totalRunMm / 1000, result.input.unitSystem)} | Posts: ${result.postCount} | Pickets: ${result.picketCount} | Concrete: ${result.concreteBags} bags`,
-    filename: "kerfkit-fence-takeoff.pdf",
+    filename: "ortharis-fence-takeoff.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -939,7 +939,7 @@ export async function downloadLightingPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Recessed Lighting Ceiling Plan",
     subtitle: `Room: ${formatArea(result.roomAreaM2, result.input.unitSystem)} | Fixtures: ${result.actualCount} (${result.columns}x${result.rows}) | Output: ${result.achievedLux} lx (${result.achievedFootCandles} fc)`,
-    filename: "kerfkit-lighting-plan.pdf",
+    filename: "ortharis-lighting-plan.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -955,7 +955,7 @@ export async function downloadWireGaugePdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Wire Gauge & Voltage Drop Sheet",
     subtitle: `Circuit: ${result.input.loadAmps}A @ ${result.input.voltage}V (${result.input.phase}) | Wire: ${result.recommendedSize?.shortLabel ?? "Exceeds table"} | Drop: ${result.voltageDropPercent}% (${result.deliveredVoltage}V) | Breaker: ${result.breakerRatingAmps}A`,
-    filename: "kerfkit-wire-gauge.pdf",
+    filename: "ortharis-wire-gauge.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -971,7 +971,7 @@ export async function downloadInsulationPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Insulation R-Value & Takeoff Sheet",
     subtitle: `Effective Area: ${formatArea(result.effectiveAreaM2, result.input.unitSystem)} | Spec: ${result.spec.shortLabel} (R-${result.rValueUs} / U=${result.uValueWm2K}) | Order: ${result.activeScenario.purchasePacks} packs`,
-    filename: "kerfkit-insulation-takeoff.pdf",
+    filename: "ortharis-insulation-takeoff.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -987,7 +987,7 @@ export async function downloadPaverPatioPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Paver Patio, Base & Edging Takeoff",
     subtitle: `Area: ${formatArea(result.areaM2, result.input.unitSystem)} | Pavers: ${result.activeScenario.purchasePavers} (${result.activeScenario.purchasePacks} packs) | Base: ${formatVolume(result.gravelBaseVolumeM3, result.input.unitSystem)}`,
-    filename: "kerfkit-paver-patio.pdf",
+    filename: "ortharis-paver-patio.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -1003,7 +1003,7 @@ export async function downloadHvacPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "HVAC BTU & Mini-Split Sizing Sheet",
     subtitle: `Area: ${formatArea(result.areaM2, result.input.unitSystem)} | Peak Load: ${result.adjustedBtuPerHr} BTU/h (${result.adjustedKw} kW) | Recommended Unit: ${result.activeScenario.equipmentLabel}`,
-    filename: "kerfkit-hvac-sizing.pdf",
+    filename: "ortharis-hvac-sizing.pdf",
     materials: result.materials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
@@ -1019,7 +1019,7 @@ export async function downloadAiTakeoffPdf(options: {
   await downloadSimpleChecklistPdf({
     title: "Multi-Trade Project Takeoff Summary",
     subtitle: `Trades: ${result.modules.map((m) => m.title).join(", ")} | Total Lines: ${result.combinedMaterials.length}`,
-    filename: "kerfkit-project-takeoff.pdf",
+    filename: "ortharis-project-takeoff.pdf",
     materials: result.combinedMaterials,
     paperFormat: options.paperFormat,
     currencySymbol: options.currencySymbol,
