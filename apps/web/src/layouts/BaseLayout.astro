@@ -38,7 +38,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#164E9B" />
+    <meta name="theme-color" content="#7D194D" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap.xml" />
@@ -91,109 +91,104 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
-    <header class="sticky top-0 z-40 border-b border-[var(--border-structural)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div class="flex items-center gap-6">
-          <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]">
-            <svg width="28" height="28" viewBox="0 0 64 64" fill="none" class="shrink-0 rounded-md" aria-hidden="true">
-              <rect width="64" height="64" rx="14" fill="#164E9B" />
-              <path d="M19 15h6v5h4v-5h6v5h4v-5h6v10l-4 4v15l4 4v4H19v-4l4-4V29l-4-4V15z" fill="#FFFFFF" />
-              <rect x="29" y="15" width="6" height="5" fill="#F59E0B" />
-              <rect x="28" y="34" width="8" height="10" rx="4" fill="#164E9B" />
-              <rect x="19" y="47" width="26" height="3" rx="1.5" fill="#F59E0B" />
-            </svg>
-            <span class="text-base">{SITE_CONFIG.name}</span>
-          </a>
-
-          <nav aria-label="Primary" class="hidden items-center gap-4 text-sm font-medium text-[var(--text-secondary)] lg:flex">
-            <a
-              href="/planners/room-3d"
-              class="rounded-md bg-[var(--accent-blueprint-soft)] px-2.5 py-1 font-semibold text-[var(--accent-blueprint)] hover:opacity-90"
-            >
-              3D Room Planner
+    <!-- Floating Single-Row Glass Header -->
+    <div class="sticky top-3 z-40 mx-auto w-full max-w-7xl px-3 sm:px-6">
+      <header class="glass-nav rounded-2xl px-3.5 py-2 sm:px-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-6">
+            <a href="/" class="flex items-center gap-2.5 font-bold tracking-tight text-[var(--text-primary)]">
+              <svg width="26" height="26" viewBox="0 0 64 64" fill="none" class="shrink-0 rounded-lg" aria-hidden="true">
+                <rect width="64" height="64" rx="14" fill="var(--accent-blueprint)" />
+                <path d="M19 15h6v5h4v-5h6v5h4v-5h6v10l-4 4v15l4 4v4H19v-4l4-4V29l-4-4V15z" fill="#FFFFFF" />
+                <rect x="29" y="15" width="6" height="5" fill="#DFB782" />
+                <rect x="28" y="34" width="8" height="10" rx="4" fill="var(--accent-blueprint)" />
+                <rect x="19" y="47" width="26" height="3" rx="1.5" fill="#DFB782" />
+              </svg>
+              <span class="text-base">{SITE_CONFIG.name}</span>
+              <span class="hidden rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)]/70 px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] xl:inline-flex">
+                Studio
+              </span>
             </a>
-            <a href="/tools/ai-takeoff" class="rounded-md bg-[var(--accent-brass-soft)] px-2.5 py-1 font-semibold text-[var(--accent-brass)] hover:opacity-90">
-              AI Takeoff
-            </a>
-            <a href="/tools/cut-list-optimizer" class="hover:text-[var(--text-primary)]">Cut List</a>
-            <a href="/tools/sheet-cut-optimizer" class="hover:text-[var(--text-primary)]">2D Sheet Cut</a>
 
-            <details class="relative">
-              <summary class="list-none cursor-pointer select-none hover:text-[var(--text-primary)]">
-                Calculators ▾
-              </summary>
-              <div class="surface-card absolute left-0 top-full z-50 mt-2 grid w-[34rem] grid-cols-2 gap-1 p-2.5 shadow-lg">
-                <a href="/calculators/drywall-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Drywall &amp; Plasterboard</a>
-                <a href="/calculators/wall-framing-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Wall Framing &amp; Board Feet</a>
-                <a href="/calculators/concrete-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Concrete Slab &amp; Bags</a>
-                <a href="/calculators/deck-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Deck Board &amp; Joist Studio</a>
-                <a href="/calculators/tile-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Tile &amp; Flooring Layout</a>
-                <a href="/calculators/stair-stringer-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Stair Stringer Blueprint</a>
-                <a href="/calculators/roofing-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Roofing Pitch &amp; Squares</a>
-                <a href="/calculators/mulch-gravel-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Mulch, Gravel &amp; Topsoil</a>
-                <a href="/calculators/paint-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Paint &amp; Primer Studio</a>
-                <a href="/calculators/fence-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Fence Post &amp; Pickets</a>
-                <a href="/tools/lighting-layout-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Recessed Lighting Layout</a>
-                <a href="/calculators/wire-gauge-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Wire Gauge &amp; Voltage Drop</a>
-                <a href="/calculators/insulation-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Insulation &amp; R-Value</a>
-                <a href="/calculators/paver-patio-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Paver Patio &amp; Base</a>
-                <a href="/calculators/hvac-btu-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">HVAC BTU &amp; Mini-Split</a>
-                <a href="/calculators/siding-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Siding &amp; Cladding</a>
-                <a href="/calculators/baseboard-trim-calculator" class="rounded-md px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Baseboard &amp; Crown Trim</a>
-              </div>
-            </details>
+            <nav aria-label="Primary" class="hidden items-center gap-5 text-xs font-medium text-[var(--text-secondary)] lg:flex">
+              <a
+                href="/planners/room-3d"
+                class="rounded-full bg-[var(--accent-blueprint-soft)] px-3 py-1 font-semibold text-[var(--accent-blueprint)] transition-opacity hover:opacity-90"
+              >
+                3D Studio
+              </a>
+              <a href="/tools/sheet-cut-optimizer" class="hover:text-[var(--text-primary)]">2D Sheet Cut</a>
 
-            <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
-            <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
-          </nav>
+              <details class="relative">
+                <summary class="list-none cursor-pointer select-none hover:text-[var(--text-primary)]">
+                  Studios ▾
+                </summary>
+                <div class="glass-panel absolute left-0 top-full z-50 mt-3 grid w-[36rem] grid-cols-2 gap-1 p-3 shadow-2xl">
+                  <a href="/tools/ai-takeoff" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-blueprint)] hover:bg-[var(--bg-subtle)]">AI Project Takeoff Brief</a>
+                  <a href="/tools/cut-list-optimizer" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">1D Linear Cut Optimizer</a>
+                  <a href="/calculators/drywall-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Drywall &amp; Plasterboard</a>
+                  <a href="/calculators/wall-framing-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Wall Framing &amp; Board Feet</a>
+                  <a href="/calculators/concrete-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Concrete Slab &amp; Bags</a>
+                  <a href="/calculators/deck-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Deck Board &amp; Joist Studio</a>
+                  <a href="/calculators/tile-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Tile &amp; Flooring Layout</a>
+                  <a href="/calculators/stair-stringer-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Stair Stringer Blueprint</a>
+                  <a href="/calculators/roofing-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Roofing Pitch &amp; Squares</a>
+                  <a href="/calculators/mulch-gravel-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Mulch, Gravel &amp; Topsoil</a>
+                  <a href="/calculators/paint-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Paint &amp; Primer Studio</a>
+                  <a href="/calculators/fence-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Fence Post &amp; Pickets</a>
+                  <a href="/tools/lighting-layout-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Recessed Lighting Layout</a>
+                  <a href="/calculators/wire-gauge-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Wire Gauge &amp; Voltage Drop</a>
+                  <a href="/calculators/insulation-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Insulation &amp; R-Value</a>
+                  <a href="/calculators/paver-patio-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Paver Patio &amp; Base</a>
+                  <a href="/calculators/hvac-btu-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">HVAC BTU &amp; Mini-Split</a>
+                  <a href="/calculators/siding-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Siding &amp; Cladding</a>
+                  <a href="/calculators/baseboard-trim-calculator" class="rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]">Baseboard &amp; Crown Trim</a>
+                </div>
+              </details>
+
+              <a href="/projects" class="hover:text-[var(--text-primary)]">Projects</a>
+              <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
+            </nav>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <ToolSearchModal client:load />
+            <RegionalBar client:load />
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <ToolSearchModal client:load />
-          <RegionalBar client:load />
-        </div>
-      </div>
-      <!-- Compact mobile/tablet tool strip -->
-      <nav aria-label="Mobile quick links" class="flex gap-3 overflow-x-auto border-t border-[var(--border-structural)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] lg:hidden">
-        <a href="/planners/room-3d" class="shrink-0 font-semibold text-[var(--accent-blueprint)]">3D Room</a>
-        <a href="/tools/ai-takeoff" class="shrink-0 font-semibold text-[var(--accent-brass)]">AI Takeoff</a>
-        <a href="/tools/cut-list-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">Cut List</a>
-        <a href="/tools/sheet-cut-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">2D Sheet</a>
-        <a href="/calculators/drywall-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Drywall</a>
-        <a href="/calculators/wall-framing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Framing</a>
-        <a href="/calculators/concrete-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Concrete</a>
-        <a href="/calculators/deck-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Deck</a>
-        <a href="/calculators/tile-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Tile</a>
-        <a href="/calculators/stair-stringer-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Stairs</a>
-        <a href="/calculators/roofing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Roofing</a>
-        <a href="/calculators/mulch-gravel-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Mulch</a>
-        <a href="/calculators/paint-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Paint</a>
-        <a href="/calculators/fence-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Fence</a>
-        <a href="/tools/lighting-layout-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Lighting</a>
-        <a href="/calculators/wire-gauge-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Wire Gauge</a>
-        <a href="/calculators/insulation-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Insulation</a>
-        <a href="/calculators/paver-patio-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Pavers</a>
-        <a href="/calculators/hvac-btu-calculator" class="shrink-0 hover:text-[var(--text-primary)]">HVAC</a>
-        <a href="/calculators/siding-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Siding</a>
-        <a href="/calculators/baseboard-trim-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Baseboard</a>
-        <a href="/guides" class="shrink-0 hover:text-[var(--text-primary)]">Guides</a>
-        <a href="/projects" class="shrink-0 hover:text-[var(--text-primary)]">Project BOM</a>
-      </nav>
-    </header>
+        <!-- Compact Mobile Quick Links -->
+        <nav aria-label="Mobile quick links" class="mt-2 flex gap-3.5 overflow-x-auto border-t border-[var(--border-structural)] pt-2 text-xs font-medium text-[var(--text-secondary)] lg:hidden">
+          <a href="/planners/room-3d" class="shrink-0 font-semibold text-[var(--accent-blueprint)]">3D Studio</a>
+          <a href="/tools/sheet-cut-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">2D Sheet</a>
+          <a href="/tools/cut-list-optimizer" class="shrink-0 hover:text-[var(--text-primary)]">Cut List</a>
+          <a href="/tools/ai-takeoff" class="shrink-0 hover:text-[var(--text-primary)]">AI Takeoff</a>
+          <a href="/calculators/drywall-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Drywall</a>
+          <a href="/calculators/wall-framing-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Framing</a>
+          <a href="/calculators/concrete-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Concrete</a>
+          <a href="/calculators/deck-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Deck</a>
+          <a href="/calculators/tile-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Tile</a>
+          <a href="/calculators/siding-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Siding</a>
+          <a href="/calculators/baseboard-trim-calculator" class="shrink-0 hover:text-[var(--text-primary)]">Baseboard</a>
+          <a href="/guides" class="shrink-0 hover:text-[var(--text-primary)]">Guides</a>
+          <a href="/projects" class="shrink-0 hover:text-[var(--text-primary)]">Projects</a>
+        </nav>
+      </header>
+    </div>
 
-    <main class="flex-1">
+    <main class="flex-1 pt-2">
       <slot />
     </main>
 
-    <footer class="mt-16 border-t border-[var(--border-structural)] bg-[var(--bg-surface)]">
+    <footer class="mt-16 border-t border-[var(--border-structural)] bg-[var(--bg-surface)]/70">
       <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6">
         <div class="space-y-1">
           <p class="font-semibold text-[var(--text-primary)]">{SITE_CONFIG.name}</p>
-          <p>{SITE_CONFIG.tagline} — US Imperial & European Metric standards.</p>
+          <p>{SITE_CONFIG.tagline} — US Imperial, UK &amp; European Metric standards.</p>
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
-          <a href="/projects" class="hover:text-[var(--text-primary)]">Project BOM</a>
+          <a href="/projects" class="hover:text-[var(--text-primary)]">Projects</a>
           <a href="/about" class="hover:text-[var(--text-primary)]">About</a>
           <a href="/privacy" class="hover:text-[var(--text-primary)]">Privacy</a>
           <a href="/terms" class="hover:text-[var(--text-primary)]">Terms</a>

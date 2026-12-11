@@ -4,8 +4,8 @@
   "description": "Visual construction takeoff, 3D room planner, cut diagrams, and material calculators for US, UK, and European standards.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F8F9FA",
-  "theme_color": "#164E9B",
+  "background_color": "#F6F4F0",
+  "theme_color": "#7D194D",
   "icons": [
     {
       "src": "/favicon.svg",

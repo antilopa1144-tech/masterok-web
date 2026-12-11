@@ -167,6 +167,7 @@
     await db.projects.update(activeProjectId, { updatedAt: now });
     customName = "";
     customQty = 1;
+    customUnit = "pcs";
     customPrice = 0;
     await refreshAll();
   }

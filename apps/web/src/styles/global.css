@@ -8,43 +8,47 @@
 }
 
 :root {
-  --bg-canvas: #f8f9fa;
+  --bg-canvas: #f6f4f0;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f4f8;
-  --border-structural: #d8dee6;
-  --border-strong: #b4c0ce;
-  --text-primary: #111820;
-  --text-secondary: #52606d;
-  --accent-blueprint: #164e9b;
-  --accent-blueprint-hover: #0f3a75;
-  --accent-blueprint-soft: #ebf3ff;
-  --accent-brass: #b8730b;
-  --accent-brass-soft: #fef6e6;
-  --status-reusable: #166534;
-  --status-reusable-soft: #dcfce7;
-  --status-waste: #b91c1c;
-  --status-waste-soft: #fee2e2;
-  --grid-line: rgba(22, 78, 155, 0.055);
+  --bg-subtle: #eeeae2;
+  --border-structural: #e3ddd3;
+  --border-strong: #c9c0b3;
+  --text-primary: #171412;
+  --text-secondary: #625a53;
+  --accent-blueprint: #7d194d;
+  --accent-blueprint-hover: #64123c;
+  --accent-blueprint-soft: #f6e8f0;
+  --accent-brass: #b27d3b;
+  --accent-brass-soft: #faf1e3;
+  --status-reusable: #1e6b47;
+  --status-reusable-soft: #e3f3eb;
+  --status-waste: #b9382c;
+  --status-waste-soft: #fceae8;
+  --grid-line: rgba(125, 25, 77, 0.045);
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(23, 20, 18, 0.09);
 }
 
 html.dark {
-  --bg-canvas: #0f1419;
-  --bg-surface: #171e26;
-  --bg-subtle: #1e2733;
-  --border-structural: #293542;
-  --border-strong: #3c4c5d;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent-blueprint: #5da0f8;
-  --accent-blueprint-hover: #82b7fa;
-  --accent-blueprint-soft: rgba(93, 160, 248, 0.14);
-  --accent-brass: #f5b731;
-  --accent-brass-soft: rgba(245, 183, 49, 0.14);
+  --bg-canvas: #120f0d;
+  --bg-surface: #1b1714;
+  --bg-subtle: #241f1b;
+  --border-structural: #322b25;
+  --border-strong: #4a4037;
+  --text-primary: #f5f1eb;
+  --text-secondary: #a69b90;
+  --accent-blueprint: #c82e7a;
+  --accent-blueprint-hover: #df4190;
+  --accent-blueprint-soft: rgba(200, 46, 122, 0.16);
+  --accent-brass: #dfb782;
+  --accent-brass-soft: rgba(223, 183, 130, 0.13);
   --status-reusable: #4ade80;
   --status-reusable-soft: rgba(74, 222, 128, 0.14);
   --status-waste: #f87171;
   --status-waste-soft: rgba(248, 113, 113, 0.14);
-  --grid-line: rgba(93, 160, 248, 0.06);
+  --grid-line: rgba(223, 183, 130, 0.055);
+  --glass-bg: rgba(26, 22, 19, 0.82);
+  --glass-border: rgba(255, 236, 215, 0.11);
 }
 
 @layer base {
@@ -82,17 +86,54 @@ html.dark {
   background-size: 20px 20px;
 }
 
+.hero-atmosphere {
+  background-image:
+    radial-gradient(circle at 74% 32%, rgba(178, 125, 59, 0.12), transparent 46%),
+    radial-gradient(circle at 16% 18%, rgba(125, 25, 77, 0.06), transparent 42%);
+}
+
+html.dark .hero-atmosphere {
+  background-image:
+    radial-gradient(circle at 52% 40%, rgba(223, 183, 130, 0.11), transparent 52%),
+    radial-gradient(circle at 82% 18%, rgba(200, 46, 122, 0.14), transparent 44%);
+}
+
+.glass-nav {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 32px -18px rgba(18, 15, 13, 0.18);
+}
+
+.glass-panel {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+}
+
+.floating-dock {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 44px -16px rgba(18, 15, 13, 0.22);
+}
+
 .surface-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-structural);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px -12px rgba(23, 20, 18, 0.08);
 }
 
 .field-input {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-structural);
   color: var(--text-primary);
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 

@@ -44,12 +44,11 @@
   type="button"
   onclick={openModal}
   aria-label="Search calculators and tools"
-  class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+  class="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-subtle)]/80 px-2.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
 >
   <Search class="h-3.5 w-3.5" />
-  <span class="hidden sm:inline">Search tools...</span>
-  <kbd class="font-mono-num hidden rounded border border-[var(--border-structural)] bg-[var(--bg-surface)] px-1 py-0.5 text-[10px] md:inline">
-    Ctrl K
+  <kbd class="font-mono-num hidden text-[10px] font-medium sm:inline">
+    ⌘K
   </kbd>
 </button>
 

@@ -1,33 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#CBD5E1" stroke-opacity="0.45" stroke-width="1" />
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#D8D0C5" stroke-opacity="0.55" stroke-width="1" />
     </pattern>
   </defs>
-  <rect width="1200" height="630" fill="#F8F9FA" />
+  <rect width="1200" height="630" fill="#F6F4F0" />
   <rect width="1200" height="630" fill="url(#grid)" />
 
-  <rect x="64" y="64" width="1072" height="502" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="#FFFFFF" stroke="#E3DDD3" stroke-width="2" />
 
-  <rect x="112" y="114" width="64" height="64" rx="14" fill="#164E9B" />
+  <rect x="112" y="114" width="64" height="64" rx="14" fill="#7D194D" />
   <path d="M131 129h6v5h4v-5h6v5h4v-5h6v10l-4 4v15l4 4v4H131v-4l4-4v-15l-4-4v-10z" fill="#FFFFFF" />
-  <rect x="141" y="129" width="6" height="5" fill="#F59E0B" />
-  <rect x="140" y="148" width="8" height="10" rx="4" fill="#164E9B" />
-  <rect x="131" y="161" width="26" height="3" rx="1.5" fill="#F59E0B" />
+  <rect x="141" y="129" width="6" height="5" fill="#DFB782" />
+  <rect x="140" y="148" width="8" height="10" rx="4" fill="#7D194D" />
+  <rect x="131" y="161" width="26" height="3" rx="1.5" fill="#DFB782" />
 
-  <text x="196" y="156" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="700" fill="#0F172A">Rookberry</text>
-  <rect x="760" y="124" width="328" height="42" rx="8" fill="#EFF6FF" stroke="#164E9B" stroke-opacity="0.35" />
-  <text x="924" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#164E9B">rookberry.com · US 1/16&quot; · UK · EU</text>
+  <text x="196" y="156" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="700" fill="#171412">Rookberry</text>
+  <rect x="748" y="124" width="340" height="42" rx="21" fill="#F6E8F0" stroke="#7D194D" stroke-opacity="0.3" />
+  <text x="918" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="600" fill="#7D194D">rookberry.com · US 1/16&quot; · UK · EU</text>
 
-  <text x="112" y="252" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Visual Construction Takeoff,</text>
-  <text x="112" y="312" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Cut Lists &amp; 3D Room Plans</text>
-  <text x="112" y="362" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#475569">Scale blueprints, store-ready material packaging, and instant PDF shop sheets.</text>
+  <text x="112" y="252" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="52" font-weight="700" fill="#171412">Design, calculate, build.</text>
+  <text x="112" y="314" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="34" font-weight="600" fill="#625A53">21 Visual Studios · 3D L-Rooms · 2D Cut Maps · Client Quotes</text>
 
-  <rect x="112" y="408" width="976" height="96" rx="12" fill="#F8FAFC" stroke="#CBD5E1" />
-  <rect x="136" y="432" width="420" height="48" rx="6" fill="#DBEAFE" stroke="#164E9B" stroke-width="2" />
-  <text x="346" y="463" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="600" fill="#0F172A">Stud 92-5/8&quot;</text>
-  <rect x="564" y="432" width="290" height="48" rx="6" fill="#FEF3C7" stroke="#B8730B" stroke-width="2" />
-  <text x="709" y="463" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="600" fill="#0F172A">Header 39&quot;</text>
-  <rect x="862" y="432" width="202" height="48" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="2" stroke-dasharray="6 4" />
-  <text x="963" y="463" text-anchor="middle" font-family="ui-monospace, monospace" font-size="18" font-weight="600" fill="#166534">Offcut 17-3/4&quot;</text>
+  <rect x="112" y="392" width="976" height="104" rx="14" fill="#FAF8F4" stroke="#E3DDD3" />
+  <rect x="136" y="420" width="400" height="48" rx="8" fill="#F6E8F0" stroke="#7D194D" stroke-width="2" />
+  <text x="336" y="451" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="600" fill="#7D194D">Side 24&quot; × 34-1/2&quot;</text>
+  <rect x="546" y="420" width="300" height="48" rx="8" fill="#FAF1E3" stroke="#B27D3B" stroke-width="2" />
+  <text x="696" y="451" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="600" fill="#8C5F28">3D L-Room 194 sq ft</text>
+  <rect x="856" y="420" width="208" height="48" rx="8" fill="#E3F3EB" stroke="#1E6B47" stroke-width="2" stroke-dasharray="6 4" />
+  <text x="960" y="451" text-anchor="middle" font-family="ui-monospace, monospace" font-size="18" font-weight="600" fill="#1E6B47">Bid $1,908.14</text>
 </svg>
