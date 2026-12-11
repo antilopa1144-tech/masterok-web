@@ -4,6 +4,7 @@ export * from "./units/dimension";
 export * from "./standards/materials";
 export * from "./engine/scenarios";
 export * from "./engine/packaging";
+export * from "./engine/quote";
 export * from "./layouts/linear-cut";
 export * from "./layouts/panel-cut";
 export * from "./layouts/sheet-cut";

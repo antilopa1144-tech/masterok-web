@@ -1,16 +1,32 @@
 import Dexie, { type Table } from "dexie";
 import type { MarketStandard } from "@kerfkit/core";
 
+export interface StoredQuoteSettings {
+  companyName: string;
+  clientName: string;
+  quoteNumber: string;
+  validDays: number;
+  markupPercent: number;
+  laborHours: number;
+  laborRate: number;
+  laborFlatFee: number;
+  taxPercent: number;
+  taxLabor: boolean;
+  notes: string;
+}
+
 export interface StoredProject {
   id: string;
   name: string;
   marketStandard: MarketStandard;
+  quoteSettings?: StoredQuoteSettings;
   createdAt: number;
   updatedAt: number;
 }
 
 export type BomSourceTool =
   | "linear-cut"
+  | "sheet-cut"
   | "drywall"
   | "concrete"
   | "deck"
@@ -27,7 +43,10 @@ export type BomSourceTool =
   | "insulation"
   | "paver-patio"
   | "hvac"
-  | "ai-takeoff";
+  | "siding"
+  | "baseboard-trim"
+  | "ai-takeoff"
+  | "custom";
 
 export interface StoredBomItem {
   id: string;

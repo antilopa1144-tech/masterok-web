@@ -23,6 +23,7 @@ import {
   type PanelCutResult,
   type PaperFormat,
   type PaverPatioResult,
+  type QuoteResult,
   type RoofingCalculatorResult,
   type Room3DResult,
   type SidingResult,
@@ -31,7 +32,7 @@ import {
   type UnitSystem,
   type WireGaugeResult,
 } from "@kerfkit/core";
-import type { StoredBomItem } from "./db";
+import type { StoredBomItem, StoredQuoteSettings } from "./db";
 
 function toPdfSafeText(text: string): string {
   return text
@@ -352,6 +353,216 @@ export async function downloadProjectBomPdf(options: {
 
   const bytes = await doc.save();
   triggerPdfDownload(bytes, "rookberry-project-bom.pdf");
+}
+
+export async function downloadClientQuotePdf(options: {
+  projectName: string;
+  quote: QuoteResult;
+  settings: StoredQuoteSettings;
+  taxLabel: string;
+  paperFormat: PaperFormat;
+  currencySymbol: string;
+}) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { projectName, quote, settings, taxLabel, paperFormat, currencySymbol } = options;
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const mono = await doc.embedFont(StandardFonts.Courier);
+  const [pageW, pageH] = getPageDimensions(paperFormat);
+
+  let page = doc.addPage([pageW, pageH]);
+  const margin = 42;
+  const contentW = pageW - margin * 2;
+  let y = pageH - 46;
+
+  const issuer = settings.companyName.trim() || `${SITE_CONFIG.name} Estimate`;
+  const client = settings.clientName.trim() || "Valued Client";
+  const quoteNum = settings.quoteNumber.trim() || "Q-1001";
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  page.drawText(toPdfSafeText(issuer), {
+    x: margin,
+    y,
+    size: 18,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  page.drawText(toPdfSafeText(`PROPOSAL #${quoteNum}`), {
+    x: pageW - margin - 130,
+    y,
+    size: 12,
+    font: fontBold,
+    color: rgb(0.12, 0.16, 0.22),
+  });
+  y -= 18;
+  page.drawText(
+    toPdfSafeText(`Prepared for: ${client}  |  Project: ${projectName}`),
+    { x: margin, y, size: 10, font, color: rgb(0.25, 0.3, 0.36) },
+  );
+  y -= 14;
+  page.drawText(
+    toPdfSafeText(`Date: ${todayStr}  |  Valid for ${settings.validDays} days`),
+    { x: margin, y, size: 9, font, color: rgb(0.4, 0.45, 0.5) },
+  );
+  y -= 24;
+
+  // Table header
+  page.drawRectangle({
+    x: margin,
+    y: y - 4,
+    width: contentW,
+    height: 18,
+    color: rgb(0.93, 0.96, 0.99),
+  });
+  page.drawText("Description", { x: margin + 6, y: y + 1, size: 9, font: fontBold, color: rgb(0.1, 0.16, 0.24) });
+  page.drawText("Qty", { x: pageW - margin - 175, y: y + 1, size: 9, font: fontBold, color: rgb(0.1, 0.16, 0.24) });
+  page.drawText("Unit", { x: pageW - margin - 120, y: y + 1, size: 9, font: fontBold, color: rgb(0.1, 0.16, 0.24) });
+  page.drawText("Amount", { x: pageW - margin - 56, y: y + 1, size: 9, font: fontBold, color: rgb(0.1, 0.16, 0.24) });
+  y -= 20;
+
+  for (const line of quote.lines) {
+    if (y < 110) {
+      page = doc.addPage([pageW, pageH]);
+      y = pageH - 46;
+    }
+    page.drawText(toPdfSafeText(line.name.slice(0, 54)), {
+      x: margin + 6,
+      y,
+      size: 9,
+      font,
+      color: rgb(0.12, 0.16, 0.2),
+    });
+    page.drawText(toPdfSafeText(`${line.quantity} ${line.unitLabel}`.slice(0, 12)), {
+      x: pageW - margin - 175,
+      y,
+      size: 9,
+      font: mono,
+      color: rgb(0.25, 0.3, 0.36),
+    });
+    page.drawText(toPdfSafeText(`${currencySymbol}${line.clientUnitPrice.toFixed(2)}`), {
+      x: pageW - margin - 120,
+      y,
+      size: 9,
+      font: mono,
+      color: rgb(0.25, 0.3, 0.36),
+    });
+    page.drawText(toPdfSafeText(`${currencySymbol}${line.clientLineTotal.toFixed(2)}`), {
+      x: pageW - margin - 62,
+      y,
+      size: 9,
+      font: mono,
+      color: rgb(0.1, 0.14, 0.2),
+    });
+    y -= 15;
+  }
+
+  if (quote.laborTotal > 0) {
+    if (y < 110) {
+      page = doc.addPage([pageW, pageH]);
+      y = pageH - 46;
+    }
+    const laborDesc =
+      quote.input.laborHours > 0 && quote.input.laborFlatFee > 0
+        ? `Installation Labor (${quote.input.laborHours} hrs @ ${currencySymbol}${quote.input.laborRate}/hr + ${currencySymbol}${quote.input.laborFlatFee} flat)`
+        : quote.input.laborHours > 0
+          ? `Installation Labor (${quote.input.laborHours} hrs @ ${currencySymbol}${quote.input.laborRate}/hr)`
+          : "Installation & Project Labor (Flat Fee)";
+    page.drawText(toPdfSafeText(laborDesc.slice(0, 62)), {
+      x: margin + 6,
+      y,
+      size: 9,
+      font: fontBold,
+      color: rgb(0.12, 0.16, 0.2),
+    });
+    page.drawText(toPdfSafeText(`${currencySymbol}${quote.laborTotal.toFixed(2)}`), {
+      x: pageW - margin - 62,
+      y,
+      size: 9,
+      font: mono,
+      color: rgb(0.1, 0.14, 0.2),
+    });
+    y -= 18;
+  }
+
+  // Totals block
+  y -= 8;
+  page.drawLine({
+    start: { x: pageW - margin - 220, y: y + 6 },
+    end: { x: pageW - margin, y: y + 6 },
+    thickness: 0.8,
+    color: rgb(0.75, 0.8, 0.86),
+  });
+
+  const totalsX = pageW - margin - 210;
+  const valX = pageW - margin - 68;
+
+  page.drawText("Subtotal:", { x: totalsX, y: y - 8, size: 9.5, font, color: rgb(0.25, 0.3, 0.36) });
+  page.drawText(toPdfSafeText(`${currencySymbol}${quote.preTaxSubtotal.toFixed(2)}`), {
+    x: valX,
+    y: y - 8,
+    size: 9.5,
+    font: mono,
+    color: rgb(0.12, 0.16, 0.22),
+  });
+
+  page.drawText(toPdfSafeText(`${taxLabel} (${quote.input.taxPercent}%):`), {
+    x: totalsX,
+    y: y - 24,
+    size: 9.5,
+    font,
+    color: rgb(0.25, 0.3, 0.36),
+  });
+  page.drawText(toPdfSafeText(`${currencySymbol}${quote.taxAmount.toFixed(2)}`), {
+    x: valX,
+    y: y - 24,
+    size: 9.5,
+    font: mono,
+    color: rgb(0.12, 0.16, 0.22),
+  });
+
+  page.drawText("Total Estimate:", {
+    x: totalsX,
+    y: y - 44,
+    size: 12,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+  page.drawText(toPdfSafeText(`${currencySymbol}${quote.grandTotal.toFixed(2)}`), {
+    x: valX,
+    y: y - 44,
+    size: 12,
+    font: fontBold,
+    color: rgb(0.08, 0.22, 0.45),
+  });
+
+  y -= 74;
+  if (settings.notes.trim() && y > 80) {
+    page.drawText("Scope & Terms:", { x: margin, y, size: 9.5, font: fontBold, color: rgb(0.15, 0.2, 0.28) });
+    y -= 13;
+    page.drawText(toPdfSafeText(settings.notes.trim().slice(0, 180)), {
+      x: margin,
+      y,
+      size: 8.5,
+      font,
+      color: rgb(0.3, 0.35, 0.4),
+    });
+    y -= 28;
+  }
+
+  if (y > 60) {
+    page.drawText("Client Acceptance Signature: ___________________________    Date: _______________", {
+      x: margin,
+      y: Math.max(46, y),
+      size: 9,
+      font,
+      color: rgb(0.25, 0.3, 0.36),
+    });
+  }
+
+  const bytes = await doc.save();
+  triggerPdfDownload(bytes, "rookberry-client-quote.pdf");
 }
 
 async function appendMaterialChecklistToPdf(
