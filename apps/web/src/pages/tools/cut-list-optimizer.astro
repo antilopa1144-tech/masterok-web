@@ -48,20 +48,29 @@ const jsonLd = [
   canonicalPath="/tools/cut-list-optimizer"
   jsonLd={jsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
-    <header class="mb-6 space-y-2">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        Linear Cut List Optimizer
-      </h1>
-      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
-        Minimize waste across framing lumber, decking, baseboards, trim, and metal profiles. Works in US fractional inches and metric millimeters with instant PDF shop sheets.
-      </p>
-    </header>
+  <div class="hero-atmosphere border-b border-[var(--border-structural)]">
+    <div class="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
+            Rookberry // 1D Linear Cutting
+          </p>
+          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Linear Cut List Optimizer
+          </h1>
+        </div>
+        <p class="max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
+          Minimize waste across framing lumber, decking, baseboards, trim, and metal profiles. Works in US fractional inches and metric millimeters with instant PDF shop sheets.
+        </p>
+      </header>
 
-    <LinearCutStudio client:load />
+      <LinearCutStudio client:load />
+    </div>
+  </div>
 
-    <!-- Static 0-JS Reference Guide & GEO Tables -->
-    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <!-- Static 0-JS Reference Guide & GEO Tables -->
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="surface-card p-6 lg:col-span-7">
         <h2 class="text-lg font-bold text-[var(--text-primary)]">
           US Nominal vs. Actual Lumber Dimensions Reference

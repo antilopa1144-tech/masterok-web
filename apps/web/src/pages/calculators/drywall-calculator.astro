@@ -48,20 +48,29 @@ const jsonLd = [
   canonicalPath="/calculators/drywall-calculator"
   jsonLd={jsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
-    <header class="mb-6 space-y-2">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        Drywall &amp; Plasterboard Studio
-      </h1>
-      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
-        Calculate exact sheets, compare horizontal vs. vertical layouts on a live 2D wall elevation, and generate a store-ready shopping list for framing, fasteners, joint compound, tape, and primer.
-      </p>
-    </header>
+  <div class="hero-atmosphere border-b border-[var(--border-structural)]">
+    <div class="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
+            Rookberry // Drywall &amp; Sheetrock
+          </p>
+          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Drywall &amp; Plasterboard Studio
+          </h1>
+        </div>
+        <p class="max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
+          Calculate exact sheets, compare horizontal vs. vertical layouts on a live 2D wall elevation, and generate a store-ready shopping list for framing, fasteners, joint compound, tape, and primer.
+        </p>
+      </header>
 
-    <DrywallStudio client:load />
+      <DrywallStudio client:load />
+    </div>
+  </div>
 
-    <!-- Static 0-JS Reference Tables & FAQ -->
-    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <!-- Static 0-JS Reference Tables & FAQ -->
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="surface-card p-6 lg:col-span-7 space-y-5">
         <div>
           <h2 class="text-lg font-bold text-[var(--text-primary)]">

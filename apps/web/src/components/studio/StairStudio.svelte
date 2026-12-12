@@ -443,7 +443,7 @@
           <polygon
             points={stringerSvg.poly}
             stroke-width={Math.max(6, stringerSvg.totalW * 0.005)}
-            class="fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]"
+            class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]"
           />
           <!-- Framing square notch labels on first step -->
           {#if result.steps[0]}
@@ -452,7 +452,7 @@
               y1={stringerSvg.totalH}
               x2={stringerSvg.totalW}
               y2={stringerSvg.totalH}
-              stroke="#164e9b"
+              stroke="var(--accent-blueprint)"
               stroke-dasharray="16 12"
               stroke-width={Math.max(4, stringerSvg.totalW * 0.003)}
             />

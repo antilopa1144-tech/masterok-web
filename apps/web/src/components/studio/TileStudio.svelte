@@ -481,8 +481,8 @@
                     points={`${d.cx},${d.cy - hd} ${d.cx + hd},${d.cy} ${d.cx},${d.cy + hd} ${d.cx - hd},${d.cy}`}
                     stroke-width={Math.max(4, input.groutWidthMm * 1.4)}
                     class={d.whole
-                      ? "fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
-                      : "fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]"}
+                      ? "fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
+                      : "fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]"}
                   />
                 {/each}
               </g>
@@ -502,8 +502,8 @@
                   height={cell.heightMm}
                   stroke-width={Math.max(4, input.roomLengthMm * 0.002)}
                   class={cell.whole
-                    ? "fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
-                    : "fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]"}
+                    ? "fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
+                    : "fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]"}
                 >
                   <title>
                     {cell.whole ? "Whole Tile" : "Cut Tile"}: {formatMm(cell.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(cell.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
@@ -517,11 +517,11 @@
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
           <div class="flex items-center gap-3">
             <span class="inline-flex items-center gap-1">
-              <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[#164e9b] bg-[#dbeafe]"></span>
+              <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]"></span>
               Whole tile
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[#b8730b] bg-[#fef3c7]"></span>
+              <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)]"></span>
               Cut border
             </span>
           </div>

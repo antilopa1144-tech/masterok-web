@@ -221,11 +221,11 @@
   });
 
   const PIECE_PALETTE = [
-    "fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]",
-    "fill-[#e0f2fe] stroke-[#0369a1] dark:fill-[#163447] dark:stroke-[#38bdf8]",
-    "fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]",
-    "fill-[#ede9fe] stroke-[#5b21b6] dark:fill-[#2e244d] dark:stroke-[#a78bfa]",
-    "fill-[#dcfce7] stroke-[#15803d] dark:fill-[#163b28] dark:stroke-[#4ade80]",
+    "fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]",
+    "fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]",
+    "fill-[#e3ece5] stroke-[#2d6a4f] dark:fill-[#1b2d24] dark:stroke-[#52b788]",
+    "fill-[#ede5dc] stroke-[#7c5838] dark:fill-[#2d231a] dark:stroke-[#d4a373]",
+    "fill-[#eae5ee] stroke-[#6b4c7a] dark:fill-[#282030] dark:stroke-[#b892cc]",
   ];
 
   function colorForPart(partId: string): string {
@@ -446,7 +446,7 @@
         <button
           type="button"
           onclick={handleAddToProject}
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
         >
           {#if addedMessage}
             <Check class="h-3.5 w-3.5" />

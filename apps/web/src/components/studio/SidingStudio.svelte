@@ -312,7 +312,7 @@
         {#if result.input.gableCount > 0 && svgGableH > 0}
           <polygon
             points={`0,${svgGableH} ${svgW / 2},0 ${svgW},${svgGableH}`}
-            class="fill-[#e0f2fe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
+            class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-blueprint)]"
             stroke-width={Math.max(35, svgW * 0.005)}
           />
         {/if}
@@ -323,7 +323,7 @@
           y={svgGableH}
           width={svgW}
           height={svgWallH}
-          class="fill-[#dbeafe]/80 stroke-[#164e9b] dark:fill-[#15263d] dark:stroke-[#5da0f8]"
+          class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
           stroke-width={Math.max(40, svgW * 0.006)}
         />
 
@@ -358,7 +358,7 @@
             y={svgTotalH - Math.min(svgWallH * 0.85, result.input.doorHeightMm)}
             width={Math.min(svgW * 0.16, result.input.doorWidthMm)}
             height={Math.min(svgWallH * 0.85, result.input.doorHeightMm)}
-            class="fill-[var(--bg-surface)] stroke-[#b8730b]"
+            class="fill-[var(--bg-surface)] stroke-[var(--accent-brass)]"
             stroke-width={Math.max(25, svgW * 0.004)}
           />
         {/if}
@@ -368,7 +368,7 @@
             y={svgGableH + svgWallH * 0.28}
             width={Math.min(svgW * 0.18, result.input.windowWidthMm)}
             height={Math.min(svgWallH * 0.45, result.input.windowHeightMm)}
-            class="fill-[var(--bg-surface)] stroke-[#b8730b]"
+            class="fill-[var(--bg-surface)] stroke-[var(--accent-brass)]"
             stroke-width={Math.max(25, svgW * 0.004)}
           />
         {/if}

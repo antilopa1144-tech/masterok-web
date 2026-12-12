@@ -432,7 +432,7 @@
               {#if bed.shape === "circle"}
                 <circle cx="30" cy="30" r="24" class="fill-[#dcfce7] stroke-[#166534] dark:fill-[#163b28] dark:stroke-[#4ade80]" stroke-width="2" />
               {:else}
-                <rect x="6" y="12" width="48" height="36" rx="3" class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]" stroke-width="2" />
+            <rect x="6" y="12" width="48" height="36" rx="3" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
               {/if}
             </svg>
             <div class="min-w-0 text-xs">

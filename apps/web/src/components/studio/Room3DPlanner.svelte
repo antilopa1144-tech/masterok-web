@@ -752,6 +752,20 @@
       <p class="p-3 text-xs text-[var(--accent-brass)]">{threeError}</p>
     {/if}
 
+    {#if viewTab === "3d"}
+      <div class="pointer-events-none absolute right-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
+        <span class="font-mono-num rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] shadow-xs backdrop-blur-sm">
+          L {formatMm(result.input.roomLengthMm, unitSystem)}
+        </span>
+        <span class="font-mono-num rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-brass)] shadow-xs backdrop-blur-sm">
+          W {formatMm(result.input.roomWidthMm, unitSystem)}
+        </span>
+        <span class="font-mono-num rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)]/85 px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] shadow-xs backdrop-blur-sm">
+          H {formatMm(result.input.ceilingHeightMm, unitSystem)}
+        </span>
+      </div>
+    {/if}
+
     <div
       bind:this={canvasContainer}
       class="h-[480px] w-full cursor-grab active:cursor-grabbing {viewTab === '3d' ? 'block' : 'hidden'}"
@@ -944,11 +958,11 @@
         <button
           type="button"
           onclick={() => (input.scenario = sc.id as ScenarioId)}
-          class="rounded-lg border px-1.5 py-1 text-center text-[11px] {input.scenario === sc.id
+          class="whitespace-nowrap rounded-lg border px-1.5 py-1 text-center text-[11px] {input.scenario === sc.id
             ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] font-semibold text-[var(--accent-blueprint)]'
             : 'border-[var(--border-structural)] bg-[var(--bg-surface)]/60 text-[var(--text-secondary)]'}"
         >
-          {sc.shortLabel}
+          {sc.id === "tight" ? "Tight" : sc.id === "recommended" ? "Rec +10%" : "Safe +15%"}
         </button>
       {/each}
     </div>
@@ -959,8 +973,8 @@
         {@const unitPrice = (customPrices[item.id] ?? item.defaultUnitPrice) * markupMult}
         {@const links = getRetailerLinks(market, item.affiliateQuery)}
         <div class="py-2">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="truncate font-semibold text-[var(--text-primary)]">
+          <div class="flex items-start justify-between gap-2">
+            <span class="leading-snug font-semibold text-[var(--text-primary)]">
               {item.purchaseCount} {item.purchaseUnitLabel} · {item.name}
             </span>
             <span class="font-mono-num shrink-0 font-bold text-[var(--text-primary)]">

@@ -399,9 +399,9 @@
       <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
         <svg viewBox={`0 0 ${wallW} ${wallH}`} class="max-h-64 w-full" role="img" aria-label="Wall framing elevation">
           <!-- Bottom plate -->
-          <rect x="0" y={wallH - 38} width={wallW} height="38" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="4" />
+          <rect x="0" y={wallH - 38} width={wallW} height="38" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="4" />
           <!-- Top plate(s) -->
-          <rect x="0" y="0" width={wallW} height={input.doubleTopPlate ? 76 : 38} class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="4" />
+          <rect x="0" y="0" width={wallW} height={input.doubleTopPlate ? 76 : 38} class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="4" />
           <!-- Common studs -->
           {#each result.studPositionsMm as sx (sx)}
             <rect
@@ -409,7 +409,7 @@
               y={input.doubleTopPlate ? 76 : 38}
               width="38"
               height={wallH - (input.doubleTopPlate ? 114 : 76)}
-              class="fill-[#fef3c7] stroke-[#b8730b]"
+              class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]"
               stroke-width="3"
             />
           {/each}
@@ -418,23 +418,23 @@
             {@const topPlateH = input.doubleTopPlate ? 76 : 38}
             {@const openTopY = wallH - 38 - op.sillHeightMm - op.heightMm}
             <!-- King studs -->
-            <rect x={op.kingStudsX[0]} y={topPlateH} width="38" height={wallH - topPlateH - 38} class="fill-[#dbeafe] stroke-[#164e9b]" stroke-width="3" />
-            <rect x={op.kingStudsX[1]} y={topPlateH} width="38" height={wallH - topPlateH - 38} class="fill-[#dbeafe] stroke-[#164e9b]" stroke-width="3" />
+            <rect x={op.kingStudsX[0]} y={topPlateH} width="38" height={wallH - topPlateH - 38} class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="3" />
+            <rect x={op.kingStudsX[1]} y={topPlateH} width="38" height={wallH - topPlateH - 38} class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="3" />
             <!-- Jack studs -->
-            <rect x={op.jackStudsX[0]} y={openTopY} width="38" height={wallH - 38 - openTopY} class="fill-[#bfdbfe] stroke-[#164e9b]" stroke-width="3" />
-            <rect x={op.jackStudsX[1] - 38} y={openTopY} width="38" height={wallH - 38 - openTopY} class="fill-[#bfdbfe] stroke-[#164e9b]" stroke-width="3" />
+            <rect x={op.jackStudsX[0]} y={openTopY} width="38" height={wallH - 38 - openTopY} class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="3" />
+            <rect x={op.jackStudsX[1] - 38} y={openTopY} width="38" height={wallH - 38 - openTopY} class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="3" />
             <!-- Header -->
-            <rect x={op.offsetMm} y={Math.max(topPlateH, openTopY - op.headerHeightMm)} width={op.widthMm} height={op.headerHeightMm} class="fill-[#fee2e2] stroke-[#b91c1c]" stroke-width="4" />
+            <rect x={op.offsetMm} y={Math.max(topPlateH, openTopY - op.headerHeightMm)} width={op.widthMm} height={op.headerHeightMm} class="fill-[var(--status-waste-soft)] stroke-[var(--status-waste)]" stroke-width="4" />
             <!-- Window sill & bottom cripples -->
             {#if op.kind === "window"}
-              <rect x={op.offsetMm} y={wallH - 38 - op.sillHeightMm} width={op.widthMm} height="38" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="3" />
+              <rect x={op.offsetMm} y={wallH - 38 - op.sillHeightMm} width={op.widthMm} height="38" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="3" />
               {#each op.cripplesBelowX as cx (cx)}
-                <rect x={cx} y={wallH - op.sillHeightMm} width="38" height={Math.max(0, op.sillHeightMm - 38)} class="fill-[#fef3c7] stroke-[#b8730b]" stroke-width="3" />
+                <rect x={cx} y={wallH - op.sillHeightMm} width="38" height={Math.max(0, op.sillHeightMm - 38)} class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="3" />
               {/each}
             {/if}
             <!-- Top cripples -->
             {#each op.cripplesAboveX as cx (cx)}
-              <rect x={cx} y={topPlateH} width="38" height={Math.max(0, openTopY - op.headerHeightMm - topPlateH)} class="fill-[#fef3c7] stroke-[#b8730b]" stroke-width="3" />
+              <rect x={cx} y={topPlateH} width="38" height={Math.max(0, openTopY - op.headerHeightMm - topPlateH)} class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="3" />
             {/each}
           {/each}
         </svg>

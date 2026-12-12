@@ -3,6 +3,8 @@
   import { ArrowRight, Box, Compass, Minus, Plus } from "@lucide/svelte";
   import {
     computeRoom3d,
+    encodeShareState,
+    formatArea,
     formatMm,
     MM_PER_FOOT,
     type Room3DInput,
@@ -51,6 +53,10 @@
   });
 
   const liveResult = $derived(computeRoom3d(liveInput));
+
+  const openStudioHref = $derived(
+    `/planners/room-3d?s=${encodeURIComponent(encodeShareState({ v: 1, input: liveInput }))}`,
+  );
 
   const estCost = $derived(
     liveResult.materials.reduce((sum, item) => sum + item.purchaseCount * item.defaultUnitPrice, 0),
@@ -448,7 +454,7 @@
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <a
-            href="/planners/room-3d"
+            href={openStudioHref}
             class="inline-flex items-center gap-2 rounded-full bg-[var(--accent-blueprint)] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--accent-blueprint-hover)] hover:shadow-lg"
           >
             <span>Open Studio</span>
@@ -559,7 +565,7 @@
         <div class="font-mono-num flex items-center gap-2 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)]/75 px-3 py-1.5">
           <span class="inline-block h-2 w-2 rounded-full bg-[var(--status-reusable)]"></span>
           <span class="font-semibold text-[var(--text-primary)]">
-            {primaryPack?.purchaseCount ?? 6} {primaryPack?.purchaseUnitLabel ?? "boxes"} · {currencySymbol}{estCost.toFixed(0)}
+            {formatArea(liveResult.floorAreaM2, unitSystem)} · {primaryPack?.purchaseCount ?? 6} {primaryPack?.purchaseUnitLabel ?? "boxes"} · {currencySymbol}{estCost.toFixed(0)}
           </span>
           <span class="hidden text-[var(--text-secondary)] sm:inline">Live BOM</span>
         </div>

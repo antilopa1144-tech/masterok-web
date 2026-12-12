@@ -450,8 +450,8 @@
                 height={piece.widthMm}
                 stroke-width={Math.max(4, result.runLengthMm * 0.002)}
                 class={piece.cut
-                  ? "fill-[#fef3c7]/85 stroke-[#b8730b] dark:fill-[#423215]/80 dark:stroke-[#f5b731]"
-                  : "fill-[#dbeafe]/85 stroke-[#164e9b] dark:fill-[#1e3a5f]/80 dark:stroke-[#5da0f8]"}
+                  ? "fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]"
+                  : "fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"}
               >
                 <title>
                   Row {piece.row}: {formatMm(piece.lengthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} (from Board #{piece.sourceBoard})
@@ -463,11 +463,11 @@
           <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
             <div class="flex items-center gap-3">
               <span class="inline-flex items-center gap-1">
-                <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[#164e9b] bg-[#dbeafe]"></span>
+                <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]"></span>
                 Full board
               </span>
               <span class="inline-flex items-center gap-1">
-                <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[#b8730b] bg-[#fef3c7]"></span>
+                <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)]"></span>
                 Cut board
               </span>
               {#if showJoistsOverlay}
@@ -503,7 +503,7 @@
                     width={wPct}
                     height="26"
                     rx="2"
-                    class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
+                    class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
                     stroke-width="1.2"
                   />
                 {/each}

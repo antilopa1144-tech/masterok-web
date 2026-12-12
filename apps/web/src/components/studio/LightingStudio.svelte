@@ -305,14 +305,14 @@
                 cx={pt.xMm}
                 cy={pt.yMm}
                 r={result.beamConeDiameterMm / 2}
-                fill="#f5b731"
+                fill="var(--accent-brass)"
                 fill-opacity="0.18"
-                stroke="#b8730b"
+                stroke="var(--accent-brass)"
                 stroke-opacity="0.35"
                 stroke-width="10"
               />
             {/if}
-            <circle cx={pt.xMm} cy={pt.yMm} r={Math.max(45, Math.min(result.input.roomLengthMm, result.input.roomWidthMm) * 0.022)} class="fill-[#fef3c7] stroke-[#164e9b]" stroke-width="18">
+            <circle cx={pt.xMm} cy={pt.yMm} r={Math.max(45, Math.min(result.input.roomLengthMm, result.input.roomWidthMm) * 0.022)} class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-blueprint)]" stroke-width="18">
               <title>
                 #{pt.row}-{pt.column}: X={formatMm(pt.xMm, unitSystem)} from left, Y={formatMm(pt.yMm, unitSystem)} from top
               </title>

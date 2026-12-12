@@ -313,8 +313,8 @@
           <!-- Ground line -->
           <line x1="20" y1="128" x2="580" y2="128" stroke="#166534" stroke-width="2" stroke-dasharray="6 4" />
           <!-- Concrete post footings -->
-          <rect x="65" y="128" width="40" height="46" rx="4" class="fill-[#dbeafe] stroke-[#164e9b]" stroke-width="1.5" />
-          <rect x="495" y="128" width="40" height="46" rx="4" class="fill-[#dbeafe] stroke-[#164e9b]" stroke-width="1.5" />
+          <rect x="65" y="128" width="40" height="46" rx="4" class="fill-[var(--bg-subtle)] stroke-[var(--border-strong)]" stroke-width="1.5" />
+          <rect x="495" y="128" width="40" height="46" rx="4" class="fill-[var(--bg-subtle)] stroke-[var(--border-strong)]" stroke-width="1.5" />
           <!-- Pickets -->
           {#if input.style !== "post-and-rail"}
             {#each Array.from({ length: input.style === "spaced" ? 13 : 20 }) as _, idx}
@@ -324,20 +324,20 @@
                 y="26"
                 width={input.style === "spaced" ? 20 : 19}
                 height="98"
-                class="fill-[#fef3c7]/80 stroke-[#b8730b]"
+                class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]"
                 stroke-width="1"
               />
             {/each}
           {/if}
           <!-- Horizontal rails -->
-          <rect x="88" y="38" width="424" height="8" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="1" />
+          <rect x="88" y="38" width="424" height="8" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1" />
           {#if input.railsPerBay === 3}
-            <rect x="88" y="74" width="424" height="8" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="1" />
+            <rect x="88" y="74" width="424" height="8" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1" />
           {/if}
-          <rect x="88" y="110" width="424" height="8" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="1" />
+          <rect x="88" y="110" width="424" height="8" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1" />
           <!-- Posts -->
-          <rect x="76" y="20" width="18" height="145" class="fill-[#b8730b] stroke-[#78350f]" stroke-width="1.5" />
-          <rect x="506" y="20" width="18" height="145" class="fill-[#b8730b] stroke-[#78350f]" stroke-width="1.5" />
+          <rect x="76" y="20" width="18" height="145" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="1.5" />
+          <rect x="506" y="20" width="18" height="145" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="1.5" />
         </svg>
       </div>
     </div>

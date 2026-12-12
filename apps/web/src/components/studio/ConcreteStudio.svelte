@@ -525,18 +525,18 @@
           <svg viewBox="0 0 600 180" class="h-44 w-full" role="img" aria-label="Concrete slab cross section">
             <!-- Gravel Sub-base -->
             {#if input.includeSubBase}
-              <rect x="60" y="108" width="480" height="36" class="fill-[#fef3c7] stroke-[#b8730b] dark:fill-[#423215] dark:stroke-[#f5b731]" stroke-width="1.5" />
+              <rect x="60" y="108" width="480" height="36" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
               <text x="300" y="130" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[11px]">
                 Compacted Gravel Sub-Base ({formatMm(std.subBaseThicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })})
               </text>
             {/if}
             <!-- Formwork edges -->
             {#if input.includeFormwork}
-              <rect x="44" y="46" width="16" height="64" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="1.5" />
-              <rect x="540" y="46" width="16" height="64" class="fill-[#fde68a] stroke-[#b8730b]" stroke-width="1.5" />
+              <rect x="44" y="46" width="16" height="64" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
+              <rect x="540" y="46" width="16" height="64" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
             {/if}
             <!-- Concrete pour -->
-            <rect x="60" y="48" width="480" height="60" class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]" stroke-width="2" />
+            <rect x="60" y="48" width="480" height="60" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
             {#if input.includeRebar}
               <line x1="72" y1="78" x2="528" y2="78" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6" />
             {/if}
@@ -551,7 +551,7 @@
           <svg viewBox="0 0 600 180" class="h-44 w-full" role="img" aria-label="Concrete pier section">
             <line x1="80" y1="45" x2="520" y2="45" stroke="currentColor" stroke-dasharray="5 5" class="text-[var(--border-strong)]" />
             <text x="115" y="38" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">Grade Level</text>
-            <rect x="245" y="45" width="110" height="115" rx="4" class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]" stroke-width="2" />
+            <rect x="245" y="45" width="110" height="115" rx="4" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
             <text x="300" y="102" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[12px] font-semibold">
               Ø {formatMm(result.input.diameterMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
             </text>
@@ -569,7 +569,7 @@
             <polygon
               points={stepPoints.poly}
               stroke-width={Math.max(stepPoints.totalW, stepPoints.totalH) * 0.012}
-              class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
+              class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
             />
           </svg>
         {/if}

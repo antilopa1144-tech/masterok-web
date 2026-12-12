@@ -376,9 +376,9 @@
           <polygon
             points={`80,${roofSvg.baselineY} ${roofSvg.apexX},${roofSvg.apexY} 520,${roofSvg.baselineY}`}
             stroke-width="2"
-            class="fill-[#dbeafe] stroke-[#164e9b] dark:fill-[#1e3a5f] dark:stroke-[#5da0f8]"
+            class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
           />
-          <line x1={roofSvg.apexX} y1={roofSvg.apexY} x2={roofSvg.apexX} y2={roofSvg.baselineY} stroke="#b8730b" stroke-dasharray="6 4" stroke-width="1.5" />
+          <line x1={roofSvg.apexX} y1={roofSvg.apexY} x2={roofSvg.apexX} y2={roofSvg.baselineY} stroke="var(--accent-brass)" stroke-dasharray="6 4" stroke-width="1.5" />
           <text x="300" y="226" text-anchor="middle" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">
             Pitch {input.pitchRisePer12}:12 ({result.pitchAngleDeg}°) · Slope Factor ×{result.slopeFactor.toFixed(3)}
           </text>

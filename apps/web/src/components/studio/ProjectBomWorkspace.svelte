@@ -301,7 +301,7 @@
             type="button"
             onclick={exportClientQuotePdf}
             disabled={items.length === 0 && quote.laborTotal === 0}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
           >
             <FileDown class="h-3.5 w-3.5" />
             Export Client Quote PDF
@@ -311,7 +311,7 @@
             type="button"
             onclick={exportPdf}
             disabled={items.length === 0}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
           >
             <FileDown class="h-3.5 w-3.5" />
             Export Cost PDF ({regionStore.config.paperFormat === "letter" ? "Letter" : "A4"})

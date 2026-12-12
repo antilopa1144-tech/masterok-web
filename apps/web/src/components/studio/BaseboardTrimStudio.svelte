@@ -340,7 +340,7 @@
               <polygon
                 points={`0,0 ${L},0 ${L},${W - cW} ${L - cL},${W - cW} ${L - cL},${W} 0,${W}`}
                 stroke-width={Math.max(45, L * 0.018)}
-                class="fill-[#eff6ff] stroke-[#164e9b] dark:fill-[#15263d] dark:stroke-[#5da0f8]"
+                class="fill-[var(--bg-subtle)] stroke-[var(--accent-blueprint)]"
               />
             {:else}
               <rect
@@ -349,7 +349,7 @@
                 width={result.input.roomLengthMm}
                 height={result.input.roomWidthMm}
                 stroke-width={Math.max(45, result.input.roomLengthMm * 0.018)}
-                class="fill-[#eff6ff] stroke-[#164e9b] dark:fill-[#15263d] dark:stroke-[#5da0f8]"
+                class="fill-[var(--bg-subtle)] stroke-[var(--accent-blueprint)]"
               />
             {/if}
             <text
