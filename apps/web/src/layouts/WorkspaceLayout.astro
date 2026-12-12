@@ -50,6 +50,8 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141311" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap.xml" />
     <title>{title}</title>
@@ -125,13 +127,15 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
           </button>
 
           <a href="/" class="flex shrink-0 items-center gap-2 font-bold tracking-tight text-[var(--text-primary)]">
-            <svg width="24" height="24" viewBox="0 0 64 64" fill="none" class="shrink-0 rounded-lg" aria-hidden="true">
-              <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="#171614" stroke="rgba(255,255,255,0.14)" />
-              <path d="M19 15h6v5h4v-5h6v5h4v-5h6v10l-4 4v15l4 4v4H19v-4l4-4V29l-4-4V15z" fill="#FFFFFF" />
-              <rect x="29" y="15" width="6" height="5" fill="#DEB882" />
-              <rect x="28" y="34" width="8" height="10" rx="4" fill="#171614" />
-              <rect x="19" y="47" width="26" height="3" rx="1.5" fill="#DEB882" />
-            </svg>
+            <img
+              src="/brand/rookberry-mark-128.png"
+              width="26"
+              height="26"
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              class="h-[26px] w-[26px] shrink-0 rounded-[7px] shadow-sm ring-1 ring-black/15 dark:ring-white/15"
+            />
             <span class="text-sm sm:text-base">{SITE_CONFIG.name}</span>
           </a>
 
