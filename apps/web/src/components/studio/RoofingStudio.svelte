@@ -267,7 +267,7 @@
   </section>
 
   <!-- RIGHT STUDIO -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Roofing takeoff results">
+  <section class="space-y-4 lg:col-span-7" aria-label="Roofing takeoff results">
     {#if result.warnings.length > 0}
       <div class="flex items-start gap-2 rounded-xl border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] p-3 text-xs text-[var(--text-primary)]">
         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
@@ -279,26 +279,32 @@
       </div>
     {/if}
 
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="grid grid-cols-3 gap-2">
-        {#each SCENARIO_LIST as sc (sc.id)}
-          {@const sData = result.scenarios[sc.id]}
-          <button
-            type="button"
-            onclick={() => (input.scenario = sc.id as ScenarioId)}
-            class="rounded-lg border p-2.5 text-left {input.scenario === sc.id
-              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]'
-              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50'}"
-          >
-            <div class="text-[11px] font-medium text-[var(--text-secondary)]">+{sData.wastePercent}% ({sc.id})</div>
-            <div class="font-mono-num mt-0.5 text-base font-bold text-[var(--text-primary)]">
-              {market === "us" ? `${sData.squares.toFixed(1)} sq` : formatArea(sData.areaM2, unitSystem)}
-            </div>
-          </button>
-        {/each}
+    <!-- Live Pitch Cross-Section Diagram -->
+    <div class="studio-canvas space-y-2.5 p-4 sm:p-5">
+      <div class="flex items-center justify-between text-xs">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">2D Roof Pitch Profile</h3>
+        <span class="font-mono-num text-[var(--text-secondary)]">
+          Ridge rise: {formatMm(result.ridgeHeightMm, unitSystem)}
+        </span>
       </div>
+      <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-4">
+        <svg viewBox="0 0 600 230" class="h-44 w-full" role="img" aria-label="Roof pitch cross section">
+          <rect x="100" y={roofSvg.baselineY} width="400" height="16" class="fill-[var(--bg-subtle)] stroke-[var(--border-strong)]" />
+          <polygon
+            points={`80,${roofSvg.baselineY} ${roofSvg.apexX},${roofSvg.apexY} 520,${roofSvg.baselineY}`}
+            stroke-width="2"
+            class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
+          />
+          <line x1={roofSvg.apexX} y1={roofSvg.apexY} x2={roofSvg.apexX} y2={roofSvg.baselineY} stroke="var(--accent-brass)" stroke-dasharray="6 4" stroke-width="1.5" />
+          <text x="300" y="226" text-anchor="middle" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">
+            Pitch {input.pitchRisePer12}:12 ({result.pitchAngleDeg}°) · Slope Factor ×{result.slopeFactor.toFixed(3)}
+          </text>
+        </svg>
+      </div>
+    </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-structural)] pb-4">
         <div>
           <div class="text-xs font-medium text-[var(--text-secondary)]">
             Sloped Roof Area ({result.activeScenario.label})
@@ -330,21 +336,21 @@
           <button
             type="button"
             onclick={handleExportPdf}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
           >
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
             PDF
           </button>
           <button
             type="button"
             onclick={copyShareUrl}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
           >
             {#if shareCopied}
               <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
               Copied
             {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
               Share
             {/if}
           </button>
@@ -352,37 +358,31 @@
             <button
               type="button"
               onclick={() => (embedModalOpen = true)}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
             >
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
               Embed
             </button>
           {/if}
         </div>
       </div>
-    </div>
 
-    <!-- Live Pitch Cross-Section Diagram -->
-    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
-      <div class="flex items-center justify-between text-xs">
-        <h3 class="text-sm font-semibold text-[var(--text-primary)]">2D Roof Pitch Profile</h3>
-        <span class="font-mono-num text-[var(--text-secondary)]">
-          Ridge rise: {formatMm(result.ridgeHeightMm, unitSystem)}
-        </span>
-      </div>
-      <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
-        <svg viewBox="0 0 600 230" class="h-44 w-full" role="img" aria-label="Roof pitch cross section">
-          <rect x="100" y={roofSvg.baselineY} width="400" height="16" class="fill-[var(--bg-subtle)] stroke-[var(--border-strong)]" />
-          <polygon
-            points={`80,${roofSvg.baselineY} ${roofSvg.apexX},${roofSvg.apexY} 520,${roofSvg.baselineY}`}
-            stroke-width="2"
-            class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
-          />
-          <line x1={roofSvg.apexX} y1={roofSvg.apexY} x2={roofSvg.apexX} y2={roofSvg.baselineY} stroke="var(--accent-brass)" stroke-dasharray="6 4" stroke-width="1.5" />
-          <text x="300" y="226" text-anchor="middle" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">
-            Pitch {input.pitchRisePer12}:12 ({result.pitchAngleDeg}°) · Slope Factor ×{result.slopeFactor.toFixed(3)}
-          </text>
-        </svg>
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-1">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          {@const sData = result.scenarios[sc.id]}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg px-2.5 py-1.5 text-left transition-colors {input.scenario === sc.id
+              ? 'bg-[var(--bg-surface)] shadow-xs'
+              : 'hover:bg-[var(--bg-surface)]/50'}"
+          >
+            <div class="text-[11px] font-medium text-[var(--text-secondary)]">+{sData.wastePercent}% ({sc.id})</div>
+            <div class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+              {market === "us" ? `${sData.squares.toFixed(1)} sq` : formatArea(sData.areaM2, unitSystem)}
+            </div>
+          </button>
+        {/each}
       </div>
     </div>
 

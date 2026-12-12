@@ -112,7 +112,11 @@
       regionStore.initFromEnvironment(regionParam);
     }
     lastMarketSynced = regionStore.marketStandard;
-    promptText = AI_TAKEOFF_EXAMPLES[regionStore.marketStandard][0]!;
+    const briefParam = params.get("brief");
+    promptText =
+      briefParam && briefParam.trim().length > 0
+        ? briefParam.trim()
+        : AI_TAKEOFF_EXAMPLES[regionStore.marketStandard][0]!;
   });
 
   $effect(() => {

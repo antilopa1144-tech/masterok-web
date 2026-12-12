@@ -313,119 +313,8 @@
       </div>
     {/if}
 
-    <!-- Code Compliance & Hero Summary -->
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-sm font-semibold text-[var(--text-primary)]">
-          {result.codeName} Compliance Check
-        </h3>
-        <span class="font-mono-num rounded-full px-2.5 py-0.5 text-xs font-semibold {result.allCodesPassed
-          ? 'bg-[var(--status-reusable-soft)] text-[var(--status-reusable)]'
-          : 'bg-[var(--status-waste-soft)] text-[var(--status-waste)]'}">
-          {result.allCodesPassed ? "All Checks Passed" : "Review Warnings"}
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {#each result.codeChecks as chk (chk.id)}
-          <div class="rounded-lg border p-2.5 {chk.passed
-            ? 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50'
-            : 'border-[var(--status-waste)] bg-[var(--status-waste-soft)]/50'}">
-            <div class="flex items-center justify-between gap-1 text-[11px] text-[var(--text-secondary)]">
-              <span>{chk.label}</span>
-              {#if chk.passed}
-                <CheckCircle2 class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
-              {:else}
-                <XCircle class="h-3.5 w-3.5 text-[var(--status-waste)]" />
-              {/if}
-            </div>
-            <div class="font-mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
-              {chk.actualLabel}
-            </div>
-            <div class="font-mono-num text-[10px] text-[var(--text-secondary)]">Rule: {chk.ruleLabel}</div>
-          </div>
-        {/each}
-      </div>
-
-      <!-- Scenario + Hero CTA -->
-      <div class="grid grid-cols-3 gap-2">
-        {#each SCENARIO_LIST as sc (sc.id)}
-          <button
-            type="button"
-            onclick={() => (input.scenario = sc.id as ScenarioId)}
-            class="rounded-lg border p-2 text-left text-xs {input.scenario === sc.id
-              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] font-semibold text-[var(--accent-blueprint)]'
-              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/40 text-[var(--text-secondary)]'}"
-          >
-            {sc.shortLabel}
-          </button>
-        {/each}
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
-        <div>
-          <div class="text-xs font-medium text-[var(--text-secondary)]">
-            {result.stringerCount} Stringers · {result.riserCount} Risers · {result.treadCount} Treads
-          </div>
-          <div class="font-mono-num mt-0.5 text-2xl font-bold text-[var(--accent-brass)]">
-            {formatMm(result.actualRiserMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} rise / {formatMm(input.treadRunMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} run
-          </div>
-          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
-            Total Run: {formatMm(result.totalRunMm, unitSystem)} · Slope: {result.slopeAngleDeg}° · Bottom Riser Cut: {formatMm(result.bottomRiserCutMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onclick={handleAddToProject}
-            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
-          >
-            {#if addedMessage}
-              <Check class="h-3.5 w-3.5" />
-              {addedMessage}
-            {:else}
-              <FolderPlus class="h-3.5 w-3.5" />
-              Add All to Project
-            {/if}
-          </button>
-          <button
-            type="button"
-            onclick={handleExportPdf}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
-          >
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-            PDF
-          </button>
-          <button
-            type="button"
-            onclick={copyShareUrl}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
-          >
-            {#if shareCopied}
-              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
-              Copied
-            {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Share
-            {/if}
-          </button>
-          {#if !embed}
-            <button
-              type="button"
-              onclick={() => (embedModalOpen = true)}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
-            >
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Embed
-            </button>
-          {/if}
-        </div>
-      </div>
-    </div>
-
-    <!-- 2D Notched Stringer Blueprint -->
-    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
+    <!-- Canvas-First 2D Notched Stringer Blueprint -->
+    <div class="studio-canvas space-y-2.5 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <h3 class="text-sm font-semibold text-[var(--text-primary)]">2D Notched Stringer Layout</h3>
         <span class="font-mono-num text-[var(--text-secondary)]">
@@ -433,7 +322,7 @@
         </span>
       </div>
 
-      <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
+      <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-4">
         <svg
           viewBox={`-40 -40 ${stringerSvg.totalW + 80} ${stringerSvg.totalH + 80}`}
           class="max-h-64 w-full"
@@ -469,6 +358,116 @@
           </strong>
           blade. Trim bottom riser by tread thickness ({formatMm(input.treadThicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}) so the first step matches all others.
         </p>
+      </div>
+    </div>
+
+    <!-- Code Compliance & Hero Summary -->
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+          {result.codeName} Compliance Check
+        </h3>
+        <span class="font-mono-num rounded-full px-2.5 py-0.5 text-xs font-semibold {result.allCodesPassed
+          ? 'bg-[var(--status-reusable-soft)] text-[var(--status-reusable)]'
+          : 'bg-[var(--status-waste-soft)] text-[var(--status-waste)]'}">
+          {result.allCodesPassed ? "All Checks Passed" : "Review Warnings"}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {#each result.codeChecks as chk (chk.id)}
+          <div class="rounded-lg border p-2.5 {chk.passed
+            ? 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50'
+            : 'border-[var(--status-waste)] bg-[var(--status-waste-soft)]/50'}">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-[var(--text-secondary)]">
+              <span>{chk.label}</span>
+              {#if chk.passed}
+                <CheckCircle2 class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              {:else}
+                <XCircle class="h-3.5 w-3.5 text-[var(--status-waste)]" />
+              {/if}
+            </div>
+            <div class="font-mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+              {chk.actualLabel}
+            </div>
+            <div class="font-mono-num text-[10px] text-[var(--text-secondary)]">Rule: {chk.ruleLabel}</div>
+          </div>
+        {/each}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-structural)] pt-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            {result.stringerCount} Stringers · {result.riserCount} Risers · {result.treadCount} Treads
+          </div>
+          <div class="font-mono-num mt-0.5 text-2xl font-bold text-[var(--accent-brass)]">
+            {formatMm(result.actualRiserMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} rise / {formatMm(input.treadRunMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} run
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Total Run: {formatMm(result.totalRunMm, unitSystem)} · Slope: {result.slopeAngleDeg}° · Bottom Riser Cut: {formatMm(result.bottomRiserCutMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button
+            type="button"
+            onclick={handleExportPdf}
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
+          >
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onclick={copyShareUrl}
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
+          >
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button
+              type="button"
+              onclick={() => (embedModalOpen = true)}
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
+            >
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-1">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg px-2 py-1.5 text-center text-xs transition-colors {input.scenario === sc.id
+              ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-xs'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+          >
+            {sc.shortLabel}
+          </button>
+        {/each}
       </div>
     </div>
 

@@ -226,8 +226,8 @@
     {/if}
   </section>
 
-  <!-- RIGHT STUDIO -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Reflected ceiling lighting plan">
+  <!-- RIGHT STUDIO: Canvas-First Reflected Ceiling Plan -->
+  <section class="space-y-4 lg:col-span-7" aria-label="Reflected ceiling lighting plan">
     {#if result.warnings.length > 0}
       <div class="flex items-start gap-2 rounded-xl border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] p-3 text-xs text-[var(--text-primary)]">
         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
@@ -239,56 +239,8 @@
       </div>
     {/if}
 
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
-        <div>
-          <div class="text-xs font-medium text-[var(--text-secondary)]">
-            Recommended Layout ({result.columns} × {result.rows} Grid)
-          </div>
-          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
-            {result.actualCount} fixtures · {result.achievedLux} lx ({result.achievedFootCandles} fc)
-          </div>
-          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
-            Wall offset: {formatMm(result.wallOffsetXmm, unitSystem)} × {formatMm(result.wallOffsetYmm, unitSystem)} ·
-            Spacing: {formatMm(result.spacingXmm, unitSystem)} × {formatMm(result.spacingYmm, unitSystem)}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick={handleAddToProject} class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]">
-            {#if addedMessage}
-              <Check class="h-3.5 w-3.5" />
-              {addedMessage}
-            {:else}
-              <FolderPlus class="h-3.5 w-3.5" />
-              Add All to Project
-            {/if}
-          </button>
-          <button type="button" onclick={handleExportPdf} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-            PDF
-          </button>
-          <button type="button" onclick={copyShareUrl} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
-            {#if shareCopied}
-              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
-              Copied
-            {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Share
-            {/if}
-          </button>
-          {#if !embed}
-            <button type="button" onclick={() => (embedModalOpen = true)} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Embed
-            </button>
-          {/if}
-        </div>
-      </div>
-    </div>
-
     <!-- Reflected Ceiling Plan SVG -->
-    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
+    <div class="studio-canvas space-y-2.5 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <h3 class="text-sm font-semibold text-[var(--text-primary)]">2D Reflected Ceiling Plan (RCP)</h3>
         <label class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
@@ -297,7 +249,7 @@
         </label>
       </div>
 
-      <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
+      <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-4">
         <svg viewBox={`0 0 ${result.input.roomLengthMm} ${result.input.roomWidthMm}`} class="max-h-72 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-subtle)]" role="img" aria-label="Ceiling downlight coordinates">
           {#each result.points as pt (pt.id)}
             {#if showBeamCones}
@@ -329,6 +281,54 @@
               </div>
             {/each}
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            Recommended Layout ({result.columns} × {result.rows} Grid)
+          </div>
+          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
+            {result.actualCount} fixtures · {result.achievedLux} lx ({result.achievedFootCandles} fc)
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Wall offset: {formatMm(result.wallOffsetXmm, unitSystem)} × {formatMm(result.wallOffsetYmm, unitSystem)} ·
+            Spacing: {formatMm(result.spacingXmm, unitSystem)} × {formatMm(result.spacingYmm, unitSystem)}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick={handleAddToProject} class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]">
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button type="button" onclick={handleExportPdf} class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+            PDF
+          </button>
+          <button type="button" onclick={copyShareUrl} class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button type="button" onclick={() => (embedModalOpen = true)} class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Embed
+            </button>
+          {/if}
         </div>
       </div>
     </div>

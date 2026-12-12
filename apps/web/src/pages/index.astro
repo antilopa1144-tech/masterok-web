@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { SITE_CONFIG } from "@kerfkit/core";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSpatialStage from "../components/studio/HeroSpatialStage.svelte";
+import QuickStartBar from "../components/studio/QuickStartBar.svelte";
 import ToolDirectory from "../components/studio/ToolDirectory.svelte";
 
 const guides = await getCollection("guides");
@@ -44,8 +45,11 @@ const jsonLd = [
   <!-- Live Interactive 3D Timber-Concrete Hero + Floating HUD Dock -->
   <HeroSpatialStage client:load />
 
+  <!-- Instant Command Bar Quick-Start -->
+  <QuickStartBar client:load />
+
   <!-- Asymmetric Bento Showcase of 3 Flagship Studios -->
-  <section class="mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6">
+  <section class="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6">
     <div class="grid grid-cols-1 gap-5 md:grid-cols-12">
       <!-- Flagship 1: 3D Room & L-Shape Studio -->
       <a

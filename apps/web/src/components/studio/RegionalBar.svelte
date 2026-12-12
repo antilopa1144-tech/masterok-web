@@ -4,11 +4,13 @@
   import { REGION_PRESETS, type MarketStandard, type UnitSystem } from "@kerfkit/core";
   import { regionStore } from "../../lib/region.svelte";
   import { getActiveBomCount } from "../../lib/db";
+  import ProjectBomDrawer from "./ProjectBomDrawer.svelte";
 
   let { compact = false, showProjectLink = true }: { compact?: boolean; showProjectLink?: boolean } =
     $props();
 
   let menuOpen = $state(false);
+  let bomDrawerOpen = $state(false);
   let containerEl = $state<HTMLDivElement | null>(null);
 
   const MARKETS: Array<{ id: MarketStandard; label: string; desc: string }> = [
@@ -41,11 +43,22 @@
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && menuOpen) menuOpen = false;
     };
+    const handleOpenBomDrawer = () => {
+      menuOpen = false;
+      bomDrawerOpen = true;
+    };
+    const handlePageLoad = () => {
+      void getActiveBomCount().then((c) => regionStore.setBomCount(c));
+    };
     window.addEventListener("click", handleDocClick);
     window.addEventListener("keydown", handleKey);
+    window.addEventListener("rookberry:open-bom-drawer", handleOpenBomDrawer);
+    document.addEventListener("astro:page-load", handlePageLoad);
     return () => {
       window.removeEventListener("click", handleDocClick);
       window.removeEventListener("keydown", handleKey);
+      window.removeEventListener("rookberry:open-bom-drawer", handleOpenBomDrawer);
+      document.removeEventListener("astro:page-load", handlePageLoad);
     };
   });
 </script>
@@ -120,10 +133,12 @@
     </div>
   {/if}
 
-  <!-- Monochrome Ink / Ivory BOM Pill -->
+  <!-- Monochrome Ink / Ivory BOM Drawer Trigger -->
   {#if showProjectLink}
-    <a
-      href="/projects"
+    <button
+      type="button"
+      onclick={() => (bomDrawerOpen = true)}
+      aria-label="Open Project BOM drawer"
       class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-3 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
     >
       <FolderKanban class="h-3.5 w-3.5" />
@@ -133,7 +148,7 @@
           {regionStore.bomCount}
         </span>
       {/if}
-    </a>
+    </button>
   {/if}
 
   <!-- Theme Toggle -->
@@ -150,3 +165,5 @@
     {/if}
   </button>
 </div>
+
+<ProjectBomDrawer bind:open={bomDrawerOpen} />

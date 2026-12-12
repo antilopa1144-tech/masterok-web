@@ -306,9 +306,9 @@
   </section>
 
   <!-- RIGHT STUDIO -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Trim perimeter and cut list">
+  <section class="space-y-4 lg:col-span-7" aria-label="Trim perimeter and cut list">
     <!-- 2D Perimeter + 1D Cut Strips -->
-    <div class="surface-card blueprint-grid space-y-3 p-4 sm:p-5">
+    <div class="studio-canvas space-y-3 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-[var(--text-primary)]">

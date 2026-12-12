@@ -60,6 +60,7 @@
   );
 
   let checkedPieceIds = $state<Set<string>>(new Set());
+  let hoveredPanel = $state<{ label: string; dims: string } | null>(null);
   let embedModalOpen = $state(false);
   let shareCopied = $state(false);
   let addedMessage = $state<string | null>(null);
@@ -625,14 +626,20 @@
           </p>
         </div>
         <div class="flex items-center gap-3 text-[11px] text-[var(--text-secondary)]">
-          <span class="inline-flex items-center gap-1">
-            <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]"></span>
-            Cut panel
-          </span>
-          <span class="inline-flex items-center gap-1">
-            <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--status-reusable)] bg-[var(--status-reusable-soft)]"></span>
-            Reusable drop
-          </span>
+          {#if hoveredPanel}
+            <span class="font-mono-num font-semibold text-[var(--accent-brass)]">
+              {hoveredPanel.label}: {hoveredPanel.dims}
+            </span>
+          {:else}
+            <span class="inline-flex items-center gap-1">
+              <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]"></span>
+              Cut panel
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--status-reusable)] bg-[var(--status-reusable-soft)]"></span>
+              Reusable drop
+            </span>
+          {/if}
         </div>
       </div>
 
@@ -689,9 +696,12 @@
                 {#each sheet.placements as piece (piece.pieceId)}
                   {@const isDone = checkedPieceIds.has(piece.pieceId)}
                   {@const showText = piece.widthMm >= result.input.stockWidthMm * 0.14 && piece.heightMm >= result.input.stockHeightMm * 0.06}
+                  {@const pieceDims = `${formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × ${formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`}
                   <g
                     role="button"
                     tabindex="0"
+                    onmouseenter={() => (hoveredPanel = { label: piece.label, dims: pieceDims })}
+                    onmouseleave={() => (hoveredPanel = null)}
                     onclick={() => togglePieceCheck(piece.pieceId)}
                     onkeydown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {

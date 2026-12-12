@@ -1,13 +1,28 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { PanelLeftClose, PanelLeftOpen, Search, X, FolderKanban, BookOpen, Home } from "@lucide/svelte";
+  import {
+    BookOpen,
+    Clock,
+    FolderKanban,
+    Home,
+    PanelLeftClose,
+    PanelLeftOpen,
+    Search,
+    X,
+  } from "@lucide/svelte";
   import { TOOL_CATALOG, type ToolCatalogEntry } from "@kerfkit/core";
+  import { getToolIcon } from "../../lib/tool-icons";
 
   let { currentPath = "" }: { currentPath?: string } = $props();
+
+  const RECENT_KEY = "rookberry_recent_studios_v1";
+  const COLLAPSED_KEY = "rookberry_rail_collapsed_v1";
 
   let collapsed = $state(false);
   let mobileOpen = $state(false);
   let filterQuery = $state("");
+  let activePath = $state(currentPath);
+  let recentIds = $state<string[]>([]);
 
   const GROUPS: Array<{ id: ToolCatalogEntry["category"]; label: string }> = [
     { id: "planners", label: "Spatial & Cutters" },
@@ -15,6 +30,13 @@
     { id: "structural", label: "Structural & MEP" },
     { id: "exterior", label: "Exterior & Yard" },
   ];
+
+  const recentTools = $derived.by(() => {
+    if (filterQuery.trim()) return [];
+    return recentIds
+      .map((id) => TOOL_CATALOG.find((t) => t.id === id))
+      .filter((t): t is ToolCatalogEntry => Boolean(t));
+  });
 
   const filteredByGroup = $derived.by(() => {
     const q = filterQuery.trim().toLowerCase();
@@ -32,46 +54,83 @@
     })).filter((g) => g.items.length > 0);
   });
 
+  function normalizePath(p: string): string {
+    return p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p;
+  }
+
   function isActive(href: string): boolean {
-    if (!currentPath) return false;
-    return currentPath === href || currentPath === `${href}/`;
+    if (!activePath) return false;
+    return normalizePath(activePath) === normalizePath(href);
   }
 
   function toggleCollapse() {
     collapsed = !collapsed;
     try {
-      localStorage.setItem("rookberry_rail_collapsed_v1", collapsed ? "1" : "0");
+      localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
     } catch {}
   }
 
-  function shortCode(tool: ToolCatalogEntry): string {
-    if (tool.id === "room-3d") return "3D";
-    if (tool.id === "sheet-cut") return "2D";
-    if (tool.id === "cut-list") return "1D";
-    if (tool.id === "ai-takeoff") return "AI";
-    const words = tool.title.split(/\s+/);
-    if (words.length >= 2) {
-      return `${words[0]![0]}${words[1]![0]}`.toUpperCase();
+  function syncRouteAndRecents() {
+    if (typeof window === "undefined") return;
+    const path = normalizePath(window.location.pathname);
+    activePath = path;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]") as unknown;
+      let list = Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string") : [];
+      const matched = TOOL_CATALOG.find((t) => normalizePath(t.href) === path);
+      if (matched) {
+        list = [matched.id, ...list.filter((id) => id !== matched.id)].slice(0, 4);
+        localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+      }
+      recentIds = list;
+    } catch {
+      recentIds = [];
     }
-    return tool.title.slice(0, 2).toUpperCase();
   }
 
   onMount(() => {
     try {
-      collapsed = localStorage.getItem("rookberry_rail_collapsed_v1") === "1";
+      collapsed = localStorage.getItem(COLLAPSED_KEY) === "1";
     } catch {}
+    syncRouteAndRecents();
 
     const onToggleDrawer = () => {
       mobileOpen = !mobileOpen;
     };
+    const onToggleRail = () => {
+      toggleCollapse();
+    };
+    const onPageLoad = () => {
+      mobileOpen = false;
+      syncRouteAndRecents();
+    };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && mobileOpen) mobileOpen = false;
+      if (e.key === "Escape" && mobileOpen) {
+        mobileOpen = false;
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (!isEditable && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "[") {
+        e.preventDefault();
+        toggleCollapse();
+      }
     };
 
     window.addEventListener("rookberry:toggle-drawer", onToggleDrawer);
+    window.addEventListener("rookberry:toggle-rail", onToggleRail);
+    document.addEventListener("astro:page-load", onPageLoad);
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("rookberry:toggle-drawer", onToggleDrawer);
+      window.removeEventListener("rookberry:toggle-rail", onToggleRail);
+      document.removeEventListener("astro:page-load", onPageLoad);
       window.removeEventListener("keydown", onKeyDown);
     };
   });
@@ -101,7 +160,7 @@
     <button
       type="button"
       onclick={toggleCollapse}
-      title={collapsed ? "Expand Studio Rail" : "Collapse Studio Rail"}
+      title={collapsed ? "Expand Studio Rail ([)" : "Collapse Studio Rail ([)"}
       aria-label={collapsed ? "Expand Studio Rail" : "Collapse Studio Rail"}
       class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] {collapsed
         ? 'mx-auto'
@@ -116,6 +175,33 @@
   </div>
 
   <nav class="flex-1 space-y-4 overflow-y-auto px-2 py-3">
+    <!-- Recently Used Quick Jump -->
+    {#if recentTools.length > 0 && !collapsed}
+      <div class="border-b border-[var(--border-structural)] pb-3">
+        <div class="font-mono-num mb-1 flex items-center gap-1.5 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
+          <Clock class="h-3 w-3" />
+          <span>Recent</span>
+        </div>
+        <div class="space-y-0.5">
+          {#each recentTools as tool (`recent-${tool.id}`)}
+            {@const Icon = getToolIcon(tool.id)}
+            {@const active = isActive(tool.href)}
+            <a
+              href={tool.href}
+              title={tool.title}
+              aria-current={active ? "page" : undefined}
+              class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors {active
+                ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-strong)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/70 hover:text-[var(--text-primary)]'}"
+            >
+              <Icon class="h-3.5 w-3.5 shrink-0 {active ? 'text-[var(--accent-brass)]' : 'text-[var(--text-secondary)]'}" />
+              <span class="truncate">{tool.title}</span>
+            </a>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
     {#each filteredByGroup as grp (grp.id)}
       <div>
         {#if !collapsed}
@@ -126,6 +212,7 @@
 
         <div class="space-y-0.5">
           {#each grp.items as tool (tool.id)}
+            {@const Icon = getToolIcon(tool.id)}
             {@const active = isActive(tool.href)}
             <a
               href={tool.href}
@@ -133,27 +220,17 @@
               aria-current={active ? "page" : undefined}
               class="flex items-center rounded-lg py-1.5 text-xs transition-colors {collapsed
                 ? 'justify-center px-1'
-                : 'justify-between gap-2 px-2.5'} {active
+                : 'gap-2 px-2.5'} {active
                 ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-strong)]'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/70 hover:text-[var(--text-primary)]'}"
             >
-              {#if collapsed}
-                <span
-                  class="font-mono-num flex h-6 w-7 items-center justify-center rounded text-[10px] font-bold {active
-                    ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)]'
-                    : 'text-[var(--text-secondary)]'}"
-                >
-                  {shortCode(tool)}
-                </span>
-              {:else}
+              <Icon
+                class="h-3.5 w-3.5 shrink-0 {active
+                  ? 'text-[var(--accent-brass)]'
+                  : 'text-[var(--text-secondary)]'}"
+              />
+              {#if !collapsed}
                 <span class="truncate">{tool.title}</span>
-                <span
-                  class="font-mono-num shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold {active
-                    ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)]'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}"
-                >
-                  {shortCode(tool)}
-                </span>
               {/if}
             </a>
           {/each}
@@ -163,7 +240,7 @@
   </nav>
 
   <!-- Bottom Utility Links -->
-  <div class="border-t border-[var(--border-structural)] p-2 space-y-0.5 text-xs">
+  <div class="space-y-0.5 border-t border-[var(--border-structural)] p-2 text-xs">
     <a
       href="/projects"
       title="Project BOM & Quotes"
@@ -244,16 +321,17 @@
             </div>
             <div class="space-y-0.5">
               {#each grp.items as tool (tool.id)}
+                {@const Icon = getToolIcon(tool.id)}
                 {@const active = isActive(tool.href)}
                 <a
                   href={tool.href}
                   onclick={() => (mobileOpen = false)}
-                  class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs {active
+                  class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs {active
                     ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'}"
                 >
+                  <Icon class="h-3.5 w-3.5 shrink-0 {active ? 'text-[var(--accent-brass)]' : ''}" />
                   <span class="truncate">{tool.title}</span>
-                  <span class="font-mono-num text-[10px] text-[var(--accent-brass)]">{shortCode(tool)}</span>
                 </a>
               {/each}
             </div>
@@ -261,7 +339,7 @@
         {/each}
       </nav>
 
-      <div class="border-t border-[var(--border-structural)] p-3 flex items-center justify-between text-xs">
+      <div class="flex items-center justify-between border-t border-[var(--border-structural)] p-3 text-xs">
         <a href="/projects" onclick={() => (mobileOpen = false)} class="font-semibold text-[var(--text-primary)]">Project BOM</a>
         <a href="/guides" onclick={() => (mobileOpen = false)} class="text-[var(--text-secondary)]">Guides</a>
         <a href="/" onclick={() => (mobileOpen = false)} class="text-[var(--text-secondary)]">Home</a>

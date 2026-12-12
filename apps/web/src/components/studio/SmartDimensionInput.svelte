@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Minus, Plus } from "@lucide/svelte";
   import {
     formatMm,
     parseDimensionToMm,
@@ -127,6 +128,27 @@
   }
 
   const FRACTION_CHIPS = [`'`, `"`, `1/8`, `1/4`, `3/8`, `1/2`, `5/8`, `3/4`];
+
+  const stepMm = $derived.by(() => {
+    if (unitSystem === "metric") {
+      if (maxMm >= 2000 && metricUnit !== "mm") return 100;
+      if (maxMm >= 1000) return 50;
+      return 10;
+    }
+    if (defaultBareUnit === "ft" || (maxMm >= 3000 && style !== "inches-only")) {
+      return 152.4; // 6 inches
+    }
+    if (maxMm <= 500) return 6.35; // 1/4 inch
+    return 25.4; // 1 inch
+  });
+
+  function nudge(dir: -1 | 1) {
+    const next = Math.max(minMm, Math.min(maxMm, Math.round((valueMm + dir * stepMm) * 100) / 100));
+    errorText = null;
+    valueMm = next;
+    draft = formatMm(next, unitSystem, { style, metricUnit });
+    onchange?.(next);
+  }
 </script>
 
 <div class="flex flex-col gap-1">
@@ -146,23 +168,45 @@
     </div>
   {/if}
 
-  <input
-    {id}
-    bind:this={inputEl}
-    type="text"
-    inputmode="text"
-    autocomplete="off"
-    spellcheck={false}
-    value={draft}
-    placeholder={placeholder || (unitSystem === "metric" ? "e.g. 2400mm or 2.4m" : `e.g. 8' 4 1/2" or 96"`)}
-    onfocus={() => (focused = true)}
-    oninput={handleInput}
-    onblur={handleBlur}
-    class="field-input font-mono-num w-full {compact ? 'px-2.5 py-1.5 text-sm' : 'px-3 py-2 text-sm'} {errorText
-      ? 'border-[var(--status-waste)]!'
-      : ''}"
-    aria-invalid={errorText ? "true" : "false"}
-  />
+  <div class="relative flex items-center">
+    <input
+      {id}
+      bind:this={inputEl}
+      type="text"
+      inputmode="text"
+      autocomplete="off"
+      spellcheck={false}
+      value={draft}
+      placeholder={placeholder || (unitSystem === "metric" ? "e.g. 2400mm or 2.4m" : `e.g. 8' 4 1/2" or 96"`)}
+      onfocus={() => (focused = true)}
+      oninput={handleInput}
+      onblur={handleBlur}
+      class="field-input font-mono-num w-full {compact ? 'px-2.5 py-1.5 text-sm' : 'py-2 pl-3 pr-14 text-sm'} {errorText
+        ? 'border-[var(--status-waste)]!'
+        : ''}"
+      aria-invalid={errorText ? "true" : "false"}
+    />
+    {#if !compact}
+      <div class="absolute right-1.5 flex items-center gap-0.5">
+        <button
+          type="button"
+          onclick={() => nudge(-1)}
+          aria-label={`Decrease ${label || "dimension"}`}
+          class="flex h-6 w-6 items-center justify-center rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+        >
+          <Minus class="h-3 w-3" />
+        </button>
+        <button
+          type="button"
+          onclick={() => nudge(1)}
+          aria-label={`Increase ${label || "dimension"}`}
+          class="flex h-6 w-6 items-center justify-center rounded-md border border-[var(--border-structural)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+        >
+          <Plus class="h-3 w-3" />
+        </button>
+      </div>
+    {/if}
+  </div>
 
   {#if focused && unitSystem === "imperial_frac" && !compact}
     <div class="flex flex-wrap gap-1 pt-0.5">

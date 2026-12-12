@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import { SITE_CONFIG } from "@kerfkit/core";
 import RegionalBar from "../components/studio/RegionalBar.svelte";
 import StudioSidebar from "../components/studio/StudioSidebar.svelte";
@@ -53,6 +54,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <link rel="sitemap" href="/sitemap.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <ClientRouter />
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
@@ -90,13 +92,22 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     ))}
 
     <script is:inline>
-      try {
-        const saved = localStorage.getItem("rookberry_theme_v1");
-        const dark =
-          saved === "dark" ||
-          (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.classList.add("dark");
-      } catch {}
+      (() => {
+        const apply = () => {
+          try {
+            const saved = localStorage.getItem("rookberry_theme_v1");
+            const dark =
+              saved === "dark" ||
+              (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.classList.toggle("dark", dark);
+          } catch {}
+        };
+        apply();
+        if (!window.__rookberryThemeHook) {
+          window.__rookberryThemeHook = true;
+          document.addEventListener("astro:after-swap", apply);
+        }
+      })();
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -139,7 +150,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 
     <!-- Main 2-Zone App Shell: Left Collapsible Studio Rail + Workspace Canvas -->
     <div class="flex min-w-0 flex-1">
-      <StudioSidebar currentPath={canonicalPath} client:load />
+      <StudioSidebar currentPath={canonicalPath} client:load transition:persist="studio-sidebar" />
 
       <div class="flex min-w-0 flex-1 flex-col">
         <div class="hero-atmosphere flex-1 border-b border-[var(--border-structural)]">

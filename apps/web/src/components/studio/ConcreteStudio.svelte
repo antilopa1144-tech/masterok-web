@@ -421,27 +421,76 @@
       </div>
     {/if}
 
-    <!-- Scenarios & Hero Card -->
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Concrete waste scenario">
-        {#each SCENARIO_LIST as sc (sc.id)}
-          {@const sData = result.scenarios[sc.id]}
-          <button
-            type="button"
-            onclick={() => (input.scenario = sc.id as ScenarioId)}
-            class="rounded-lg border p-2.5 text-left transition-colors {input.scenario === sc.id
-              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]'
-              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-strong)]'}"
-          >
-            <div class="text-[11px] font-medium text-[var(--text-secondary)]">{sc.shortLabel}</div>
-            <div class="font-mono-num mt-0.5 text-base font-bold text-[var(--text-primary)]">
-              {sData.orderDisplay}
-            </div>
-          </button>
-        {/each}
+    <!-- Canvas-First 2D Blueprint Section Diagram -->
+    <div class="studio-canvas space-y-2.5 p-4 sm:p-5">
+      <div class="flex items-center justify-between text-xs">
+        <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+          2D Cross-Section Blueprint
+        </h3>
+        <span class="font-mono-num text-[var(--text-secondary)]">
+          Footprint: {formatArea(result.footprintAreaM2, unitSystem)}
+        </span>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
+      <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-4">
+        {#if input.shape === "slab" || input.shape === "footing"}
+          <svg viewBox="0 0 600 180" class="h-44 w-full" role="img" aria-label="Concrete slab cross section">
+            <!-- Gravel Sub-base -->
+            {#if input.includeSubBase}
+              <rect x="60" y="108" width="480" height="36" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
+              <text x="300" y="130" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[11px]">
+                Compacted Gravel Sub-Base ({formatMm(std.subBaseThicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })})
+              </text>
+            {/if}
+            <!-- Formwork edges -->
+            {#if input.includeFormwork}
+              <rect x="44" y="46" width="16" height="64" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
+              <rect x="540" y="46" width="16" height="64" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
+            {/if}
+            <!-- Concrete pour -->
+            <rect x="60" y="48" width="480" height="60" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
+            {#if input.includeRebar}
+              <line x1="72" y1="78" x2="528" y2="78" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6" />
+            {/if}
+            <text x="300" y="72" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[12px] font-semibold">
+              Concrete {formatMm(result.input.thicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} thick
+            </text>
+            <text x="300" y="28" text-anchor="middle" class="fill-[var(--accent-brass)] font-mono-num text-[12px] font-semibold">
+              {formatMm(result.input.lengthMm, unitSystem)} × {formatMm(result.input.widthMm, unitSystem)}
+            </text>
+          </svg>
+        {:else if input.shape === "column"}
+          <svg viewBox="0 0 600 180" class="h-44 w-full" role="img" aria-label="Concrete pier section">
+            <line x1="80" y1="45" x2="520" y2="45" stroke="currentColor" stroke-dasharray="5 5" class="text-[var(--border-strong)]" />
+            <text x="115" y="38" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">Grade Level</text>
+            <rect x="245" y="45" width="110" height="115" rx="4" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
+            <text x="300" y="102" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[12px] font-semibold">
+              Ø {formatMm(result.input.diameterMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+            </text>
+            <text x="300" y="122" text-anchor="middle" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">
+              Depth: {formatMm(result.input.depthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} (×{result.input.quantity})
+            </text>
+          </svg>
+        {:else}
+          <svg
+            viewBox={`-20 -20 ${stepPoints.totalW + 40} ${stepPoints.totalH + 40}`}
+            class="h-44 w-full"
+            role="img"
+            aria-label="Stepped concrete stairs cross section"
+          >
+            <polygon
+              points={stepPoints.poly}
+              stroke-width={Math.max(stepPoints.totalW, stepPoints.totalH) * 0.012}
+              class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
+            />
+          </svg>
+        {/if}
+      </div>
+    </div>
+
+    <!-- Scenarios & Hero Card -->
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-structural)] pb-4">
         <div>
           <div class="text-xs font-medium text-[var(--text-secondary)]">
             Order Total ({result.activeScenario.label})
@@ -477,21 +526,21 @@
           <button
             type="button"
             onclick={handleExportPdf}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
             PDF
           </button>
           <button
             type="button"
             onclick={copyShareUrl}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
             {#if shareCopied}
               <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
               Copied
             {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
               Share
             {/if}
           </button>
@@ -499,80 +548,31 @@
             <button
               type="button"
               onclick={() => (embedModalOpen = true)}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
               Embed
             </button>
           {/if}
         </div>
       </div>
-    </div>
 
-    <!-- 2D Blueprint Section Diagram -->
-    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
-      <div class="flex items-center justify-between text-xs">
-        <h3 class="text-sm font-semibold text-[var(--text-primary)]">
-          2D Cross-Section Blueprint
-        </h3>
-        <span class="font-mono-num text-[var(--text-secondary)]">
-          Footprint: {formatArea(result.footprintAreaM2, unitSystem)}
-        </span>
-      </div>
-
-      <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
-        {#if input.shape === "slab" || input.shape === "footing"}
-          <svg viewBox="0 0 600 180" class="h-44 w-full" role="img" aria-label="Concrete slab cross section">
-            <!-- Gravel Sub-base -->
-            {#if input.includeSubBase}
-              <rect x="60" y="108" width="480" height="36" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
-              <text x="300" y="130" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[11px]">
-                Compacted Gravel Sub-Base ({formatMm(std.subBaseThicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })})
-              </text>
-            {/if}
-            <!-- Formwork edges -->
-            {#if input.includeFormwork}
-              <rect x="44" y="46" width="16" height="64" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
-              <rect x="540" y="46" width="16" height="64" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="1.5" />
-            {/if}
-            <!-- Concrete pour -->
-            <rect x="60" y="48" width="480" height="60" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
-            {#if input.includeRebar}
-              <line x1="72" y1="78" x2="528" y2="78" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6" />
-            {/if}
-            <text x="300" y="72" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[12px] font-semibold">
-              Concrete {formatMm(result.input.thicknessMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} thick
-            </text>
-            <text x="300" y="28" text-anchor="middle" class="fill-[var(--accent-blueprint)] font-mono-num text-[12px] font-semibold">
-              {formatMm(result.input.lengthMm, unitSystem)} × {formatMm(result.input.widthMm, unitSystem)}
-            </text>
-          </svg>
-        {:else if input.shape === "column"}
-          <svg viewBox="0 0 600 180" class="h-44 w-full" role="img" aria-label="Concrete pier section">
-            <line x1="80" y1="45" x2="520" y2="45" stroke="currentColor" stroke-dasharray="5 5" class="text-[var(--border-strong)]" />
-            <text x="115" y="38" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">Grade Level</text>
-            <rect x="245" y="45" width="110" height="115" rx="4" class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]" stroke-width="2" />
-            <text x="300" y="102" text-anchor="middle" class="fill-[var(--text-primary)] font-mono-num text-[12px] font-semibold">
-              Ø {formatMm(result.input.diameterMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
-            </text>
-            <text x="300" y="122" text-anchor="middle" class="fill-[var(--text-secondary)] font-mono-num text-[11px]">
-              Depth: {formatMm(result.input.depthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} (×{result.input.quantity})
-            </text>
-          </svg>
-        {:else}
-          <svg
-            viewBox={`-20 -20 ${stepPoints.totalW + 40} ${stepPoints.totalH + 40}`}
-            class="h-44 w-full"
-            role="img"
-            aria-label="Stepped concrete stairs cross section"
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-1" role="group" aria-label="Concrete waste scenario">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          {@const sData = result.scenarios[sc.id]}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg px-2.5 py-1.5 text-left transition-colors {input.scenario === sc.id
+              ? 'bg-[var(--bg-surface)] shadow-xs'
+              : 'hover:bg-[var(--bg-surface)]/50'}"
           >
-            <polygon
-              points={stepPoints.poly}
-              stroke-width={Math.max(stepPoints.totalW, stepPoints.totalH) * 0.012}
-              class="fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]"
-            />
-          </svg>
-        {/if}
+            <div class="text-[11px] font-medium text-[var(--text-secondary)]">{sc.shortLabel}</div>
+            <div class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+              {sData.orderDisplay}
+            </div>
+          </button>
+        {/each}
       </div>
     </div>
 

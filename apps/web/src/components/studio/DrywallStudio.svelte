@@ -43,6 +43,9 @@
   let customPrices = $state<Record<string, number>>({});
   let diagramTab = $state<"elevation" | "cut-plan">("elevation");
   let showMathProof = $state(false);
+  let showAdvancedSpecs = $state(false);
+  let hoveredPiece = $state<{ label: string; dims: string } | null>(null);
+  let svgElevationEl = $state<SVGSVGElement | null>(null);
   let embedModalOpen = $state(false);
   let shareCopied = $state(false);
   let addedMessage = $state<string | null>(null);
@@ -125,6 +128,18 @@
       paperFormat: regionStore.config.paperFormat,
       currencySymbol,
     });
+  }
+
+  function downloadSvgBlueprint() {
+    if (!svgElevationEl) return;
+    const serialized = new XMLSerializer().serializeToString(svgElevationEl);
+    const blob = new Blob([serialized], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "rookberry-drywall-elevation.svg";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
   async function handleAddToProject() {
@@ -297,102 +312,135 @@
       {:else}
         <div class="space-y-2">
           {#each input.openings as opening (opening.id)}
-            <div class="grid grid-cols-12 items-center gap-1.5 rounded-md border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2">
-              <input
-                type="text"
-                bind:value={opening.label}
-                aria-label="Opening label"
-                class="field-input col-span-12 px-2 py-1 text-xs sm:col-span-4"
-              />
-              <div class="col-span-4 sm:col-span-3">
-                <SmartDimensionInput
-                  bind:valueMm={opening.widthMm}
-                  {unitSystem}
-                  defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
-                  style="inches-only"
-                  metricUnit="mm"
-                  compact
+            <div class="space-y-2 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2.5">
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  bind:value={opening.label}
+                  aria-label="Opening label"
+                  class="field-input min-w-0 flex-1 px-2.5 py-1 text-xs font-medium"
                 />
+                <div class="flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
+                  <span>×</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    bind:value={opening.count}
+                    aria-label="Opening count"
+                    class="field-input font-mono-num w-11 px-1 py-1 text-center text-xs"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onclick={() => removeOpening(opening.id)}
+                  aria-label="Delete opening"
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--status-waste-soft)] hover:text-[var(--status-waste)]"
+                >
+                  <Trash2 class="h-3.5 w-3.5" />
+                </button>
               </div>
-              <div class="col-span-4 sm:col-span-3">
-                <SmartDimensionInput
-                  bind:valueMm={opening.heightMm}
-                  {unitSystem}
-                  defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
-                  style="inches-only"
-                  metricUnit="mm"
-                  compact
-                />
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono-num text-[10px] font-semibold text-[var(--text-secondary)]">W</span>
+                  <div class="min-w-0 flex-1">
+                    <SmartDimensionInput
+                      bind:valueMm={opening.widthMm}
+                      {unitSystem}
+                      defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+                      style="inches-only"
+                      metricUnit="mm"
+                      compact
+                    />
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono-num text-[10px] font-semibold text-[var(--text-secondary)]">H</span>
+                  <div class="min-w-0 flex-1">
+                    <SmartDimensionInput
+                      bind:valueMm={opening.heightMm}
+                      {unitSystem}
+                      defaultBareUnit={unitSystem === "metric" ? "mm" : "in"}
+                      style="inches-only"
+                      metricUnit="mm"
+                      compact
+                    />
+                  </div>
+                </div>
               </div>
-              <input
-                type="number"
-                min={1}
-                max={20}
-                bind:value={opening.count}
-                aria-label="Opening count"
-                class="field-input font-mono-num col-span-2 px-1 py-1 text-center text-xs sm:col-span-1"
-              />
-              <button
-                type="button"
-                onclick={() => removeOpening(opening.id)}
-                aria-label="Delete opening"
-                class="col-span-2 flex h-7 items-center justify-center rounded text-[var(--text-secondary)] hover:text-[var(--status-waste)] sm:col-span-1"
-              >
-                <Trash2 class="h-3.5 w-3.5" />
-              </button>
             </div>
           {/each}
         </div>
       {/if}
     </div>
 
-    <!-- Sheet & Framing Specs -->
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
-        {terms.drywall} {terms.sheetUnit} size
-        <select bind:value={input.sheetPresetId} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
-          {#each std.sheets as s (s.id)}
-            <option value={s.id}>{s.label}</option>
-          {/each}
-        </select>
-      </label>
+    <!-- Collapsible Advanced Sheet & Framing Specs -->
+    <div class="border-t border-[var(--border-structural)] pt-3">
+      <button
+        type="button"
+        onclick={() => (showAdvancedSpecs = !showAdvancedSpecs)}
+        class="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)]/55 px-3 py-2 text-left text-xs transition-colors hover:border-[var(--border-strong)]"
+      >
+        <div>
+          <span class="font-semibold text-[var(--text-primary)]">Advanced Sheet &amp; Framing Specs</span>
+          <span class="font-mono-num mt-0.5 block text-[11px] text-[var(--text-secondary)]">
+            {std.sheets.find((s) => s.id === input.sheetPresetId)?.label ?? ""} · {input.layers}× Layer
+          </span>
+        </div>
+        <ChevronDown class="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-transform {showAdvancedSpecs ? 'rotate-180' : ''}" />
+      </button>
 
-      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
-        Stud Spacing
-        <select bind:value={input.studSpacingMm} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
-          {#each std.studSpacings as sp (sp.valueMm)}
-            <option value={sp.valueMm}>{sp.label}</option>
-          {/each}
-        </select>
-      </label>
+      {#if showAdvancedSpecs}
+        <div class="mt-3 space-y-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+              {terms.drywall} {terms.sheetUnit} size
+              <select bind:value={input.sheetPresetId} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+                {#each std.sheets as s (s.id)}
+                  <option value={s.id}>{s.label}</option>
+                {/each}
+              </select>
+            </label>
 
-      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
-        Hanging Orientation
-        <select bind:value={input.orientation} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
-          <option value="auto">Auto (Optimal)</option>
-          <option value="horizontal">Horizontal (Railroad)</option>
-          <option value="vertical">Vertical (Stand-up)</option>
-        </select>
-      </label>
+            <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+              Stud Spacing
+              <select bind:value={input.studSpacingMm} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+                {#each std.studSpacings as sp (sp.valueMm)}
+                  <option value={sp.valueMm}>{sp.label}</option>
+                {/each}
+              </select>
+            </label>
 
-      <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
-        Layers
-        <select bind:value={input.layers} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
-          <option value={1}>Single Layer (Standard)</option>
-          <option value={2}>Double Layer (Acoustic / Fire)</option>
-        </select>
-      </label>
-    </div>
+            <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+              Hanging Orientation
+              <select bind:value={input.orientation} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+                <option value="auto">Auto (Optimal)</option>
+                <option value="horizontal">Horizontal (Railroad)</option>
+                <option value="vertical">Vertical (Stand-up)</option>
+              </select>
+            </label>
 
-    <div class="flex flex-wrap gap-4 pt-1 text-xs font-medium text-[var(--text-primary)]">
-      <label class="inline-flex items-center gap-2">
-        <input type="checkbox" bind:checked={input.includeFraming} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
-        Include {terms.framingSystem}
-      </label>
-      <label class="inline-flex items-center gap-2">
-        <input type="checkbox" bind:checked={input.includeFinishing} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
-        Include Mud, Tape & Primer
-      </label>
+            <label class="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+              Layers
+              <select bind:value={input.layers} class="field-input px-2.5 py-2 text-sm text-[var(--text-primary)]">
+                <option value={1}>Single Layer (Standard)</option>
+                <option value={2}>Double Layer (Acoustic / Fire)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-4 pt-1 text-xs font-medium text-[var(--text-primary)]">
+            <label class="inline-flex items-center gap-2">
+              <input type="checkbox" bind:checked={input.includeFraming} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
+              Include {terms.framingSystem}
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input type="checkbox" bind:checked={input.includeFinishing} class="h-4 w-4 accent-[var(--accent-blueprint)]" />
+              Include Mud, Tape & Primer
+            </label>
+          </div>
+        </div>
+      {/if}
     </div>
   </section>
 
@@ -422,40 +470,92 @@
           </p>
         </div>
 
-        <div class="inline-flex rounded-full border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-0.5 text-xs font-medium">
-          <button
-            type="button"
-            onclick={() => (diagramTab = "elevation")}
-            class="rounded-full px-3 py-1 transition-colors {diagramTab === 'elevation'
-              ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-          >
-            Wall Elevation
-          </button>
-          <button
-            type="button"
-            onclick={() => (diagramTab = "cut-plan")}
-            class="rounded-full px-3 py-1 transition-colors {diagramTab === 'cut-plan'
-              ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-          >
-            Sheet Cuts ({result.primarySheetLayout.stock.length})
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-full border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onclick={() => (diagramTab = "elevation")}
+              class="rounded-full px-3 py-1 transition-colors {diagramTab === 'elevation'
+                ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+            >
+              Wall Elevation
+            </button>
+            <button
+              type="button"
+              onclick={() => (diagramTab = "cut-plan")}
+              class="rounded-full px-3 py-1 transition-colors {diagramTab === 'cut-plan'
+                ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+            >
+              Sheet Cuts ({result.primarySheetLayout.stock.length})
+            </button>
+          </div>
+          {#if diagramTab === "elevation"}
+            <button
+              type="button"
+              onclick={downloadSvgBlueprint}
+              title="Download scaled SVG blueprint"
+              class="inline-flex items-center gap-1 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            >
+              <FileDown class="h-3 w-3 text-[var(--accent-brass)]" />
+              SVG
+            </button>
+          {/if}
         </div>
       </div>
 
       {#if diagramTab === "elevation"}
+        {@const dimTick = Math.max(40, wallW * 0.015)}
+        {@const topDimY = -120}
+        {@const leftDimX = -150}
+        {@const dimFont = Math.max(95, Math.min(wallW, wallH) * 0.044)}
         <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-3">
           <svg
-            viewBox={`0 0 ${wallW} ${wallH}`}
+            bind:this={svgElevationEl}
+            viewBox={`-340 -230 ${wallW + 460} ${wallH + 340}`}
             class="max-h-72 w-full"
             role="img"
             aria-label="2D wall drywall sheet elevation"
           >
+            <!-- Top CAD Width Extension & Dimension Line -->
+            <line x1="0" y1="0" x2="0" y2={topDimY - dimTick} stroke="var(--border-strong)" stroke-width={Math.max(5, wallW * 0.002)} />
+            <line x1={wallW} y1="0" x2={wallW} y2={topDimY - dimTick} stroke="var(--border-strong)" stroke-width={Math.max(5, wallW * 0.002)} />
+            <line x1="0" y1={topDimY} x2={wallW} y2={topDimY} stroke="var(--accent-brass)" stroke-width={Math.max(6, wallW * 0.0025)} />
+            <text
+              x={wallW / 2}
+              y={topDimY - dimTick * 0.65}
+              text-anchor="middle"
+              font-size={dimFont}
+              class="fill-[var(--accent-brass)] font-mono-num font-semibold"
+            >
+              {formatMm(wallW, unitSystem)}
+            </text>
+
+            <!-- Left CAD Height Extension & Dimension Line -->
+            <line x1="0" y1="0" x2={leftDimX - dimTick} y2="0" stroke="var(--border-strong)" stroke-width={Math.max(5, wallW * 0.002)} />
+            <line x1="0" y1={wallH} x2={leftDimX - dimTick} y2={wallH} stroke="var(--border-strong)" stroke-width={Math.max(5, wallW * 0.002)} />
+            <line x1={leftDimX} y1="0" x2={leftDimX} y2={wallH} stroke="var(--accent-brass)" stroke-width={Math.max(6, wallW * 0.0025)} />
+            <text
+              x={leftDimX - dimTick * 0.8}
+              y={wallH / 2}
+              text-anchor="middle"
+              transform={`rotate(-90 ${leftDimX - dimTick * 0.8} ${wallH / 2})`}
+              font-size={dimFont}
+              class="fill-[var(--accent-brass)] font-mono-num font-semibold"
+            >
+              {formatMm(wallH, unitSystem)}
+            </text>
+
             {#each primaryPlacements as piece (piece.id)}
-              <g>
+              {@const pieceDims = `${formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × ${formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}`}
+              <g
+                class="cad-piece cursor-pointer hover:opacity-85"
+                onmouseenter={() => (hoveredPiece = { label: piece.whole ? "Full Sheet" : "Cut Piece", dims: pieceDims })}
+                onmouseleave={() => (hoveredPiece = null)}
+              >
                 <title>
-                  {piece.whole ? "Full Sheet" : "Cut Piece"}: {formatMm(piece.widthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })} × {formatMm(piece.heightMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
+                  {piece.whole ? "Full Sheet" : "Cut Piece"}: {pieceDims}
                 </title>
                 <rect
                   x={piece.xMm}
@@ -483,7 +583,7 @@
             {/each}
           </svg>
 
-          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-structural)] pt-2 text-xs text-[var(--text-secondary)]">
             <div class="flex items-center gap-3">
               <span class="inline-flex items-center gap-1">
                 <span class="inline-block h-2.5 w-2.5 rounded-xs border border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]"></span>
@@ -494,12 +594,18 @@
                 Cut piece ({result.primarySheetLayout.cutPieces})
               </span>
             </div>
-            <div class="font-mono-num flex gap-3">
-              {#each result.primarySheetLayout.comparisons as cmp (cmp.orientation)}
-                <span>
-                  {cmp.orientation === "horizontal" ? "Horiz" : "Vert"}: {cmp.baseSheets} ({cmp.wastePercent}% waste)
+            <div class="font-mono-num flex items-center gap-3">
+              {#if hoveredPiece}
+                <span class="font-semibold text-[var(--accent-brass)]">
+                  {hoveredPiece.label}: {hoveredPiece.dims}
                 </span>
-              {/each}
+              {:else}
+                {#each result.primarySheetLayout.comparisons as cmp (cmp.orientation)}
+                  <span>
+                    {cmp.orientation === "horizontal" ? "Horiz" : "Vert"}: {cmp.baseSheets} ({cmp.wastePercent}% waste)
+                  </span>
+                {/each}
+              {/if}
             </div>
           </div>
         </div>
