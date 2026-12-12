@@ -127,6 +127,15 @@
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
 </script>
 
 <button
@@ -144,7 +153,8 @@
 
 {#if open}
   <div
-    class="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-16 backdrop-blur-xs sm:pt-24"
+    use:portal
+    class="fixed inset-0 z-[100] flex items-start justify-center bg-black/55 p-4 pt-16 backdrop-blur-xs sm:pt-24"
     role="dialog"
     aria-modal="true"
     aria-label="Command palette and calculator search"

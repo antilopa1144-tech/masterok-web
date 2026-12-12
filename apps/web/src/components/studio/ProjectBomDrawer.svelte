@@ -76,11 +76,21 @@
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
 </script>
 
 {#if open}
   <div
-    class="fixed inset-0 z-50 flex justify-end"
+    use:portal
+    class="fixed inset-0 z-[100] flex justify-end"
     role="dialog"
     aria-modal="true"
     aria-label="Project Bill of Materials drawer"
