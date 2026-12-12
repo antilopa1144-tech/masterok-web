@@ -314,8 +314,8 @@
     </label>
   </section>
 
-  <!-- RIGHT STUDIO -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Tile layout results">
+  <!-- RIGHT STUDIO: Canvas-First 2D/3D Tile Blueprint + Telemetry -->
+  <section class="space-y-4 lg:col-span-7" aria-label="Tile layout results">
     {#if result.warnings.length > 0}
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] p-3 text-xs text-[var(--text-primary)]">
         <div class="flex items-start gap-2">
@@ -330,7 +330,7 @@
           <button
             type="button"
             onclick={() => (input.startMode = "center")}
-            class="rounded-md bg-[var(--accent-blueprint)] px-2.5 py-1 text-[11px] font-semibold text-white"
+            class="rounded-full bg-[var(--accent-blueprint)] px-3 py-1 text-[11px] font-semibold text-[var(--accent-blueprint-fg)]"
           >
             Center Layout
           </button>
@@ -338,92 +338,8 @@
       </div>
     {/if}
 
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Tile waste scenario">
-        {#each SCENARIO_LIST as sc (sc.id)}
-          {@const sData = result.scenarios[sc.id]}
-          <button
-            type="button"
-            onclick={() => (input.scenario = sc.id as ScenarioId)}
-            class="rounded-lg border p-2.5 text-left transition-colors {input.scenario === sc.id
-              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]'
-              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-strong)]'}"
-          >
-            <div class="text-[11px] font-medium text-[var(--text-secondary)]">
-              +{sData.effectiveWastePercent}% ({sc.id})
-            </div>
-            <div class="font-mono-num mt-0.5 text-lg font-bold text-[var(--text-primary)]">
-              {sData.purchaseBoxes} boxes
-            </div>
-          </button>
-        {/each}
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
-        <div>
-          <div class="text-xs font-medium text-[var(--text-secondary)]">
-            Purchase Total ({result.activeScenario.label})
-          </div>
-          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
-            {result.activeScenario.purchaseBoxes} boxes
-          </div>
-          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
-            {result.activeScenario.purchaseTiles} tiles ({formatArea(result.activeScenario.purchasedAreaM2, unitSystem)}) ·
-            Area: {formatArea(result.roomAreaM2, unitSystem)} · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onclick={handleAddToProject}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
-          >
-            {#if addedMessage}
-              <Check class="h-3.5 w-3.5" />
-              {addedMessage}
-            {:else}
-              <FolderPlus class="h-3.5 w-3.5" />
-              Add All to Project
-            {/if}
-          </button>
-          <button
-            type="button"
-            onclick={handleExportPdf}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-          >
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-            PDF
-          </button>
-          <button
-            type="button"
-            onclick={copyShareUrl}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-          >
-            {#if shareCopied}
-              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
-              Copied
-            {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Share
-            {/if}
-          </button>
-          {#if !embed}
-            <button
-              type="button"
-              onclick={() => (embedModalOpen = true)}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-            >
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Embed
-            </button>
-          {/if}
-        </div>
-      </div>
-    </div>
-
     <!-- Interactive 2D / 2.5D Tile Preview -->
-    <div class="surface-card blueprint-grid space-y-3 p-4 sm:p-5">
+    <div class="studio-canvas space-y-3 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-[var(--text-primary)]">Tile Cut &amp; Pattern Blueprint</h3>
@@ -433,12 +349,12 @@
           </p>
         </div>
 
-        <div class="inline-flex rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-0.5 text-xs font-medium">
+        <div class="inline-flex rounded-full border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-0.5 text-xs font-medium">
           <button
             type="button"
             onclick={() => (viewMode = "2d")}
-            class="rounded-md px-2.5 py-1 {viewMode === '2d'
-              ? 'bg-[var(--accent-blueprint)] text-white'
+            class="rounded-full px-3 py-1 transition-colors {viewMode === '2d'
+              ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
               : 'text-[var(--text-secondary)]'}"
           >
             2D Plan
@@ -446,8 +362,8 @@
           <button
             type="button"
             onclick={() => (viewMode = "iso")}
-            class="rounded-md px-2.5 py-1 {viewMode === 'iso'
-              ? 'bg-[var(--accent-blueprint)] text-white'
+            class="rounded-full px-3 py-1 transition-colors {viewMode === 'iso'
+              ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
               : 'text-[var(--text-secondary)]'}"
           >
             3D Tilt View
@@ -455,7 +371,7 @@
         </div>
       </div>
 
-      <div class="overflow-hidden rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
+      <div class="overflow-hidden rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-4">
         <div
           class="transition-transform duration-300"
           style={viewMode === "iso"
@@ -529,6 +445,90 @@
             <span>Preview capped for performance; counts reflect full room.</span>
           {/if}
         </div>
+      </div>
+    </div>
+
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-structural)] pb-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            Purchase Total ({result.activeScenario.label})
+          </div>
+          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
+            {result.activeScenario.purchaseBoxes} boxes
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            {result.activeScenario.purchaseTiles} tiles ({formatArea(result.activeScenario.purchasedAreaM2, unitSystem)}) ·
+            Area: {formatArea(result.roomAreaM2, unitSystem)} · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button
+            type="button"
+            onclick={handleExportPdf}
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onclick={copyShareUrl}
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button
+              type="button"
+              onclick={() => (embedModalOpen = true)}
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-1" role="group" aria-label="Tile waste scenario">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          {@const sData = result.scenarios[sc.id]}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg px-2.5 py-1.5 text-left transition-colors {input.scenario === sc.id
+              ? 'bg-[var(--bg-surface)] shadow-xs'
+              : 'hover:bg-[var(--bg-surface)]/50'}"
+          >
+            <div class="text-[11px] font-medium text-[var(--text-secondary)]">
+              +{sData.effectiveWastePercent}% ({sc.id})
+            </div>
+            <div class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+              {sData.purchaseBoxes} boxes
+            </div>
+          </button>
+        {/each}
       </div>
     </div>
 

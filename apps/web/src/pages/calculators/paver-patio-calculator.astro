@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import PaverPatioStudio from "../../components/studio/PaverPatioStudio.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/calculators/paver-patio-calculator`;
@@ -38,25 +38,18 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`Paver Patio, Gravel Base & Polymeric Sand Calculator — ${SITE_CONFIG.name}`}
   description='Calculate paving bricks, compacted gravel road base, bedding sand, polymeric joint sand, geotextile fabric, and edge restraint strips for US and UK/EU patios.'
   canonicalPath="/calculators/paver-patio-calculator"
+  discipline="Hardscape & Patios"
+  heading="Paver Patio, Base & Edging Studio"
+  subtitle="Calculate exact paver quantities by bond pattern alongside compacted crushed stone base, bedding sand, polymeric joint sand, and perimeter edging."
   jsonLd={jsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
-    <header class="mb-6 space-y-2">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        Paver Patio, Base &amp; Edging Studio
-      </h1>
-      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
-        Calculate exact paver quantities by bond pattern alongside compacted crushed stone base, bedding sand, polymeric joint sand, and perimeter edging.
-      </p>
-    </header>
+  <PaverPatioStudio client:load />
 
-    <PaverPatioStudio client:load />
-
-    <section class="mt-12 surface-card p-6">
+  <section slot="below-fold" class="surface-card p-6">
       <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
       <dl class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
         {faqs.map((faq) => (
@@ -67,5 +60,4 @@ const jsonLd = [
         ))}
       </dl>
     </section>
-  </div>
-</BaseLayout>
+</WorkspaceLayout>

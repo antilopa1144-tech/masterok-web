@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import HvacStudio from "../../components/studio/HvacStudio.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/calculators/hvac-btu-calculator`;
@@ -38,25 +38,18 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`HVAC BTU, Tonnage & Mini-Split Sizing Calculator (BTU/h & kW) — ${SITE_CONFIG.name}`}
   description='Calculate room cooling load in BTU/h, US Tons, and kW with climate zone, ceiling height, solar window gain, kitchen offset, and electrical breaker sizing.'
   canonicalPath="/calculators/hvac-btu-calculator"
+  discipline="Mechanical & HVAC"
+  heading="HVAC BTU & Mini-Split Sizing Studio"
+  subtitle="Size mini-splits, heat pumps, and AC condensers using floor volume, climate zone, envelope insulation, solar window gain, and estimated breaker load."
   jsonLd={jsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
-    <header class="mb-6 space-y-2">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        HVAC BTU &amp; Mini-Split Sizing Studio
-      </h1>
-      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
-        Size mini-splits, heat pumps, and AC condensers using floor volume, climate zone, envelope insulation, solar window gain, and estimated breaker load.
-      </p>
-    </header>
+  <HvacStudio client:load />
 
-    <HvacStudio client:load />
-
-    <section class="mt-12 surface-card p-6">
+  <section slot="below-fold" class="surface-card p-6">
       <h2 class="text-lg font-bold text-[var(--text-primary)]">Frequently Asked Questions</h2>
       <dl class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
         {faqs.map((faq) => (
@@ -67,5 +60,4 @@ const jsonLd = [
         ))}
       </dl>
     </section>
-  </div>
-</BaseLayout>
+</WorkspaceLayout>

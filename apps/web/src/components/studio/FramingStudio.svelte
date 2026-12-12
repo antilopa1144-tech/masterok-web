@@ -321,82 +321,17 @@
     </div>
   </section>
 
-  <!-- RIGHT STUDIO -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Wall framing elevation">
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="grid grid-cols-3 gap-2">
-        {#each SCENARIO_LIST as sc (sc.id)}
-          <button
-            type="button"
-            onclick={() => (input.scenario = sc.id as ScenarioId)}
-            class="rounded-lg border p-2 text-left text-xs {input.scenario === sc.id
-              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)] font-semibold text-[var(--accent-blueprint)]'
-              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/40 text-[var(--text-secondary)]'}"
-          >
-            {sc.shortLabel}
-          </button>
-        {/each}
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
-        <div>
-          <div class="text-xs font-medium text-[var(--text-secondary)]">
-            {input.studSize} Framing Lumber ({SCENARIO_LIST.find((s) => s.id === input.scenario)?.label})
-          </div>
-          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
-            {result.totalStudSticks} studs · {result.totalBoardFeet} BF
-          </div>
-          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
-            + {result.platePieces} plates · {result.sheathingSheets} OSB sheets · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onclick={handleAddToProject}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
-          >
-            {#if addedMessage}
-              <Check class="h-3.5 w-3.5" />
-              {addedMessage}
-            {:else}
-              <FolderPlus class="h-3.5 w-3.5" />
-              Add All to Project
-            {/if}
-          </button>
-          <button type="button" onclick={handleExportPdf} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-            PDF
-          </button>
-          <button type="button" onclick={copyShareUrl} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
-            {#if shareCopied}
-              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
-              Copied
-            {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Share
-            {/if}
-          </button>
-          {#if !embed}
-            <button type="button" onclick={() => (embedModalOpen = true)} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Embed
-            </button>
-          {/if}
-        </div>
-      </div>
-    </div>
-
+  <!-- RIGHT STUDIO: Canvas-First 2D Framing Elevation -->
+  <section class="space-y-4 lg:col-span-7" aria-label="Wall framing elevation">
     <!-- 2D Framing Elevation SVG -->
-    <div class="surface-card blueprint-grid space-y-2.5 p-4 sm:p-5">
+    <div class="studio-canvas space-y-2.5 p-4 sm:p-5">
       <div class="flex items-center justify-between text-xs">
         <h3 class="text-sm font-semibold text-[var(--text-primary)]">2D Stud &amp; Header Framing Elevation</h3>
         <span class="font-mono-num text-[var(--text-secondary)]">
           Stud Cut Length: {formatMm(result.studLengthMm, unitSystem, { style: "inches-only", metricUnit: "mm" })}
         </span>
       </div>
-      <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-4">
+      <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-4">
         <svg viewBox={`0 0 ${wallW} ${wallH}`} class="max-h-64 w-full" role="img" aria-label="Wall framing elevation">
           <!-- Bottom plate -->
           <rect x="0" y={wallH - 38} width={wallW} height="38" class="fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]" stroke-width="4" />
@@ -438,6 +373,71 @@
             {/each}
           {/each}
         </svg>
+      </div>
+    </div>
+
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-structural)] pb-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            {input.studSize} Framing Lumber ({SCENARIO_LIST.find((s) => s.id === input.scenario)?.label})
+          </div>
+          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
+            {result.totalStudSticks} studs · {result.totalBoardFeet} BF
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            + {result.platePieces} plates · {result.sheathingSheets} OSB sheets · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button type="button" onclick={handleExportPdf} class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+            PDF
+          </button>
+          <button type="button" onclick={copyShareUrl} class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button type="button" onclick={() => (embedModalOpen = true)} class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-1">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg px-2 py-1.5 text-center text-xs transition-colors {input.scenario === sc.id
+              ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-xs'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+          >
+            {sc.shortLabel}
+          </button>
+        {/each}
       </div>
     </div>
 

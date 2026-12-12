@@ -396,8 +396,8 @@
     </div>
   </section>
 
-  <!-- RIGHT STUDIO: 2D Blueprint, Scenarios & Shopping List (60%) -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="Drywall results">
+  <!-- RIGHT STUDIO: Canvas-First 2D Blueprint, Scenarios & Shopping List -->
+  <section class="space-y-4 lg:col-span-7" aria-label="Drywall results">
     {#if result.warnings.length > 0}
       <div class="flex items-start gap-2 rounded-xl border border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] p-3 text-xs text-[var(--text-primary)]">
         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
@@ -409,94 +409,12 @@
       </div>
     {/if}
 
-    <!-- Scenario Switcher + Hero Buy Card -->
-    <div class="surface-card space-y-4 p-4 sm:p-5">
-      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Waste allowance scenario">
-        {#each SCENARIO_LIST as sc (sc.id)}
-          {@const sData = result.scenarios[sc.id]}
-          <button
-            type="button"
-            onclick={() => (input.scenario = sc.id as ScenarioId)}
-            class="rounded-lg border p-2.5 text-left transition-colors {input.scenario === sc.id
-              ? 'border-[var(--accent-blueprint)] bg-[var(--accent-blueprint-soft)]'
-              : 'border-[var(--border-structural)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-strong)]'}"
-          >
-            <div class="text-[11px] font-medium text-[var(--text-secondary)]">{sc.shortLabel}</div>
-            <div class="font-mono-num mt-0.5 text-lg font-bold text-[var(--text-primary)]">
-              {sData.purchaseSheets} {sData.purchaseSheets === 1 ? terms.sheetUnit : terms.sheetUnitPlural}
-            </div>
-          </button>
-        {/each}
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-4">
-        <div>
-          <div class="text-xs font-medium text-[var(--text-secondary)]">
-            Purchase Total ({result.activeScenario.label})
-          </div>
-          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
-            {result.activeScenario.purchaseSheets} {result.activeScenario.purchaseSheets === 1 ? terms.sheetUnit : terms.sheetUnitPlural}
-          </div>
-          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
-            Net coverage: {formatArea(result.geometry.totalCoverageAreaM2, unitSystem)} · Exact: {result.activeScenario.exactSheets.toFixed(1)} · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)} all-in
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onclick={handleAddToProject}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
-          >
-            {#if addedMessage}
-              <Check class="h-3.5 w-3.5" />
-              {addedMessage}
-            {:else}
-              <FolderPlus class="h-3.5 w-3.5" />
-              Add All to Project
-            {/if}
-          </button>
-          <button
-            type="button"
-            onclick={handleExportPdf}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-          >
-            <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-            PDF
-          </button>
-          <button
-            type="button"
-            onclick={copyShareUrl}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-          >
-            {#if shareCopied}
-              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
-              Copied
-            {:else}
-              <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Share
-            {/if}
-          </button>
-          {#if !embed}
-            <button
-              type="button"
-              onclick={() => (embedModalOpen = true)}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-            >
-              <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
-              Embed
-            </button>
-          {/if}
-        </div>
-      </div>
-    </div>
-
-    <!-- Interactive 2D Blueprint Viewer -->
-    <div class="surface-card blueprint-grid space-y-3 p-4 sm:p-5">
+    <!-- CANVAS-FIRST 2D BLUEPRINT STAGE -->
+    <div class="studio-canvas space-y-3 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-[var(--text-primary)]">
-            2D Sheet Elevation & Cut Map
+            2D Sheet Elevation &amp; Cut Map
           </h3>
           <p class="text-xs text-[var(--text-secondary)]">
             Primary wall ({formatMm(wallW, unitSystem)} × {formatMm(wallH, unitSystem)}) ·
@@ -504,22 +422,22 @@
           </p>
         </div>
 
-        <div class="inline-flex rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-0.5 text-xs font-medium">
+        <div class="inline-flex rounded-full border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-0.5 text-xs font-medium">
           <button
             type="button"
             onclick={() => (diagramTab = "elevation")}
-            class="rounded-md px-2.5 py-1 {diagramTab === 'elevation'
-              ? 'bg-[var(--accent-blueprint)] text-white'
-              : 'text-[var(--text-secondary)]'}"
+            class="rounded-full px-3 py-1 transition-colors {diagramTab === 'elevation'
+              ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
           >
             Wall Elevation
           </button>
           <button
             type="button"
             onclick={() => (diagramTab = "cut-plan")}
-            class="rounded-md px-2.5 py-1 {diagramTab === 'cut-plan'
-              ? 'bg-[var(--accent-blueprint)] text-white'
-              : 'text-[var(--text-secondary)]'}"
+            class="rounded-full px-3 py-1 transition-colors {diagramTab === 'cut-plan'
+              ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
           >
             Sheet Cuts ({result.primarySheetLayout.stock.length})
           </button>
@@ -527,7 +445,7 @@
       </div>
 
       {#if diagramTab === "elevation"}
-        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-3">
+        <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)]/95 p-3">
           <svg
             viewBox={`0 0 ${wallW} ${wallH}`}
             class="max-h-72 w-full"
@@ -588,7 +506,7 @@
       {:else}
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each result.primarySheetLayout.stock as st (st.index)}
-            <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2.5">
+            <div class="rounded-xl border border-[var(--border-structural)] bg-[var(--bg-surface)] p-2.5">
               <div class="mb-1.5 flex items-center justify-between text-xs">
                 <strong class="font-mono-num text-[var(--text-primary)]">Sheet #{st.index}</strong>
                 <span class="font-mono-num text-[var(--text-secondary)]">
@@ -614,6 +532,88 @@
           {/each}
         </div>
       {/if}
+    </div>
+
+    <!-- Lightweight Inspector Telemetry + Actions -->
+    <div class="surface-card space-y-4 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-structural)] pb-4">
+        <div>
+          <div class="text-xs font-medium text-[var(--text-secondary)]">
+            Purchase Total ({result.activeScenario.label})
+          </div>
+          <div class="font-mono-num mt-0.5 text-3xl font-bold text-[var(--accent-brass)]">
+            {result.activeScenario.purchaseSheets} {result.activeScenario.purchaseSheets === 1 ? terms.sheetUnit : terms.sheetUnitPlural}
+          </div>
+          <div class="font-mono-num mt-1 text-xs text-[var(--text-secondary)]">
+            Net coverage: {formatArea(result.geometry.totalCoverageAreaM2, unitSystem)} · Exact: {result.activeScenario.exactSheets.toFixed(1)} · Est. {currencySymbol}{estimatedTotalCost.toFixed(0)} all-in
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick={handleAddToProject}
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+          >
+            {#if addedMessage}
+              <Check class="h-3.5 w-3.5" />
+              {addedMessage}
+            {:else}
+              <FolderPlus class="h-3.5 w-3.5" />
+              Add All to Project
+            {/if}
+          </button>
+          <button
+            type="button"
+            onclick={handleExportPdf}
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onclick={copyShareUrl}
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          >
+            {#if shareCopied}
+              <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
+              Copied
+            {:else}
+              <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Share
+            {/if}
+          </button>
+          {#if !embed}
+            <button
+              type="button"
+              onclick={() => (embedModalOpen = true)}
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
+              Embed
+            </button>
+          {/if}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-1" role="group" aria-label="Waste allowance scenario">
+        {#each SCENARIO_LIST as sc (sc.id)}
+          {@const sData = result.scenarios[sc.id]}
+          <button
+            type="button"
+            onclick={() => (input.scenario = sc.id as ScenarioId)}
+            class="rounded-lg px-2.5 py-1.5 text-left transition-colors {input.scenario === sc.id
+              ? 'bg-[var(--bg-surface)] shadow-xs'
+              : 'hover:bg-[var(--bg-surface)]/50'}"
+          >
+            <div class="text-[11px] font-medium text-[var(--text-secondary)]">{sc.shortLabel}</div>
+            <div class="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+              {sData.purchaseSheets} {sData.purchaseSheets === 1 ? terms.sheetUnit : terms.sheetUnitPlural}
+            </div>
+          </button>
+        {/each}
+      </div>
     </div>
 
     <!-- Companion Shopping List -->

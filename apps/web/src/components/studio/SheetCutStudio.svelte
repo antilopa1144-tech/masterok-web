@@ -264,9 +264,9 @@
   const PANEL_PALETTE = [
     "fill-[var(--accent-blueprint-soft)] stroke-[var(--accent-blueprint)]",
     "fill-[var(--accent-brass-soft)] stroke-[var(--accent-brass)]",
-    "fill-[#e3ece5] stroke-[#2d6a4f] dark:fill-[#1b2d24] dark:stroke-[#52b788]",
-    "fill-[#ede5dc] stroke-[#7c5838] dark:fill-[#2d231a] dark:stroke-[#d4a373]",
-    "fill-[#eae5ee] stroke-[#6b4c7a] dark:fill-[#282030] dark:stroke-[#b892cc]",
+    "fill-[#e3ece6] stroke-[#2b6b4b] dark:fill-[#182720] dark:stroke-[#52b788]",
+    "fill-[#ede5dc] stroke-[#7c5838] dark:fill-[#292119] dark:stroke-[#d4a373]",
+    "fill-[#e6e7e9] stroke-[#4b5563] dark:fill-[#22252a] dark:stroke-[#9ca3af]",
   ];
 
   function colorForPart(partId: string): string {
@@ -404,7 +404,7 @@
         <button
           type="button"
           onclick={addPart}
-          class="inline-flex items-center gap-1 rounded-md bg-[var(--accent-blueprint)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-blueprint)] px-3 py-1 text-xs font-semibold text-[var(--accent-blueprint-fg)] hover:bg-[var(--accent-blueprint-hover)]"
         >
           <Plus class="h-3.5 w-3.5" />
           Add panel
@@ -484,8 +484,8 @@
     </div>
   </section>
 
-  <!-- RIGHT STUDIO -->
-  <section class="space-y-4 lg:sticky lg:top-20 lg:col-span-7" aria-label="2D sheet nesting layout">
+  <!-- RIGHT STUDIO: Canvas-First 2D Cut Map + Compact Telemetry -->
+  <section class="space-y-4 lg:col-span-7" aria-label="2D sheet nesting layout">
     {#if result.unplacedParts.length > 0 || result.warnings.length > 0}
       <div class="flex items-start gap-2.5 rounded-xl border border-[var(--status-waste)] bg-[var(--status-waste-soft)] p-3.5 text-xs text-[var(--status-waste)]">
         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
@@ -502,12 +502,12 @@
       </div>
     {/if}
 
-    <!-- KPI Strip -->
-    <div class="surface-card p-4 sm:p-5">
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--accent-brass-soft)] p-3">
-          <div class="text-xs font-medium text-[var(--text-secondary)]">Sheets Required</div>
-          <div class="font-mono-num mt-1 text-2xl font-bold text-[var(--accent-brass)]">
+    <!-- Slim Telemetry Strip + Actions -->
+    <div class="surface-card space-y-3 p-4">
+      <div class="grid grid-cols-2 gap-3 border-b border-[var(--border-structural)] pb-3 sm:grid-cols-4">
+        <div>
+          <div class="text-[11px] font-medium text-[var(--text-secondary)]">Sheets Required</div>
+          <div class="font-mono-num mt-0.5 text-2xl font-bold text-[var(--accent-brass)]">
             {result.totalSheets}
           </div>
           <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
@@ -515,9 +515,9 @@
           </div>
         </div>
 
-        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-3">
-          <div class="text-xs font-medium text-[var(--text-secondary)]">Sheet Waste</div>
-          <div class="font-mono-num mt-1 text-2xl font-bold text-[var(--text-primary)]">
+        <div>
+          <div class="text-[11px] font-medium text-[var(--text-secondary)]">Sheet Waste</div>
+          <div class="font-mono-num mt-0.5 text-2xl font-bold text-[var(--text-primary)]">
             {result.wastePercent}%
           </div>
           <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
@@ -525,9 +525,9 @@
           </div>
         </div>
 
-        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--status-reusable-soft)] p-3">
-          <div class="text-xs font-medium text-[var(--text-secondary)]">Reusable Drops</div>
-          <div class="font-mono-num mt-1 text-2xl font-bold text-[var(--status-reusable)]">
+        <div>
+          <div class="text-[11px] font-medium text-[var(--text-secondary)]">Reusable Drops</div>
+          <div class="font-mono-num mt-0.5 text-2xl font-bold text-[var(--status-reusable)]">
             {result.reusableOffcuts.length}
           </div>
           <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
@@ -535,9 +535,9 @@
           </div>
         </div>
 
-        <div class="rounded-lg border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-3">
-          <div class="text-xs font-medium text-[var(--text-secondary)]">Saw Travel</div>
-          <div class="font-mono-num mt-1 text-xl font-bold text-[var(--text-primary)]">
+        <div>
+          <div class="text-[11px] font-medium text-[var(--text-secondary)]">Saw Travel</div>
+          <div class="font-mono-num mt-0.5 text-xl font-bold text-[var(--text-primary)]">
             {formatLinear(result.totalCutLengthMm / 1000, unitSystem)}
           </div>
           <div class="font-mono-num text-[11px] text-[var(--text-secondary)]">
@@ -547,11 +547,11 @@
       </div>
 
       <!-- Actions -->
-      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-structural)] pt-3.5">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onclick={handleAddToProject}
-          class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
         >
           {#if addedMessage}
             <Check class="h-3.5 w-3.5" />
@@ -565,22 +565,22 @@
         <button
           type="button"
           onclick={handleExportPdf}
-          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
         >
-          <FileDown class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+          <FileDown class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
           PDF ({regionStore.config.paperFormat === "letter" ? "US Letter" : "A4"})
         </button>
 
         <button
           type="button"
           onclick={copyShareUrl}
-          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
         >
           {#if shareCopied}
             <Check class="h-3.5 w-3.5 text-[var(--status-reusable)]" />
             Share Link Copied
           {:else}
-            <Share2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            <Share2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
             Share Link
           {/if}
         </button>
@@ -589,9 +589,9 @@
           <button
             type="button"
             onclick={() => (embedModalOpen = true)}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-structural)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
-            <Code2 class="h-3.5 w-3.5 text-[var(--accent-blueprint)]" />
+            <Code2 class="h-3.5 w-3.5 text-[var(--accent-brass)]" />
             Embed
           </button>
         {/if}
@@ -614,7 +614,7 @@
     </div>
 
     <!-- 2D Sheet Cut Maps -->
-    <div class="surface-card blueprint-grid space-y-4 p-4 sm:p-5">
+    <div class="studio-canvas space-y-4 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-[var(--text-primary)]">

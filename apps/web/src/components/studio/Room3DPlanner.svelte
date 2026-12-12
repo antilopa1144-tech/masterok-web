@@ -881,7 +881,7 @@
           type="button"
           onclick={() => (viewTab = "2d")}
           class="rounded-full px-2.5 py-1 transition-colors {viewTab === '2d'
-            ? 'bg-[var(--accent-blueprint)] text-white'
+            ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)]'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
         >
           2D Plan
@@ -1001,7 +1001,7 @@
       <button
         type="button"
         onclick={handleExportPdf}
-        class="flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+        class="flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-sm transition-colors hover:bg-[var(--accent-blueprint-hover)]"
       >
         <FileDown class="h-3.5 w-3.5" />
         Export {regionStore.config.paperFormat === "letter" ? "Letter" : "A4"} PDF

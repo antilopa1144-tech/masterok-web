@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import SheetCutStudio from "../../components/studio/SheetCutStudio.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/tools/sheet-cut-optimizer`;
@@ -42,34 +42,18 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`2D Plywood & Sheet Cut Optimizer (4x8 & Metric) — ${SITE_CONFIG.name}`}
   description="Free 2D plywood, OSB, and MDF cut list optimizer. Guillotine nesting with saw kerf, grain-direction locking, reusable offcuts, and US Letter / A4 PDF shop diagrams."
   canonicalPath="/tools/sheet-cut-optimizer"
+  discipline="2D Panel Nesting"
+  heading="2D Plywood & Sheet Cut Optimizer"
+  subtitle="Generate waste-minimizing 2D guillotine cutting maps for 4×8 ft plywood, 5×5 ft Baltic Birch, OSB, and European 2500×1250 mm panels with kerf, edge trim, and grain locking."
   jsonLd={jsonLd}
 >
-  <div class="hero-atmosphere border-b border-[var(--border-structural)]">
-    <div class="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6">
-      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
-            Rookberry // 2D Panel Nesting
-          </p>
-          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            2D Plywood &amp; Sheet Cut Optimizer
-          </h1>
-        </div>
-        <p class="max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
-          Generate waste-minimizing 2D guillotine cutting maps for 4×8 ft plywood, 5×5 ft Baltic Birch, OSB, and European 2500×1250 mm panels with kerf, edge trim, and grain locking.
-        </p>
-      </header>
+  <SheetCutStudio client:load />
 
-      <SheetCutStudio client:load />
-    </div>
-  </div>
-
-  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <section slot="below-fold" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="surface-card p-6 lg:col-span-7">
         <h2 class="text-lg font-bold text-[var(--text-primary)]">
           US, UK &amp; European Sheet Good Size Reference
@@ -107,5 +91,4 @@ const jsonLd = [
         </dl>
       </div>
     </section>
-  </div>
-</BaseLayout>
+</WorkspaceLayout>

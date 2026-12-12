@@ -455,7 +455,7 @@
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <a
             href={openStudioHref}
-            class="inline-flex items-center gap-2 rounded-full bg-[var(--accent-blueprint)] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--accent-blueprint-hover)] hover:shadow-lg"
+            class="inline-flex items-center gap-2 rounded-full bg-[var(--accent-blueprint)] px-6 py-3 text-sm font-semibold text-[var(--accent-blueprint-fg)] shadow-md transition-all hover:bg-[var(--accent-blueprint-hover)] hover:shadow-lg"
           >
             <span>Open Studio</span>
             <ArrowRight class="h-4 w-4" />

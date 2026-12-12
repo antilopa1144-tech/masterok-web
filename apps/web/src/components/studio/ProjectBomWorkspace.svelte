@@ -301,7 +301,7 @@
             type="button"
             onclick={exportClientQuotePdf}
             disabled={items.length === 0 && quote.laborTotal === 0}
-            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
           >
             <FileDown class="h-3.5 w-3.5" />
             Export Client Quote PDF
@@ -311,7 +311,7 @@
             type="button"
             onclick={exportPdf}
             disabled={items.length === 0}
-            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)] disabled:opacity-40"
           >
             <FileDown class="h-3.5 w-3.5" />
             Export Cost PDF ({regionStore.config.paperFormat === "letter" ? "Letter" : "A4"})
@@ -407,7 +407,7 @@
           <div class="mt-5 flex flex-wrap justify-center gap-3">
             <a
               href="/tools/cut-list-optimizer"
-              class="rounded-lg bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-white"
+              class="rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)]"
             >
               Open 1D Cut List
             </a>

@@ -317,7 +317,7 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick={handleAddToProject} class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]">
+          <button type="button" onclick={handleAddToProject} class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]">
             {#if addedMessage}
               <Check class="h-3.5 w-3.5" />
               {addedMessage}

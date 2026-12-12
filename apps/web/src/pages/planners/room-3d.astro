@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import Room3DPlanner from "../../components/studio/Room3DPlanner.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/planners/room-3d`;
@@ -16,29 +16,14 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`3D Room & Bathroom Material Planner (Three.js + Takeoff) — ${SITE_CONFIG.name}`}
   description='Design a room or L-shaped space in interactive 3D, cut doors and windows, pick wood and tile finishes, and generate an instant Shop Cost or Client Quote.'
   canonicalPath="/planners/room-3d"
+  discipline="Spatial Configurator"
+  heading="Build with precision."
+  subtitle="Orbit rectangular or L-shaped rooms in real-time 3D, switch finish swatches, and toggle between Shop Cost and Client Quote."
   jsonLd={jsonLd}
 >
-  <div class="hero-atmosphere border-b border-[var(--border-structural)]">
-    <div class="mx-auto max-w-[1440px] px-4 pt-5 pb-12 sm:px-6">
-      <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
-            Rookberry // Spatial Configurator
-          </p>
-          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            Build with precision.
-          </h1>
-        </div>
-        <p class="max-w-xl text-xs text-[var(--text-secondary)]">
-          Orbit rectangular or L-shaped rooms in real-time 3D, switch finish swatches, and toggle between Shop Cost and Client Quote.
-        </p>
-      </header>
-
-      <Room3DPlanner client:load />
-    </div>
-  </div>
-</BaseLayout>
+  <Room3DPlanner client:load />
+</WorkspaceLayout>

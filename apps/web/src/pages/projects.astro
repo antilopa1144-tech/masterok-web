@@ -1,31 +1,17 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../layouts/WorkspaceLayout.astro";
 import ProjectBomWorkspace from "../components/studio/ProjectBomWorkspace.svelte";
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`Project Bill of Materials & Contractor Quotes — ${SITE_CONFIG.name}`}
   description="Manage saved remodel projects, add custom labor or delivery fees, apply material markup and US Sales Tax or UK/EU VAT, and export Client Proposal PDFs."
   canonicalPath="/projects"
+  discipline="BOM & Contractor Quotes"
+  heading="Project Bill of Materials & Quote"
+  subtitle="Stored locally in your browser (IndexedDB). Switch between internal store costs and a client-ready proposal with markup, labor, Sales Tax / VAT, and Letter/A4 PDF export."
+  maxWidthClass="max-w-6xl"
 >
-  <div class="hero-atmosphere border-b border-[var(--border-structural)]">
-    <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6">
-      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
-            Rookberry // BOM &amp; Contractor Quotes
-          </p>
-          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            Project Bill of Materials &amp; Quote
-          </h1>
-        </div>
-        <p class="max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
-          Stored locally in your browser (IndexedDB). Switch between internal store costs and a client-ready proposal with markup, labor, Sales Tax / VAT, and Letter/A4 PDF export.
-        </p>
-      </header>
-
-      <ProjectBomWorkspace client:load />
-    </div>
-  </div>
-</BaseLayout>
+  <ProjectBomWorkspace client:load />
+</WorkspaceLayout>

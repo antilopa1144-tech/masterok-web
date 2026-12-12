@@ -111,7 +111,7 @@
         <button
           type="button"
           onclick={copySnippet}
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-blueprint-fg)] hover:bg-[var(--accent-blueprint-hover)]"
         >
           {#if copied}
             <Check class="h-3.5 w-3.5" />

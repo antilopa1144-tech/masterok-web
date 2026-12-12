@@ -120,16 +120,16 @@
     </div>
   {/if}
 
-  <!-- Signature Rookberry Berry BOM Pill -->
+  <!-- Monochrome Ink / Ivory BOM Pill -->
   {#if showProjectLink}
     <a
       href="/projects"
-      class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
+      class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-3 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
     >
       <FolderKanban class="h-3.5 w-3.5" />
       <span class="hidden sm:inline">BOM</span>
       {#if regionStore.bomCount > 0}
-        <span class="font-mono-num rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] leading-none">
+        <span class="font-mono-num rounded-full bg-[var(--accent-blueprint-fg)]/15 px-1.5 py-0.5 text-[10px] leading-none">
           {regionStore.bomCount}
         </span>
       {/if}

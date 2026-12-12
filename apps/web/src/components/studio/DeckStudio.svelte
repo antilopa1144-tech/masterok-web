@@ -332,7 +332,7 @@
           <button
             type="button"
             onclick={handleAddToProject}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]"
           >
             {#if addedMessage}
               <Check class="h-3.5 w-3.5" />
@@ -396,12 +396,12 @@
               Show Joists
             </label>
           {/if}
-          <div class="inline-flex rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] p-0.5 text-xs font-medium">
+          <div class="inline-flex rounded-full border border-[var(--border-structural)] bg-[var(--bg-subtle)] p-0.5 text-xs font-medium">
             <button
               type="button"
               onclick={() => (diagramTab = "deck-plan")}
-              class="rounded-md px-2.5 py-1 {diagramTab === 'deck-plan'
-                ? 'bg-[var(--accent-blueprint)] text-white'
+              class="rounded-full px-3 py-1 transition-colors {diagramTab === 'deck-plan'
+                ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
                 : 'text-[var(--text-secondary)]'}"
             >
               Deck Plan
@@ -409,8 +409,8 @@
             <button
               type="button"
               onclick={() => (diagramTab = "cut-plan")}
-              class="rounded-md px-2.5 py-1 {diagramTab === 'cut-plan'
-                ? 'bg-[var(--accent-blueprint)] text-white'
+              class="rounded-full px-3 py-1 transition-colors {diagramTab === 'cut-plan'
+                ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
                 : 'text-[var(--text-secondary)]'}"
             >
               Board Cuts ({result.stock.length})

@@ -1,0 +1,212 @@
+---
+import { SITE_CONFIG } from "@kerfkit/core";
+import RegionalBar from "../components/studio/RegionalBar.svelte";
+import StudioSidebar from "../components/studio/StudioSidebar.svelte";
+import ToolSearchModal from "../components/studio/ToolSearchModal.svelte";
+import "../styles/global.css";
+
+interface HreflangAlternate {
+  lang: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  discipline: string;
+  heading: string;
+  subtitle?: string;
+  noindex?: boolean;
+  lang?: string;
+  hreflangs?: HreflangAlternate[];
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  maxWidthClass?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  discipline,
+  heading,
+  subtitle = "",
+  noindex = false,
+  lang = "en",
+  hreflangs = [],
+  jsonLd,
+  maxWidthClass = "max-w-[1440px]",
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE_CONFIG.url).toString();
+const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141311" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
+    {hreflangs.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, SITE_CONFIG.url).toString()} />
+    ))}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL("/og-card.png", SITE_CONFIG.url).toString()} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rookberry — Visual Construction Takeoff, Cut Lists & 3D Room Planner" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL("/og-card.png", SITE_CONFIG.url).toString()} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {jsonLdList.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("rookberry_theme_v1");
+        const dark =
+          saved === "dark" ||
+          (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch {}
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <!-- Edge-to-Edge 2027 Workspace App Shell Topbar -->
+    <header class="sticky top-0 z-40 h-14 border-b border-[var(--border-structural)] bg-[var(--glass-bg)] px-3 backdrop-blur-xl sm:px-5">
+      <div class="flex h-full items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onclick="window.dispatchEvent(new CustomEvent('rookberry:toggle-drawer'))"
+            aria-label="Open studio navigation"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-structural)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] lg:hidden"
+          >
+            ☰
+          </button>
+
+          <a href="/" class="flex shrink-0 items-center gap-2 font-bold tracking-tight text-[var(--text-primary)]">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none" class="shrink-0 rounded-lg" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="#171614" stroke="rgba(255,255,255,0.14)" />
+              <path d="M19 15h6v5h4v-5h6v5h4v-5h6v10l-4 4v15l4 4v4H19v-4l4-4V29l-4-4V15z" fill="#FFFFFF" />
+              <rect x="29" y="15" width="6" height="5" fill="#DEB882" />
+              <rect x="28" y="34" width="8" height="10" rx="4" fill="#171614" />
+              <rect x="19" y="47" width="26" height="3" rx="1.5" fill="#DEB882" />
+            </svg>
+            <span class="text-sm sm:text-base">{SITE_CONFIG.name}</span>
+          </a>
+
+          <span class="hidden text-xs text-[var(--border-strong)] sm:inline">/</span>
+          <span class="hidden truncate text-xs font-medium text-[var(--text-secondary)] md:inline">
+            {heading}
+          </span>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <ToolSearchModal client:load />
+          <RegionalBar client:load />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Zone App Shell: Left Collapsible Studio Rail + Workspace Canvas -->
+    <div class="flex min-w-0 flex-1">
+      <StudioSidebar currentPath={canonicalPath} client:load />
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <div class="hero-atmosphere flex-1 border-b border-[var(--border-structural)]">
+          <div class={`mx-auto ${maxWidthClass} px-4 pt-5 pb-10 sm:px-6 lg:px-8`}>
+            <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
+                  Rookberry // {discipline}
+                </p>
+                <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  {heading}
+                </h1>
+              </div>
+              {subtitle && (
+                <p class="max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {subtitle}
+                </p>
+              )}
+            </header>
+
+            <slot />
+          </div>
+        </div>
+
+        {Astro.slots.has("below-fold") && (
+          <div class={`mx-auto w-full ${maxWidthClass} px-4 py-10 sm:px-6 lg:px-8`}>
+            <slot name="below-fold" />
+          </div>
+        )}
+
+        <footer class="mt-auto border-t border-[var(--border-structural)] bg-[var(--bg-surface)]/55">
+          <div class={`mx-auto flex ${maxWidthClass} flex-col justify-between gap-4 px-4 py-6 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6 lg:px-8`}>
+            <div>
+              <span class="font-semibold text-[var(--text-primary)]">{SITE_CONFIG.name}</span>
+              <span class="ml-2 hidden sm:inline">Visual Construction Takeoff &amp; Cut Studio</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <a href="/guides" class="hover:text-[var(--text-primary)]">Guides</a>
+              <a href="/projects" class="hover:text-[var(--text-primary)]">Projects</a>
+              <a href="/about" class="hover:text-[var(--text-primary)]">About</a>
+              <a href="/privacy" class="hover:text-[var(--text-primary)]">Privacy</a>
+              <a href="/terms" class="hover:text-[var(--text-primary)]">Terms</a>
+              <span class="text-[var(--border-strong)]">|</span>
+              <a href="/" class="hover:text-[var(--text-primary)]">EN</a>
+              <a href="/de" class="hover:text-[var(--text-primary)]">DE</a>
+              <a href="/es" class="hover:text-[var(--text-primary)]">ES</a>
+              <a href="/pl" class="hover:text-[var(--text-primary)]">PL</a>
+              {SITE_CONFIG.supportEmail && (
+                <>
+                  <span class="text-[var(--border-strong)]">|</span>
+                  <a href={`mailto:${SITE_CONFIG.supportEmail}`} class="hover:text-[var(--text-primary)]">
+                    {SITE_CONFIG.supportEmail}
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script is:inline>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

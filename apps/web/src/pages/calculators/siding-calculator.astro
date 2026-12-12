@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import SidingStudio from "../../components/studio/SidingStudio.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/calculators/siding-calculator`;
@@ -38,34 +38,18 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`Siding, Cladding & Trim Calculator (Squares, Hardie & Timber) — ${SITE_CONFIG.name}`}
   description="Calculate vinyl lap siding squares, fiber cement planks, timber cladding, gable peaks, housewrap rolls, starter strips, corner posts, and J-channel trim."
   canonicalPath="/calculators/siding-calculator"
+  discipline="Exterior Cladding"
+  heading="Siding, Cladding & Exterior Trim Studio"
+  subtitle="Visual facade and gable estimator for US vinyl squares, fiber cement planks, and UK/European timber cladding with housewrap, starter strips, corners, and J-channel trim."
   jsonLd={jsonLd}
 >
-  <div class="hero-atmosphere border-b border-[var(--border-structural)]">
-    <div class="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6">
-      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-brass)]">
-            Rookberry // Exterior Cladding
-          </p>
-          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            Siding, Cladding &amp; Exterior Trim Studio
-          </h1>
-        </div>
-        <p class="max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
-          Visual facade and gable estimator for US vinyl squares, fiber cement planks, and UK/European timber cladding with housewrap, starter strips, corners, and J-channel trim.
-        </p>
-      </header>
+  <SidingStudio client:load />
 
-      <SidingStudio client:load />
-    </div>
-  </div>
-
-  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <section slot="below-fold" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="surface-card p-6 lg:col-span-6">
         <h2 class="text-lg font-bold text-[var(--text-primary)]">Siding &amp; Cladding Coverage Standards</h2>
         <table class="mt-3 w-full text-left text-xs">
@@ -97,5 +81,4 @@ const jsonLd = [
         </dl>
       </div>
     </section>
-  </div>
-</BaseLayout>
+</WorkspaceLayout>

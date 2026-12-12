@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import DeckStudio from "../../components/studio/DeckStudio.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/calculators/deck-calculator`;
@@ -42,25 +42,18 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`Deck Board & Framing Calculator (2D Cut Plan + Joists) — ${SITE_CONFIG.name}`}
   description='Plan decking boards, cut-offcut reuse, joists, hangers, piers, and deck screws or hidden fasteners with an interactive 2D deck layout and PDF shop plan.'
   canonicalPath="/calculators/deck-calculator"
+  discipline="Deck Framing & Boards"
+  heading="Deck Board & Framing Studio"
+  subtitle="Generate an interactive 2D decking and joist blueprint, reuse cut offcuts automatically across courses, and price every board, joist, hanger, pier, and fastener."
   jsonLd={jsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
-    <header class="mb-6 space-y-2">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        Deck Board &amp; Framing Studio
-      </h1>
-      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
-        Generate an interactive 2D decking and joist blueprint, reuse cut offcuts automatically across courses, and price every board, joist, hanger, pier, and fastener.
-      </p>
-    </header>
+  <DeckStudio client:load />
 
-    <DeckStudio client:load />
-
-    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <section slot="below-fold" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="surface-card p-6 lg:col-span-7 space-y-4">
         <h2 class="text-lg font-bold text-[var(--text-primary)]">
           Decking Joist Spacing &amp; Gap Standards
@@ -96,5 +89,4 @@ const jsonLd = [
         </dl>
       </div>
     </section>
-  </div>
-</BaseLayout>
+</WorkspaceLayout>

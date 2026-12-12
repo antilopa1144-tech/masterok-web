@@ -39,7 +39,7 @@
           aria-selected={activeCategory === cat.id}
           onclick={() => (activeCategory = cat.id)}
           class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all {activeCategory === cat.id
-            ? 'bg-[var(--accent-blueprint)] text-white shadow-xs'
+            ? 'bg-[var(--accent-blueprint)] text-[var(--accent-blueprint-fg)] shadow-xs'
             : 'border border-[var(--border-structural)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'}"
         >
           {cat.label}

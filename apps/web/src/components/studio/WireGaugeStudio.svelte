@@ -316,7 +316,7 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick={handleAddToProject} class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-blueprint)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-blueprint-hover)]">
+          <button type="button" onclick={handleAddToProject} class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blueprint)] px-4 py-2 text-xs font-semibold text-[var(--accent-blueprint-fg)] shadow-xs transition-colors hover:bg-[var(--accent-blueprint-hover)]">
             {#if addedMessage}
               <Check class="h-3.5 w-3.5" />
               {addedMessage}
@@ -411,7 +411,7 @@
                   <td class="py-1.5 pr-2 text-[var(--text-secondary)]">{row.deliveredVoltage}V</td>
                   <td class="py-1.5">
                     {#if row.isRecommended}
-                      <span class="rounded bg-[var(--accent-blueprint)] px-1.5 py-0.5 text-[10px] text-white">Selected</span>
+                      <span class="rounded-full bg-[var(--accent-blueprint)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-blueprint-fg)]">Selected</span>
                     {:else if row.meetsAmpacity && row.meetsDrop}
                       <span class="text-[var(--status-reusable)]">Pass</span>
                     {:else if !row.meetsAmpacity}

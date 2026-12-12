@@ -1,6 +1,6 @@
 ---
 import { SITE_CONFIG } from "@kerfkit/core";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkspaceLayout from "../../layouts/WorkspaceLayout.astro";
 import TileStudio from "../../components/studio/TileStudio.svelte";
 
 const pageUrl = `${SITE_CONFIG.url}/calculators/tile-calculator`;
@@ -42,25 +42,18 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
+<WorkspaceLayout
   title={`Tile Calculator & 2D Pattern Studio (Boxes, Thinset & Grout) — ${SITE_CONFIG.name}`}
   description='Calculate tile boxes, edge cut widths, thinset mortar/adhesive, grout bags, and spacers with a live 2D grid, 1/2 brick, 1/3 plank, or 45° diagonal preview.'
   canonicalPath="/calculators/tile-calculator"
+  discipline="Tile & Flooring"
+  heading="Tile & Flooring Layout Studio"
+  subtitle="Visualize straight, 1/2 brick, 1/3 plank stagger, or 45° diagonal layouts, spot narrow border slivers before cutting, and calculate exact tile boxes, thinset, grout, and spacers."
   jsonLd={jsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
-    <header class="mb-6 space-y-2">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        Tile &amp; Flooring Layout Studio
-      </h1>
-      <p class="max-w-3xl text-sm text-[var(--text-secondary)]">
-        Visualize straight, 1/2 brick, 1/3 plank stagger, or 45° diagonal layouts, spot narrow border slivers before cutting, and calculate exact tile boxes, thinset, grout, and spacers.
-      </p>
-    </header>
+  <TileStudio client:load />
 
-    <TileStudio client:load />
-
-    <section class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <section slot="below-fold" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="surface-card p-6 lg:col-span-7 space-y-4">
         <h2 class="text-lg font-bold text-[var(--text-primary)]">
           Recommended Tile Waste &amp; Trowel Notch Guide
@@ -96,5 +89,4 @@ const jsonLd = [
         </dl>
       </div>
     </section>
-  </div>
-</BaseLayout>
+</WorkspaceLayout>
